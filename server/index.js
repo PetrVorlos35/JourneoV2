@@ -73,7 +73,9 @@ app.use(cors({
   },
   credentials: true,
 }));
-app.use(express.json({ limit: '10mb' }));
+// 1 MB stačí i na dlouhé poznámky; větší tělo by jen zatížilo DB (každá
+// položka výletu je INSERT) a nic legitimního tolik neposílá.
+app.use(express.json({ limit: '1mb' }));
 
 // Globální rate limit na všechny API cally.
 app.use('/api', globalLimiter);

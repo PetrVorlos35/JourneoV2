@@ -348,7 +348,8 @@
       "madeWith": "Vytvořeno s důrazem na detail.",
       "privacy": "Ochrana soukromí",
       "terms": "Podmínky použití",
-      "cookies": "Nastavení cookies"
+      "cookies": "Nastavení cookies",
+      "privacySettings": "Nastavení soukromí"
     },
     "changelog": {
       "title": "Journeo se pořád zlepšuje.",
@@ -525,7 +526,8 @@
       "avatarDefault": "Použít iniciály",
       "skip": "Teď ne, doplním později",
       "saved": "Vítejte v Journeo!"
-    }
+    },
+    "legalNote": "Pokračováním souhlasíš s <terms>podmínkami používání</terms> a bereš na vědomí <privacy>zásady ochrany osobních údajů</privacy>. Journeo je pro lidi od 15 let."
   },
   "dashboardLayout": {
     "nav": {
@@ -2142,65 +2144,307 @@
   "privacyPolicy": {
     "back": "Zpět na hlavní stránku",
     "title": "Zásady ochrany osobních údajů",
-    "effectiveDate": "Datum účinnosti: 2. listopadu 2026",
-    "section1": {
-      "title": "1. Jaké údaje shromažďujeme",
-      "content": "Shromažďujeme údaje, které nám poskytnete při registraci (jméno, e-mail), a údaje o vašich cestách, které do aplikace sami vložíte (lokace, data, výdaje, poznámky, fotografie). Ve zkušebním režimu bez registrace nepotřebujeme žádné osobní údaje: výlety jsou vázané jen na tento prohlížeč, po 3 dnech zkoušky a dalším dni na prohlížení je smažeme, pokud se nezaregistrujete."
-    },
-    "section2": {
-      "title": "2. Jak údaje využíváme",
-      "content": "Získané údaje používáme výhradně k poskytování služeb aplikace Journeo, synchronizaci vašich zařízení a vylepšování uživatelského zážitku. Vaše cesty nejsou veřejné, pokud se je nerozhodnete sdílet s přáteli v rámci komunitních funkcí."
-    },
-    "section3": {
-      "title": "3. Sdílení údajů s třetími stranami",
-      "content": "Vaše osobní údaje neprodáváme. Údaje sdílíme s poskytovateli technické infrastruktury (hosting Vercel, databáze, e-mailová služba), kteří jsou vázáni mlčenlivostí. Pokud udělíte souhlas s marketingovými cookies, zpracovává partner Travelpayouts (Travelpayouts Ltd.) technické údaje o vašem prohlížeči a o tom, jak procházíte stránku, aby mohl přiřadit provize za partnerské odkazy. Tento partner se může dostat i k obsahu zobrazené stránky."
-    },
-    "section4": {
-      "title": "4. Cookies a partnerské odkazy",
-      "content": "Nezbytné úložiště (localStorage) používáme pro přihlášení, jazyk, motiv a uložení vaší volby cookies; souhlas k němu není potřeba. Návštěvnost a používání aplikace měříme přes Vercel Web Analytics a vlastní měření, obojí bez cookies. Vlastní měření ukládá navštívené stránky aplikace a akce (např. vytvoření výletu nebo přidání výdaje), u přihlášených s vazbou na účet, abychom aplikaci mohli zlepšovat (oprávněný zájem). IP adresu neukládáme; nepřihlášeného návštěvníka rozlišíme jen v rámci jednoho dne. Záznamy mažeme po 13 měsících a po smazání účtu se od něj oddělí. Technické chyby aplikace ukládáme kvůli jejich opravě. Marketingové cookies partnera Travelpayouts se načtou jen s vaším souhlasem. Slouží ke sledování partnerských (affiliate) odkazů na služby jako Booking.com nebo GetYourGuide: když přes ně něco rezervujete, dostane Journeo provizi, cena pro vás zůstává stejná. Souhlas můžete kdykoli odvolat.",
-      "cookieSettings": true
-    },
-    "section5": {
-      "title": "5. Vaše práva (GDPR)",
-      "content": "Máte právo na přístup k vašim osobním údajům, jejich opravu, výmaz (\"právo být zapomenut\"), přenositelnost a odvolání souhlasu. Účet můžete smazat sami v nastavení. Pro uplatnění dalších práv nás kontaktujte."
-    },
-    "section6": {
-      "title": "6. Kontakt",
-      "content": "Pokud máte otázky ohledně těchto zásad, kontaktujte nás na e-mailu petr@vorlos.eu."
-    }
+    "effectiveDate": "Platné a účinné od 23. listopadu 2026",
+    "summaryTitle": "Ve zkratce",
+    "tocTitle": "Obsah",
+    "summary": [
+      "Správcem tvých údajů je Petr Vorlíček, autor a provozovatel Journea. Napsat mu můžeš na petr@vorlos.eu.",
+      "Zpracováváme jen to, co Journeo potřebuje k fungování: účet, tvoje výlety a technické údaje k zabezpečení a zlepšování aplikace.",
+      "Tvoje údaje neprodáváme a nepoužíváme je k reklamě. Journeo nepoužívá cookies ani reklamní sledování.",
+      "Co vidí ostatní, určuješ ty: výlet vidí jen lidé, se kterými ho sdílíš, nebo kdo má od tebe odkaz.",
+      "Účet i všechna data můžeš kdykoli smazat sám v Nastavení."
+    ],
+    "sections": [
+      {
+        "id": "spravce",
+        "title": "1. Kdo je správce a jak ho kontaktovat",
+        "paragraphs": [
+          "Správcem osobních údajů ve webové aplikaci Journeo (journeo.vorlos.eu, dále „Journeo“) je Petr Vorlíček, fyzická osoba, která Journeo vyvíjí a provozuje jako nekomerční projekt (dále „my“ nebo „správce“).",
+          "Kontakt pro všechny otázky ochrany osobních údajů i pro uplatnění tvých práv je e-mail petr@vorlos.eu. Pověřence pro ochranu osobních údajů jsme nejmenovali, protože nám to zákon neukládá.",
+          "Tyto zásady vysvětlují, jaké osobní údaje zpracováváme, proč, jak dlouho, komu je předáváme a jaká máš práva podle obecného nařízení o ochraně osobních údajů (GDPR, nařízení EU 2016/679) a zákona č. 110/2019 Sb."
+        ]
+      },
+      {
+        "id": "udaje",
+        "title": "2. Jaké údaje zpracováváme",
+        "items": [
+          "Údaje o účtu: e-mail, heslo (ukládáme jen jeho kryptografický otisk, samotné heslo neznáme), jméno a příjmení, profilová ikona nebo fotka, krátké bio a jazyk, motiv, hlavní měna a nastavení e-mailů.",
+          "Přihlášení přes Google: od Googlu dostaneme e-mail, jméno a odkaz na profilovou fotku. Heslo k Google účtu nikdy nevidíme.",
+          "Číslo bankovního účtu (IBAN), pokud ho vyplníš. Slouží jen k tomu, aby ti spolucestující mohli poslat peníze při vyrovnání.",
+          "Obsah výletů: název, termín, program po dnech, místa na mapě (název, adresa, souřadnice), balicí seznam, poznámky a odkazy, výdaje (částka, měna, kurz, kdo platil a jak se dělí) a zaznamenaná vyrovnání.",
+          "Poloha: jen když v mapě sám zvolíš přidání místa podle aktuální polohy a prohlížeč ti to povolí. Polohu průběžně nesledujeme.",
+          "Sociální funkce: přátelé a žádosti o přátelství, spolupracovníci na výletech a jejich role, lajky a oznámení v aplikaci.",
+          "Údaje o používání: navštívené stránky aplikace a akce (např. vytvoření výletu nebo přidání výdaje), typ zařízení, země odvozená z IP adresy, odkud jsi přišel (doména a parametry UTM) a u přihlášených vazba na účet. Nepřihlášeného návštěvníka rozlišíme jen v rámci jednoho dne podle jednosměrného otisku (hashe), ze kterého IP adresu zpětně získat nejde.",
+          "Technické a bezpečnostní údaje: záznamy o chybách aplikace (text chyby, stránka, prohlížeč, případně ID účtu), IP adresa v dočasných počítadlech proti zneužití (omezení počtu pokusů o přihlášení apod.) a běžné serverové záznamy poskytovatele hostingu.",
+          "Komunikace: obsah e-mailů, které si s námi vyměníš."
+        ],
+        "after": [
+          "Do Journea prosím neukládej zvláštní kategorie údajů (např. o zdraví) ani čísla dokladů či platebních karet. Pokud do výletu zapíšeš údaje o jiných lidech (třeba jména spolucestujících), odpovídáš za to, že k tomu máš jejich svolení."
+        ]
+      },
+      {
+        "id": "ucely",
+        "title": "3. Proč údaje zpracováváme a na jakém právním základě",
+        "items": [
+          "Poskytování Journea (účet, výlety, mapa, rozpočet, vyrovnání, sdílení, přátelé, oznámení a s tím související e-maily jako ověřovací kód, obnova hesla, žádost o přátelství, potvrzení vyrovnání nebo předání výletu): plnění smlouvy, tedy podmínek používání (čl. 6 odst. 1 písm. b) GDPR).",
+          "Připomínka před odjezdem a podobné užitečné e-maily k tvým výletům: náš oprávněný zájem na tom, aby ti Journeo dobře sloužilo (čl. 6 odst. 1 písm. f) GDPR). Kdykoli je vypneš v Nastavení.",
+          "Zabezpečení a ochrana před zneužitím (omezení počtu pokusů, odhalování útoků, záznamy chyb): oprávněný zájem na bezpečném provozu (čl. 6 odst. 1 písm. f) GDPR).",
+          "Měření používání a zlepšování aplikace bez cookies: oprávněný zájem na vývoji Journea (čl. 6 odst. 1 písm. f) GDPR). Proti tomu můžeš vznést námitku, viz bod 9.",
+          "Vyřizování tvých dotazů a uplatněných práv a obrana právních nároků: oprávněný zájem, případně splnění právní povinnosti (čl. 6 odst. 1 písm. c) a f) GDPR)."
+        ],
+        "after": [
+          "Automatizované rozhodování ani profilování s právními či podobně závažnými účinky neprovádíme."
+        ]
+      },
+      {
+        "id": "kdo-vidi",
+        "title": "4. Co z tvých údajů vidí ostatní uživatelé",
+        "items": [
+          "Vyhledávání přátel: ostatní přihlášení uživatelé tě najdou podle jména (uvidí jméno, profilovou ikonu a bio), nebo když zadají přesně celý tvůj e-mail. Tvůj e-mail se ve výsledcích hledání podle jména nezobrazuje.",
+          "Přátelé: vidí tvoje jméno, e-mail, profilovou ikonu, bio a seznam tvých výletů v podobě názvu a termínu. Obsah výletu vidí jen ti, se kterými ho výslovně sdílíš.",
+          "Spolupracovníci na výletu (editor i jen prohlížení): vidí celý obsah výletu včetně výdajů a u všech členů výletu jméno, e-mail, profilovou ikonu a vyplněné číslo účtu (kvůli vyrovnání).",
+          "Veřejný odkaz na výlet: kdokoli, kdo odkaz má, i bez účtu, uvidí název, termín, program, balicí seznam, poznámky a odkazy a tvoje jméno s profilovou ikonou. Výdaje, místa ani spolupracovníky ne. Odkaz můžeš kdykoli zrušit.",
+          "Zvací odkaz na výlet: kdo ho má, uvidí název, termín, jméno vlastníka, křestní jména a ikony členů a počty naplánovaných položek. Po přijetí se z něj stane editor výletu. Odkaz můžeš kdykoli zrušit.",
+          "Osobní zvací odkaz do přátel ukazuje tvoje jméno, ikonu a bio. Můžeš si ho kdykoli vygenerovat znovu, čímž starý přestane platit."
+        ]
+      },
+      {
+        "id": "prijemci",
+        "title": "5. Komu údaje předáváme",
+        "paragraphs": [
+          "Tvoje osobní údaje neprodáváme a nepronajímáme. Předáváme je jen těmto zpracovatelům a dalším příjemcům, a to v rozsahu nutném pro daný účel:"
+        ],
+        "items": [
+          "Vercel Inc. (USA): hosting aplikace a serverových funkcí, serverové záznamy a měření návštěvnosti bez cookies (Vercel Web Analytics).",
+          "Provozovatel databázového serveru (VPS), na kterém je uložena databáze Journea; zpracovává údaje jen podle našich pokynů.",
+          "Seznam.cz, a.s. (Česká republika): odesílání e-mailů z Journea.",
+          "Google Ireland Limited / Google LLC: přihlášení přes Google, jen pokud ho použiješ.",
+          "CARTO (CartoDB Inc.): mapové podklady. Tvůj prohlížeč si od CARTO stahuje mapové dlaždice, a CARTO tak vidí tvou IP adresu a zobrazovanou oblast mapy.",
+          "OpenStreetMap Foundation (Spojené království), služba Nominatim: vyhledávání adres a míst. Posíláme jí jen hledaný text nebo souřadnice ze serveru Journea, nikoli tvou IP adresu ani identitu.",
+          "Orgány veřejné moci, pokud nám to ukládá zákon."
+        ],
+        "after": [
+          "Kurzy měn stahujeme ze služby Frankfurter (data Evropské centrální banky) bez jakýchkoli osobních údajů."
+        ]
+      },
+      {
+        "id": "mimo-eu",
+        "title": "6. Předávání mimo Evropskou unii",
+        "paragraphs": [
+          "Někteří zpracovatelé (Vercel, Google, CARTO) sídlí v USA nebo tam mohou údaje zpracovávat. Předání se opírá o rozhodnutí Evropské komise o odpovídající ochraně podle rámce EU–USA pro ochranu osobních údajů (Data Privacy Framework), pokud je příjemce certifikovaný, a jinak o standardní smluvní doložky schválené Evropskou komisí. Spojené království má rozhodnutí Komise o odpovídající ochraně."
+        ]
+      },
+      {
+        "id": "doba",
+        "title": "7. Jak dlouho údaje uchováváme",
+        "items": [
+          "Účet a obsah výletů: po dobu existence účtu. Smazaný výlet leží 30 dní v koši, pak se nevratně smaže.",
+          "Smazání účtu: osobní údaje smažeme hned. Výlety, ve kterých máš editora, přejdou na něj; výdaje, které jsi platil v cizích výletech, zůstanou bez vazby na tebe, aby spolucestujícím nesedělo vyrovnání.",
+          "Zkušební režim bez registrace: 3 dny zkoušky a 1 den jen pro čtení, pak se vše smaže, pokud se nezaregistruješ.",
+          "Ověřovací kódy: 15 minut. Dočasná počítadla proti zneužití s IP adresou: nejdéle 1 den po skončení limitu.",
+          "Údaje o používání: 13 měsíců; při smazání účtu se od něj oddělí.",
+          "Záznamy o chybách: do vyřešení chyby, nejdéle 90 dní od posledního výskytu.",
+          "E-mailová komunikace: po dobu nutnou k vyřízení věci, nejdéle 3 roky kvůli případným nárokům.",
+          "Volba ohledně měření: ukládá se v tvém prohlížeči, dokud ji nesmažeš nebo nezměníš."
+        ]
+      },
+      {
+        "id": "cookies",
+        "title": "8. Cookies a úložiště v prohlížeči",
+        "paragraphs": [
+          "Journeo samo cookies nepoužívá. Do úložiště prohlížeče (localStorage) si ukládá jen to, co je pro fungování nezbytné: přihlašovací token, jazyk, motiv, rozpracovaný stav aplikace a tvoji volbu ohledně měření. K tomu souhlas potřeba není.",
+          "Měření používání (vlastní i Vercel Web Analytics) běží bez cookies a bez ukládání IP adresy.",
+          "Reklamní ani sledovací cookies třetích stran Journeo nepoužívá. Měření používání můžeš kdykoli vypnout:"
+        ],
+        "cookieSettings": true
+      },
+      {
+        "id": "prava",
+        "title": "9. Tvoje práva",
+        "paragraphs": [
+          "V souvislosti s osobními údaji máš tato práva:"
+        ],
+        "items": [
+          "právo na přístup: zjistit, jaké údaje o tobě zpracováváme, a dostat jejich kopii;",
+          "právo na opravu nepřesných údajů (většinu opravíš sám v Nastavení);",
+          "právo na výmaz: účet a data smažeš sám v Nastavení, případně nám napiš;",
+          "právo na omezení zpracování;",
+          "právo na přenositelnost: dostat údaje, které jsi nám poskytl, ve strojově čitelném formátu;",
+          "právo vznést námitku proti zpracování na základě oprávněného zájmu (např. proti měření používání);",
+          "právo podat stížnost u dozorového úřadu: Úřad pro ochranu osobních údajů, Pplk. Sochora 27, 170 00 Praha 7, www.uoou.gov.cz."
+        ],
+        "after": [
+          "Práva uplatníš e-mailem na petr@vorlos.eu. Odpovíme bez zbytečného odkladu, nejpozději do jednoho měsíce. Abychom údaje nevydali někomu cizímu, můžeme tě požádat o ověření, že jsi majitelem účtu (typicky odpovědí z e-mailu účtu)."
+        ]
+      },
+      {
+        "id": "zabezpeceni",
+        "title": "10. Zabezpečení",
+        "paragraphs": [
+          "Údaje chráníme technickými a organizačními opatřeními: veškerá komunikace běží přes šifrované spojení HTTPS, hesla ukládáme jen jako otisk (bcrypt), přístup k výletům se ověřuje při každém požadavku, počet pokusů o přihlášení a ověřovací kódy jsou omezené a změna hesla odhlásí ostatní zařízení. Stoprocentní bezpečnost ale nezaručí nikdo. Pokud by došlo k úniku, který by pro tebe představoval vysoké riziko, budeme tě informovat a incident ohlásíme Úřadu pro ochranu osobních údajů.",
+          "Našel jsi bezpečnostní chybu? Napiš prosím na petr@vorlos.eu, než ji zveřejníš. Rychle ji opravíme."
+        ]
+      },
+      {
+        "id": "vek",
+        "title": "11. Věková hranice",
+        "paragraphs": [
+          "Journeo je určené lidem od 15 let. Mladším než 15 let účet zakládat nedovolujeme. Pokud zjistíme, že účet patří někomu mladšímu, smažeme ho; rodiče nám mohou napsat na petr@vorlos.eu."
+        ]
+      },
+      {
+        "id": "zmeny",
+        "title": "12. Změny těchto zásad",
+        "paragraphs": [
+          "Zásady můžeme aktualizovat, například když přidáme novou funkci nebo zpracovatele. Aktuální znění je vždy na této stránce s datem účinnosti. O podstatných změnách tě s předstihem upozorníme v aplikaci nebo e-mailem."
+        ]
+      }
+    ]
   },
   "termsOfService": {
     "back": "Zpět na hlavní stránku",
-    "title": "Obchodní podmínky",
-    "effectiveDate": "Datum účinnosti: 12. října 2026",
-    "section1": {
-      "title": "1. Přijetí podmínek",
-      "content": "Používáním aplikace Journeo (\"Služba\") souhlasíte s těmito Obchodními podmínkami. Pokud s nimi nesouhlasíte, nepoužívejte prosím tuto aplikaci."
-    },
-    "section2": {
-      "title": "2. Uživatelské účty",
-      "content": "Při vytváření účtu musíte poskytnout přesné a úplné informace. Jste zodpovědní za zabezpečení svého hesla a za veškerou aktivitu, která se na vašem účtu odehrává."
-    },
-    "section3": {
-      "title": "3. Uživatelský obsah",
-      "content": "Vlastníte veškerá práva k obsahu, který do Služby nahrajete (včetně fotografií a poznámek z cest). Nahráním obsahu nám udělujete nevýhradní licenci k zobrazení tohoto obsahu za účelem poskytování Služby. Nesmíte nahrávat nezákonný, urážlivý nebo škodlivý obsah."
-    },
-    "section4": {
-      "title": "4. Dostupnost Služby",
-      "content": "Službu poskytujeme \"tak jak je\". Nezaručujeme, že bude vždy bez chyb, bezpečná nebo bez výpadků. Vyhrazujeme si právo Službu kdykoli pozastavit, upravit nebo ukončit."
-    },
-    "section5": {
-      "title": "5. Ukončení",
-      "content": "Váš účet můžeme zrušit nebo pozastavit bez předchozího upozornění, pokud porušíte tyto Obchodní podmínky. Zrušením účtu budou vaše data smazána v souladu s našimi Zásadami ochrany osobních údajů."
-    },
-    "section6": {
-      "title": "6. Partnerské odkazy",
-      "content": "Journeo je zdarma. Některé odkazy ve Službě (např. na ubytování, zážitky, eSIM nebo pojištění) jsou partnerské (affiliate): když přes ně nakoupíte, můžeme dostat provizi. Cenu pro vás to nemění. Za služby partnerů odpovídají jejich provozovatelé a řídí se jejich podmínkami."
-    },
-    "section7": {
-      "title": "7. Kontakt",
-      "content": "Pro jakékoli dotazy ohledně těchto podmínek nás kontaktujte na petr@vorlos.eu."
-    }
+    "title": "Podmínky používání",
+    "effectiveDate": "Platné a účinné od 23. listopadu 2026",
+    "summaryTitle": "Ve zkratce",
+    "tocTitle": "Obsah",
+    "summary": [
+      "Journeo je zdarma, bez reklam a slouží k plánování výletů pro tebe a tvoji partu.",
+      "Obsah, který do Journea vložíš, je tvůj. Používáme ho jen k tomu, aby Journeo fungovalo.",
+      "Nezkoušej Journeo nabourat, zahlcovat ani z něj stahovat cizí data a nepoužívej ho k obtěžování ostatních.",
+      "Vyrovnání je jen výpočet, peníze přes Journeo neposíláme. Kurzy měn jsou orientační.",
+      "Účet můžeš kdykoli smazat. Platí české právo a tvoje práva spotřebitele zůstávají zachována."
+    ],
+    "sections": [
+      {
+        "id": "provozovatel",
+        "title": "1. Provozovatel a uzavření smlouvy",
+        "paragraphs": [
+          "Webovou aplikaci Journeo na adrese journeo.vorlos.eu (dále „Journeo“ nebo „služba“) provozuje Petr Vorlíček jako nekomerční projekt (dále „provozovatel“ nebo „my“), e-mail petr@vorlos.eu.",
+          "Tyto podmínky upravují používání Journea. Vytvořením účtu, přihlášením přes Google nebo spuštěním zkušebního režimu s nimi souhlasíš a uzavíráš s námi smlouvu o užívání služby. Smlouva se uzavírá v češtině (případně v angličtině) na dobu neurčitou. Pokud s podmínkami nesouhlasíš, Journeo prosím nepoužívej."
+        ]
+      },
+      {
+        "id": "sluzba",
+        "title": "2. Co Journeo je",
+        "paragraphs": [
+          "Journeo je nástroj pro plánování výletů: program po dnech, mapa míst, balicí seznam, poznámky, společný rozpočet s vyrovnáním mezi účastníky, sdílení výletu a přátelé. Za používání se neplatí.",
+          "Zkušební režim bez registrace funguje 3 dny s jedním vlastním výletem, potom den jen pro čtení. Pokud se během té doby nezaregistruješ, data se smažou. Přihlášení ve zkušebním režimu drží jen tvůj prohlížeč.",
+          "Funkce Journea můžeme průběžně měnit, přidávat i ubírat. Pokud bychom chtěli zavést placené funkce, nikdy je neúčtujeme bez tvého výslovného souhlasu a předem tě seznámíme s cenou."
+        ]
+      },
+      {
+        "id": "ucet",
+        "title": "3. Uživatelský účet",
+        "items": [
+          "Journeo mohou používat lidé starší 15 let.",
+          "Při registraci uváděj pravdivé údaje. Účet je osobní, nesmíš ho přenechat jinému a nesmíš se vydávat za někoho jiného.",
+          "Odpovídáš za utajení svého hesla a za činnost na svém účtu. Pokud máš podezření, že se k účtu dostal někdo cizí, hned si změň heslo (tím odhlásíš ostatní zařízení) a dej nám vědět."
+        ]
+      },
+      {
+        "id": "obsah",
+        "title": "4. Tvůj obsah",
+        "items": [
+          "Obsah, který do Journea vložíš (texty, plány, místa, poznámky, výdaje), zůstává tvůj.",
+          "Uděluješ nám bezúplatnou nevýhradní licenci tento obsah ukládat, zpracovávat, zobrazovat a zpřístupňovat lidem, se kterými ho sdílíš, a to jen v rozsahu nutném k provozu Journea a po dobu trvání účtu (u obsahu sdíleného s ostatními do doby, než ho smažou i oni nebo zrušíš sdílení).",
+          "Odpovídáš za to, že k vloženému obsahu máš práva a že obsahuje údaje o jiných lidech jen s jejich svolením.",
+          "Zakázaný je obsah nezákonný, urážlivý, výhrůžný, diskriminační, porušující práva jiných (včetně autorských a práva na soukromí) a škodlivé odkazy (phishing, malware).",
+          "Na protiprávní obsah nás můžeš upozornit na e-mailu níže. Takový obsah můžeme odstranit nebo znepřístupnit."
+        ]
+      },
+      {
+        "id": "sdileni",
+        "title": "5. Sdílení výletů",
+        "items": [
+          "Veřejný odkaz na výlet zpřístupní jeho program, balicí seznam a poznámky každému, kdo odkaz má, i bez účtu. Sdílej ho jen s lidmi, kterým věříš. Odkaz můžeš kdykoli zrušit.",
+          "Kdo přijme zvací odkaz, stane se editorem výletu a uvidí celý jeho obsah včetně výdajů a kontaktů členů. Vlastník může role měnit, spolupracovníky odebírat a odkaz zrušit.",
+          "Za to, s kým výlet sdílíš a co ostatní editoři změní nebo smažou, neodpovídáme."
+        ]
+      },
+      {
+        "id": "rozpocet",
+        "title": "6. Rozpočet, vyrovnání a měny",
+        "items": [
+          "Rozpočet a vyrovnání jsou jen pomocný výpočet z údajů, které zadáte vy a vaši spolucestující. Journeo nezprostředkovává platby, neposílá peníze a nepřijímá vklady.",
+          "Kurzy měn přebíráme ze zdrojů Evropské centrální banky nebo je zadáváš ručně. Jsou orientační a nemusí odpovídat kurzu tvé banky.",
+          "Před odesláním peněz si částky i číslo účtu vždy zkontroluj. Za chybně zadané údaje, rozdíly v kurzech ani za vzájemné vyrovnání mezi uživateli neodpovídáme."
+        ]
+      },
+      {
+        "id": "zakazy",
+        "title": "7. Co je zakázáno",
+        "paragraphs": [
+          "Při používání Journea nesmíš zejména:"
+        ],
+        "items": [
+          "pokoušet se o neoprávněný přístup k účtům, datům nebo systémům Journea, obcházet zabezpečení, oprávnění nebo limity;",
+          "zahlcovat službu (útoky typu DoS), hromadně zakládat účty nebo používat roboty a skripty mimo běžné používání aplikace;",
+          "automaticky stahovat (scrapovat) údaje o jiných uživatelích;",
+          "posílat spam, obtěžovat ostatní uživatele nebo zneužívat žádosti o přátelství, pozvánky a oznámení;",
+          "šířit škodlivý kód nebo podvodné odkazy;",
+          "používat Journeo v rozporu s právními předpisy nebo dobrými mravy."
+        ],
+        "after": [
+          "Bezpečnostní chybu, na kterou narazíš, nám prosím nahlas na petr@vorlos.eu dřív, než ji zveřejníš. Za poctivé nahlášení bez zneužití dat a bez škody nebudeme nic vymáhat."
+        ]
+      },
+      {
+        "id": "partneri",
+        "title": "8. Odkazy a reklama",
+        "paragraphs": [
+          "Journeo teď neobsahuje žádné partnerské (affiliate) ani placené odkazy a nevydělává na nich. Pokud je v budoucnu přidáme, budou zřetelně označené a předem tě o tom informujeme spolu s úpravou těchto podmínek a zásad ochrany osobních údajů. Za obsah webů, na které vedou odkazy vložené uživateli, neodpovídáme."
+        ]
+      },
+      {
+        "id": "dostupnost",
+        "title": "9. Dostupnost a zálohy",
+        "paragraphs": [
+          "Snažíme se, aby Journeo fungovalo spolehlivě, ale nemůžeme zaručit nepřetržitý a bezchybný provoz. Službu můžeme dočasně omezit kvůli údržbě, bezpečnosti nebo z technických důvodů.",
+          "Důležité informace (rezervace, jízdenky, kontakty) si drž i jinde. Výlet si můžeš kdykoli stáhnout jako PDF."
+        ]
+      },
+      {
+        "id": "odpovednost",
+        "title": "10. Odpovědnost",
+        "paragraphs": [
+          "Journeo poskytujeme bezplatně. V rozsahu, který dovolují právní předpisy, neodpovídáme za nepřímé škody, ušlý zisk ani za škody vzniklé nedostupností služby, ztrátou dat, jednáním jiných uživatelů nebo partnerů či nesprávnými údaji zadanými uživateli.",
+          "Toto omezení se nevztahuje na škodu způsobenou úmyslně nebo z hrubé nedbalosti, na újmu na životě, zdraví a přirozených právech člověka a neomezuje práva, která ti jako spotřebiteli dávají kogentní ustanovení zákona."
+        ]
+      },
+      {
+        "id": "ukonceni",
+        "title": "11. Ukončení používání",
+        "items": [
+          "Účet můžeš kdykoli zrušit sám v Nastavení. Tím smlouva končí a data se smažou podle Zásad ochrany osobních údajů.",
+          "Pokud závažně nebo opakovaně porušíš tyto podmínky, můžeme ti přístup omezit nebo účet zrušit. Pokud to okolnosti dovolí (nejde o útok nebo protiprávní jednání), napíšeme ti předem a dáme ti možnost se vyjádřit a stáhnout si data.",
+          "Kdybychom se rozhodli Journeo ukončit, oznámíme to alespoň 30 dní předem, abys mohl své výlety stáhnout."
+        ]
+      },
+      {
+        "id": "zmeny",
+        "title": "12. Změny podmínek",
+        "paragraphs": [
+          "Podmínky můžeme měnit, například kvůli nové funkci, změně právních předpisů nebo zabezpečení. O podstatné změně tě upozorníme v aplikaci nebo e-mailem nejméně 14 dní před její účinností. Pokud se změnou nesouhlasíš, můžeš účet do té doby zrušit; pokračováním v používání po účinnosti změny ji přijímáš."
+        ]
+      },
+      {
+        "id": "pravo",
+        "title": "13. Rozhodné právo a řešení sporů",
+        "items": [
+          "Smlouva se řídí právem České republiky, zejména občanským zákoníkem (zákon č. 89/2012 Sb.). Pokud jsi spotřebitel s bydlištěm v jiném státě EU, nepřicházíš o ochranu, kterou ti dávají kogentní předpisy tohoto státu.",
+          "Stížnosti a reklamace vyřizujeme na petr@vorlos.eu, nejpozději do 30 dnů.",
+          "Případné spory se nejdřív pokusíme vyřešit dohodou; jinak je rozhodují příslušné soudy České republiky.",
+          "Pokud se některé ustanovení ukáže jako neplatné, ostatní zůstávají v platnosti."
+        ]
+      },
+      {
+        "id": "kontakt",
+        "title": "14. Kontakt",
+        "paragraphs": [
+          "S jakýmikoli dotazy k těmto podmínkám nám piš na petr@vorlos.eu. Jak nakládáme s osobními údaji, popisují Zásady ochrany osobních údajů."
+        ]
+      }
+    ]
   },
   "trash": {
     "count_one": "{{count}} výlet",
@@ -2256,7 +2500,10 @@
     "rejectAll": "Jen nezbytné",
     "save": "Uložit volbu",
     "customize": "Nastavení",
-    "openSettings": "Změnit nastavení cookies"
+    "openSettings": "Změnit nastavení cookies",
+    "privacyTitle": "Soukromí a měření",
+    "textNoMarketing": "Journeo nepoužívá cookies ani reklamní sledování. Do prohlížeče si ukládá jen to, co potřebuje k fungování, a používání měří bez cookies a bez ukládání IP adresy. Měření můžeš vypnout.",
+    "openPrivacySettings": "Nastavení měření"
   },
   "onboarding": {
     "greeting": "Vítej v Journeu",

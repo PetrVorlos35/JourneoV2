@@ -4,6 +4,11 @@ import pool from '../config/db.js';
 import { sendFriendRequestEmail } from '../lib/mailer.js';
 import { wantsEmail } from '../lib/emailPrefs.js';
 import { track } from '../lib/analytics.js';
+import { friendRequestLimiter } from '../middleware/rateLimit.js';
+
+// Po odmítnutí jde žádost poslat znovu až po této době (a s ní i e-mail),
+// ať odmítnutí nejde obejít opakovaným posíláním.
+const DECLINE_COOLDOWN_DAYS = 30;
 
 const router = Router();
 
@@ -121,16 +126,16 @@ router.get('/requests', async (req, res) => {
 
 // ── POST /api/friends/request ───────────────────────────────
 // Odeslat žádost o přátelství
-router.post('/request', async (req, res) => {
+router.post('/request', friendRequestLimiter, async (req, res) => {
   try {
     const userId = req.userId;
-    const { addresseeId } = req.body;
+    const addresseeId = parseInt(req.body?.addresseeId);
 
-    if (!addresseeId) {
+    if (!Number.isInteger(addresseeId) || addresseeId <= 0) {
       return res.status(400).json({ error: 'Chybí ID uživatele.' });
     }
 
-    if (parseInt(addresseeId) === userId) {
+    if (addresseeId === userId) {
       return res.status(400).json({ error: 'Nemůžete si poslat žádost sami sobě.' });
     }
 
@@ -143,10 +148,10 @@ router.post('/request', async (req, res) => {
 
     // Check if a friendship already exists in either direction
     const [existing] = await pool.query(
-      `SELECT id, status FROM friendships 
-       WHERE (requester_id = ? AND addressee_id = ?) 
+      `SELECT id, status, requester_id, updated_at >= NOW() - INTERVAL ? DAY AS recentlyDeclined FROM friendships
+       WHERE (requester_id = ? AND addressee_id = ?)
           OR (requester_id = ? AND addressee_id = ?)`,
-      [userId, addresseeId, addresseeId, userId]
+      [DECLINE_COOLDOWN_DAYS, userId, addresseeId, addresseeId, userId]
     );
 
     if (existing.length > 0) {
@@ -155,6 +160,11 @@ router.post('/request', async (req, res) => {
         return res.status(409).json({ error: 'Už jste přátelé.' });
       }
       if (f.status === 'PENDING') {
+        return res.status(409).json({ error: 'Žádost již byla odeslána.' });
+      }
+      // Odmítnutý odesílatel nemůže hned poslat další žádost (a e-mail).
+      // Kdo žádost sám odmítl, může naopak kdykoli poslat svou.
+      if (f.status === 'DECLINED' && Number(f.recentlyDeclined) === 1 && f.requester_id === userId) {
         return res.status(409).json({ error: 'Žádost již byla odeslána.' });
       }
       if (f.status === 'DECLINED') {
@@ -327,21 +337,30 @@ router.get('/search', async (req, res) => {
     const userId = req.userId;
     const query = req.query.q;
 
-    if (!query || query.trim().length < 2) {
+    const q = typeof query === 'string' ? query.trim().slice(0, 100) : '';
+    if (q.length < 3) {
       return res.json({ users: [] });
     }
 
-    const searchTerm = `%${query.trim()}%`;
+    // Soukromí: podle e-mailu najdeš jen toho, jehož adresu znáš celou
+    // (přesná shoda). Částečné hledání jde jen přes jméno a e-mail se ve
+    // výsledcích neukazuje — jinak by šlo skriptem vytěžit adresy všech.
+    // Zástupné znaky LIKE (% _ \) z dotazu escapujeme, ať „%%“ nevrátí všechny.
+    const isEmailQuery = q.includes('@');
+    const likeTerm = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+    const nameMatch = `(u.first_name LIKE ? OR u.last_name LIKE ? OR CONCAT(u.first_name, ' ', u.last_name) LIKE ?)`;
 
     const [rows] = await pool.query(
       `SELECT u.id, u.first_name, u.last_name, u.email, u.avatar_url, u.bio,
               f.status AS raw_status, f.requester_id
        FROM users u
        LEFT JOIN friendships f ON (f.requester_id = ? AND f.addressee_id = u.id) OR (f.requester_id = u.id AND f.addressee_id = ?)
-       WHERE u.id != ? AND u.is_guest = 0
-         AND (u.email LIKE ? OR u.first_name LIKE ? OR u.last_name LIKE ? OR CONCAT(u.first_name, ' ', u.last_name) LIKE ?)
+       WHERE u.id != ? AND u.is_guest = 0 AND u.is_verified = 1
+         AND ${isEmailQuery ? 'u.email = ?' : nameMatch}
        LIMIT 20`,
-      [userId, userId, userId, searchTerm, searchTerm, searchTerm, searchTerm]
+      isEmailQuery
+        ? [userId, userId, userId, q]
+        : [userId, userId, userId, likeTerm, likeTerm, likeTerm]
     );
 
     const usersWithStatus = rows.map(u => {
@@ -354,7 +373,8 @@ router.get('/search', async (req, res) => {
         id: u.id,
         first_name: u.first_name,
         last_name: u.last_name,
-        email: u.email,
+        // E-mail jen přátelům, nebo když ho hledající sám zadal celý.
+        email: isEmailQuery || status === 'ACCEPTED' ? u.email : null,
         avatar_url: u.avatar_url,
         bio: u.bio,
         friendshipStatus: status,
@@ -486,7 +506,7 @@ router.get('/invite/:token', async (req, res) => {
 
 // ── POST /api/friends/invite/:token/accept ──────────────────
 // Odeslat žádost o přátelství na základě zvacího odkazu
-router.post('/invite/:token/accept', async (req, res) => {
+router.post('/invite/:token/accept', friendRequestLimiter, async (req, res) => {
   try {
     const userId = req.userId;
     const { token } = req.params;
@@ -500,23 +520,33 @@ router.post('/invite/:token/accept', async (req, res) => {
     }
 
     const [existing] = await pool.query(
-      `SELECT id, status FROM friendships
+      `SELECT id, status, requester_id, updated_at >= NOW() - INTERVAL ? DAY AS recentlyDeclined FROM friendships
        WHERE (requester_id = ? AND addressee_id = ?)
           OR (requester_id = ? AND addressee_id = ?)`,
-      [userId, inviter.id, inviter.id, userId]
+      [DECLINE_COOLDOWN_DAYS, userId, inviter.id, inviter.id, userId]
     );
 
+    let friendshipId;
     if (existing.length > 0) {
       const f = existing[0];
       if (f.status === 'ACCEPTED') return res.status(409).json({ error: 'Už jste přátelé.' });
       if (f.status === 'PENDING') return res.status(409).json({ error: 'Žádost již byla odeslána.' });
+      // Stejné pravidlo jako POST /request: odmítnutý odesílatel čeká.
+      if (Number(f.recentlyDeclined) === 1 && f.requester_id === userId) {
+        return res.status(409).json({ error: 'Žádost již byla odeslána.' });
+      }
+      await pool.query(
+        `UPDATE friendships SET requester_id = ?, addressee_id = ?, status = 'PENDING', updated_at = NOW() WHERE id = ?`,
+        [userId, inviter.id, f.id]
+      );
+      friendshipId = f.id;
+    } else {
+      const [result] = await pool.query(
+        `INSERT INTO friendships (requester_id, addressee_id, status) VALUES (?, ?, 'PENDING')`,
+        [userId, inviter.id]
+      );
+      friendshipId = result.insertId;
     }
-
-    const [result] = await pool.query(
-      `INSERT INTO friendships (requester_id, addressee_id, status) VALUES (?, ?, 'PENDING')`,
-      [userId, inviter.id]
-    );
-    const friendshipId = result.insertId;
 
     const [requester] = await pool.query('SELECT first_name, last_name FROM users WHERE id = ?', [userId]);
     const name = `${requester[0].first_name || ''} ${requester[0].last_name || ''}`.trim() || 'Někdo';

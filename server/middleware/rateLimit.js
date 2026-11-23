@@ -119,3 +119,39 @@ export const checkEmailLimiter = rateLimit({
   store: new DbRateStore('check-email'),
   message: { error: 'Příliš mnoho pokusů. Zkuste to prosím později.' },
 });
+
+// ── Žádosti o přátelství ────────────────────────────────────
+// Každá žádost posílá adresátovi e-mail se jménem odesílatele (které si
+// odesílatel nastavuje sám), takže bez stropu by šlo přes náš SMTP
+// rozesílat spam. Počítáme na uživatele, přes DB.
+export const friendRequestLimiter = rateLimit({
+  ...common,
+  windowMs: 24 * 60 * 60 * 1000, // 1 den
+  max: 30, // max 30 žádostí / den / uživatel
+  store: new DbRateStore('friend-request'),
+  keyGenerator: (req) => `u${req.userId}`,
+  message: { error: 'Dnes jsi poslal hodně žádostí o přátelství. Zkus to prosím zítra.' },
+});
+
+// ── Veřejný sběr analytiky a chyb (/api/collect) ────────────
+// Endpoint je bez přihlášení, takže potřebuje strop platný napříč
+// instancemi (in-memory limiter má každá lambda vlastní).
+export const collectLimiter = rateLimit({
+  ...common,
+  windowMs: 60 * 1000, // 1 minuta
+  max: 60, // max 60 dávek / minutu / IP
+  store: new DbRateStore('collect'),
+  message: { error: 'Příliš mnoho požadavků.' },
+});
+
+// ── Import míst z itineráře ─────────────────────────────────
+// Jeden import geokóduje až 30 lokací přes Nominatim, proto má vlastní
+// strop na uživatele (běžný /api/geo limiter by počítal jen 1 zásah).
+export const importLimiter = rateLimit({
+  ...common,
+  windowMs: 60 * 60 * 1000, // 1 hodina
+  max: 20, // max 20 importů / hodinu / uživatel
+  store: new DbRateStore('import'),
+  keyGenerator: (req) => `u${req.userId}`,
+  message: { error: 'Příliš mnoho importů. Zkuste to prosím za chvíli.' },
+});

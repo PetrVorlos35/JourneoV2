@@ -3,6 +3,7 @@ import pool from '../config/db.js';
 import { getTripRole } from '../lib/tripAccess.js';
 import { geocodeOne } from '../lib/geocode.js';
 import { track } from '../lib/analytics.js';
+import { importLimiter } from '../middleware/rateLimit.js';
 
 const router = Router();
 
@@ -374,7 +375,7 @@ router.delete('/:id', async (req, res) => {
 // Geokóduje textové lokace u dnů výletu a založí z nich místa.
 // Idempotentní: den, který už má importované místo, přeskočí — takže
 // se dá volat opakovaně (a je potřeba, když dojde dávkový limit).
-router.post('/import-itinerary/:tripId', async (req, res) => {
+router.post('/import-itinerary/:tripId', importLimiter, async (req, res) => {
   try {
     const userId = req.userId;
     const tripId = parseInt(req.params.tripId);

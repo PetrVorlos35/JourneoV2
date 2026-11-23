@@ -5,6 +5,13 @@ const CONSENT_VERSION = 1;
 export const CONSENT_EVENT = 'journeo:consent';
 export const OPEN_SETTINGS_EVENT = 'journeo:open-cookie-settings';
 
+// Affiliate (Travelpayouts Drive) je zatím VYPNUTÝ: Journeo nemá žádné
+// partnerské odkazy a nemá vydělávat (nekomerční projekt → v zásadách stačí
+// jméno a e-mail, bez IČO a sídla). Drive by navíc sám převáděl odkazy
+// v poznámkách na affiliate. Zapnutí = true + vrátit emrldco.com do CSP
+// (vercel.json), sekce o Travelpayouts do zásad/podmínek a IČO + sídlo.
+export const MARKETING_ENABLED = false;
+
 const TRAVELPAYOUTS_SRC = 'https://emrldco.com/NTg0MjM4.js?t=584238';
 
 export function getConsent() {
@@ -36,6 +43,7 @@ export function openCookieSettings() {
 // Travelpayouts Drive — načte se jen jednou a jen se souhlasem s marketingem.
 // Externí <script src>, protože CSP nepovoluje inline skripty.
 export function loadMarketingScripts() {
+  if (!MARKETING_ENABLED) return;
   if (document.querySelector('script[data-tp-drive]')) return;
   const script = document.createElement('script');
   script.async = true;

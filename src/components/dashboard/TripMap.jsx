@@ -28,13 +28,18 @@ const TripMap = ({ trip, dayCount = 0, canEdit = true, onExit }) => {
       let imported = 0;
       let failed = 0;
       let remaining = 0;
+      let rounds = 0;
 
+      // Zbytek klesá jen o úspěšně načtené dny. Kolo bez jediného nalezeného místa
+      // by se opakovalo donekonečna, proto stop při nulovém pokroku a pojistka 10 kol.
       do {
         const result = await api.places.importItinerary(trip.id, i18n.language);
         imported += result.imported;
         failed += result.failed;
         remaining = result.remaining;
-      } while (remaining > 0);
+        rounds += 1;
+        if (result.imported === 0) break;
+      } while (remaining > 0 && rounds < 10);
 
       await refresh();
 

@@ -367,29 +367,32 @@ const TripDetail = ({ trips, onUpdateTrip, onChangeCurrency }) => {
   };
 
   // ── Termín výletu ───────────────────────────────────────────────────────
-  // Překrývá-li se nový termín s původním, program zůstane u stejných
-  // kalendářních dnů (přidaný den na začátku je prázdný). Posune-li se výlet
-  // celý jinam, jede program s ním (1. den zůstane 1. dnem).
+  // Posun výletu se stejnou délkou: program jede s ním (1. den zůstane 1. dnem),
+  // i když se nový termín s původním překrývá. Při prodloužení nebo zkrácení
+  // s překryvem zůstane program u stejných kalendářních dnů (přidaný den je
+  // prázdný), bez překryvu jede s výletem. Stejně jako mobilní appka.
   const planDateChange = (startIso, endIso) => {
     const oldStart = startOfDay(new Date(shownTrip.startDate));
     const oldEnd = startOfDay(new Date(shownTrip.endDate));
     const newStart = parseISO(startIso);
     const newEnd = parseISO(endIso);
     const overlaps = newStart <= oldEnd && newEnd >= oldStart;
-    const offset = overlaps ? differenceInCalendarDays(newStart, oldStart) : 0;
     const newLength = differenceInCalendarDays(newEnd, newStart) + 1;
+    const sameLength = newLength === differenceInCalendarDays(oldEnd, oldStart) + 1;
+    const keepCalendar = overlaps && !sameLength;
+    const offset = keepCalendar ? differenceInCalendarDays(newStart, oldStart) : 0;
     const lost = dailyPlans
       .map((d, i) => ({ d, day: i + 1, to: i - offset }))
       .filter((x) => (x.to < 0 || x.to >= newLength) && dayHasContent(x.d))
       .map((x) => x.day);
-    return { overlaps, offset, lost };
+    return { keepCalendar, offset, lost };
   };
 
   const describeDateChange = (startIso, endIso) => {
-    const { overlaps, offset, lost } = planDateChange(startIso, endIso);
+    const { keepCalendar, offset, lost } = planDateChange(startIso, endIso);
     if (lost.length) return { warn: true, text: t('tripDetail.dates.lost', { days: lost.join(', '), count: lost.length }) };
-    if (!overlaps && dailyPlans.some(dayHasContent)) return { text: t('tripDetail.dates.moved') };
-    if (overlaps && offset !== 0 && dailyPlans.some(dayHasContent)) return { text: t('tripDetail.dates.kept') };
+    if (!keepCalendar && dailyPlans.some(dayHasContent)) return { text: t('tripDetail.dates.moved') };
+    if (keepCalendar && offset !== 0 && dailyPlans.some(dayHasContent)) return { text: t('tripDetail.dates.kept') };
     return null;
   };
 

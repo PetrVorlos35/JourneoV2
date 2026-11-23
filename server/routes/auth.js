@@ -23,6 +23,17 @@ const generateOtpCode = () => crypto.randomInt(100000, 1000000).toString();
 // do přihlášení, registrace ani resetu hesla — na zkušební účet se jde
 // jen jeho tokenem.
 router.use((req, res, next) => {
+  // E-mail, kód a hesla smí být jen text — pole nebo objekt z JSON těla by
+  // jinak skončily v SQL dotazu nebo v bcryptu v nečekaném tvaru.
+  for (const field of ['email', 'code', 'password', 'new_password', 'old_password', 'confirm_email']) {
+    const value = req.body?.[field];
+    if (value !== undefined && value !== null && typeof value !== 'string') {
+      return res.status(400).json({ error: 'Neplatný požadavek.' });
+    }
+    if (typeof value === 'string' && value.length > 320) {
+      return res.status(400).json({ error: 'Neplatný požadavek.' });
+    }
+  }
   if (isGuestEmail(req.body?.email)) {
     return res.status(400).json({ error: 'Neplatný e-mail.' });
   }
@@ -450,6 +461,12 @@ router.post('/google', async (req, res) => {
     if (!email) {
       return res.status(400).json({ error: 'Z Google se nepodařilo získat e-mail.' });
     }
+    // Účet spojujeme podle e-mailu, takže Google musí vlastnictví adresy
+    // sám ověřit — jinak by šlo přihlásit se do cizího účtu přes Google
+    // účet založený na neověřenou adresu.
+    if (googleUser.email_verified !== true && googleUser.email_verified !== 'true') {
+      return res.status(401).json({ error: 'E-mail u Google účtu není ověřený.' });
+    }
 
     let userId;
     let finalUser;
@@ -458,21 +475,33 @@ router.post('/google', async (req, res) => {
 
     // Check if user already exists
     const [users] = await pool.query(
-      'SELECT id, email, first_name, last_name, avatar_url, bio, role, token_version FROM users WHERE email = ?',
+      'SELECT id, email, first_name, last_name, avatar_url, bio, role, token_version, is_verified FROM users WHERE email = ?',
       [email]
     );
 
     if (users.length > 0) {
       // User exists, log them in
-      const user = users[0];
+      const { is_verified: wasVerified, ...user } = users[0];
       userId = user.id;
       tokenVersion = user.token_version;
       delete user.token_version;
       finalUser = user;
-      
+
       // Google ručí za vlastnictví e-mailu — účet tím považujeme za ověřený
       // (jinak by ho /check-email bral jako nedokončenou registraci).
-      await pool.query('UPDATE users SET is_verified = 1 WHERE id = ? AND is_verified = 0', [userId]);
+      // Neověřený účet ale mohl založit kdokoli, kdo e-mail jen znal, i se
+      // svým heslem. To heslo proto zahodíme (náhodné, jako u nových Google
+      // účtů) a zneplatníme všechny dřív vydané tokeny — jinak by se útočník
+      // dostal do účtu, který si pravý majitel právě ověřil přes Google.
+      if (!wasVerified) {
+        const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
+        await pool.query(
+          'UPDATE users SET is_verified = 1, password_hash = ?, token_version = token_version + 1 WHERE id = ?',
+          [passwordHash, userId]
+        );
+        await pool.query('DELETE FROM verification_tokens WHERE email = ?', [email]);
+        tokenVersion += 1;
+      }
 
       // Optionally update their avatar if they didn't have one
       if (!user.avatar_url && avatarUrl) {
@@ -549,6 +578,18 @@ router.get('/me', auth, async (req, res) => {
 router.put('/profile', auth, async (req, res) => {
   try {
     const { first_name, last_name, avatar_url, bio, bank_account } = req.body;
+
+    // Délky podle formuláře v Nastavení. Profilovka je buď id přednastavené
+    // ikony, nebo https odkaz (Google) — nic jiného (javascript:, data:…).
+    const tooLong = (value, max) => value != null && (typeof value !== 'string' || value.length > max);
+    if (tooLong(first_name, 100) || tooLong(last_name, 100) || tooLong(bio, 300) || tooLong(bank_account, 64)) {
+      return res.status(400).json({ error: 'Některé údaje jsou příliš dlouhé.' });
+    }
+    if (avatar_url != null && avatar_url !== '' &&
+        (typeof avatar_url !== 'string' || avatar_url.length > 1000 ||
+          !(/^[a-z]{1,32}$/.test(avatar_url) || /^https:\/\/[^\s"'<>]+$/i.test(avatar_url)))) {
+      return res.status(400).json({ error: 'Neplatná profilová fotka.' });
+    }
 
     // bank_account is updated only when provided (COALESCE keeps the existing
     // value when undefined; pass '' to clear it).

@@ -86,6 +86,12 @@ router.put('/', async (req, res) => {
     if (currency != null && !isSupportedCurrency(currency)) {
       return res.status(400).json({ error: 'Nepodporovaná měna.' });
     }
+    if (theme != null && !['light', 'dark', 'system'].includes(theme)) {
+      return res.status(400).json({ error: 'Neplatný motiv.' });
+    }
+    if (language != null && !['cs', 'en'].includes(language)) {
+      return res.status(400).json({ error: 'Nepodporovaný jazyk.' });
+    }
 
     // Jen známé klíče s booleanem, ostatní ignorujeme.
     const emailEntries = Object.entries(emails && typeof emails === 'object' ? emails : {})

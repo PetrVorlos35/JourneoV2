@@ -87,6 +87,9 @@ const formatDateForDb = (date) => {
   return date;
 };
 
+// Nejvíc položek v jednom PUT /api/trips/:id (dny jsou omezené délkou výletu).
+const TRIP_LIST_LIMITS = { activities: 101, expenses: 2000, packingList: 1000, documents: 500 };
+
 const MIN_TRIP_DATE = new Date('2024-01-01');
 const MAX_TRIP_DAYS = 100;
 
@@ -375,6 +378,19 @@ router.put('/:id', async (req, res) => {
     const tripId = parseInt(req.params.id);
     const { title, startDate, endDate, activities, expenses, packingList, documents, budgetTarget, version, dayShift } = req.body;
 
+    // Strop na velikost jednoho uložení: každá položka je INSERT, takže
+    // bez limitu by jeden request mohl udělat statisíce zápisů.
+    const overLimit = Object.entries({ activities, expenses, packingList, documents })
+      .find(([key, list]) => list !== undefined && (!Array.isArray(list) || list.length > TRIP_LIST_LIMITS[key]));
+    if (overLimit) {
+      await connection.rollback();
+      return res.status(400).json({ error: 'Výlet obsahuje příliš mnoho položek.' });
+    }
+    if (title !== undefined && title !== null && (typeof title !== 'string' || title.length > 255)) {
+      await connection.rollback();
+      return res.status(400).json({ error: 'Neplatný název výletu.' });
+    }
+
     const role = await getTripRole(tripId, userId);
     if (!role) {
       await connection.rollback();
@@ -442,11 +458,29 @@ router.put('/:id', async (req, res) => {
     }
 
     if (expenses !== undefined) {
+      // Plátce a podíly smí být jen členové výletu (vlastník + spolupracovníci).
+      // Bez toho by šlo podstrčit libovolné id a souhrn vyrovnání by pak
+      // prozradil jméno a avatar cizího uživatele. Kdo z výletu odešel, ale
+      // ve starých výdajích figuruje, zůstává povolený (ať se historie nerozbije).
+      const [memberRows] = await connection.query(
+        `SELECT user_id AS id FROM trips WHERE id = ?
+         UNION SELECT user_id FROM trip_collaborators WHERE trip_id = ?
+         UNION SELECT paid_by FROM trip_expenses WHERE trip_id = ? AND paid_by IS NOT NULL
+         UNION SELECT es.user_id FROM expense_splits es JOIN trip_expenses te ON te.id = es.expense_id WHERE te.trip_id = ?`,
+        [tripId, tripId, tripId, tripId]
+      );
+      const allowedIds = new Set(memberRows.map((r) => Number(r.id)));
+      const memberId = (value) => {
+        if (value == null || value === '') return null;
+        const id = parseInt(value);
+        return Number.isInteger(id) && allowedIds.has(id) ? id : null;
+      };
+
       // Splits cascade-delete with their expense, so removing the expenses
       // here also clears the old expense_splits rows.
       await connection.query('DELETE FROM trip_expenses WHERE trip_id = ?', [tripId]);
       for (const e of expenses) {
-        const paidBy = e.paidBy != null && e.paidBy !== '' ? parseInt(e.paidBy) : null;
+        const paidBy = memberId(e.paidBy);
         const fx = foreignExpenseFields(e);
         const [insertResult] = await connection.query(
           `INSERT INTO trip_expenses (trip_id, description, amount, category, date, paid_by,
@@ -459,13 +493,14 @@ router.put('/:id', async (req, res) => {
         const expenseId = insertResult.insertId;
         const splits = Array.isArray(e.splits) ? e.splits : [];
         for (const s of splits) {
-          if (s == null || s.userId == null || s.userId === '') continue;
+          const splitUserId = memberId(s?.userId);
+          if (splitUserId == null) continue;
           const splitAmount = Number(s.amount);
           if (!Number.isFinite(splitAmount) || splitAmount <= 0) continue;
           await connection.query(
             `INSERT INTO expense_splits (expense_id, user_id, amount) VALUES (?, ?, ?)
              ON DUPLICATE KEY UPDATE amount = VALUES(amount)`,
-            [expenseId, parseInt(s.userId), splitAmount]
+            [expenseId, splitUserId, splitAmount]
           );
         }
       }

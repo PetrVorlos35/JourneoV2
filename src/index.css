@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap');
+@import "./styles/fonts.css";
 @import "tailwindcss";
 @import "./styles/tokens.css";
 

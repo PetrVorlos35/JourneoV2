@@ -9,6 +9,7 @@ import {
   getConsent,
   saveConsent,
   loadMarketingScripts,
+  MARKETING_ENABLED,
   OPEN_SETTINGS_EVENT,
 } from '../utils/consent';
 
@@ -34,7 +35,9 @@ const Toggle = ({ checked, onChange, disabled, label }) => (
 
 const CookieConsent = () => {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(() => getConsent() === null);
+  // Bez marketingu není k čemu dávat souhlas (nic nepoužívá cookies), takže
+  // se lišta sama neukazuje; otevře se jen z odkazu „Nastavení cookies“.
+  const [open, setOpen] = useState(() => MARKETING_ENABLED && getConsent() === null);
   const [showSettings, setShowSettings] = useState(false);
   const [marketing, setMarketing] = useState(() => getConsent()?.marketing ?? false);
   // Měření je bez cookies a bez souhlasu (oprávněný zájem), jde ale vypnout.
@@ -88,11 +91,11 @@ const CookieConsent = () => {
             <div className="flex items-center gap-2.5 mb-2">
               <Cookie size={18} className="text-blue-600" strokeWidth={2.25} />
               <h2 id="cookie-consent-title" className="font-semibold text-[15px]">
-                {t('cookies.title')}
+                {t(MARKETING_ENABLED ? 'cookies.title' : 'cookies.privacyTitle')}
               </h2>
             </div>
             <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-              {t('cookies.text')}{' '}
+              {t(MARKETING_ENABLED ? 'cookies.text' : 'cookies.textNoMarketing')}{' '}
               <Link to="/privacy" className="text-blue-600 hover:underline font-medium">
                 {t('cookies.policyLink')}
               </Link>
@@ -118,7 +121,7 @@ const CookieConsent = () => {
                   </div>
                   <Toggle checked={measurement} onChange={setMeasurement} label={t('cookies.measurement.title')} />
                 </div>
-                <div className="flex items-start justify-between gap-4 rounded-xl bg-gray-50 dark:bg-white/5 p-3">
+                {MARKETING_ENABLED && <div className="flex items-start justify-between gap-4 rounded-xl bg-gray-50 dark:bg-white/5 p-3">
                   <div>
                     <p className="text-sm font-medium">{t('cookies.marketing.title')}</p>
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">
@@ -126,12 +129,20 @@ const CookieConsent = () => {
                     </p>
                   </div>
                   <Toggle checked={marketing} onChange={setMarketing} label={t('cookies.marketing.title')} />
-                </div>
+                </div>}
               </div>
             )}
 
             <div className="mt-4 grid grid-cols-2 gap-2">
-              {showSettings ? (
+              {!MARKETING_ENABLED ? (
+                <button
+                  type="button"
+                  onClick={() => commit(false)}
+                  className="col-span-2 h-10 rounded-xl text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white transition-colors"
+                >
+                  {t('cookies.save')}
+                </button>
+              ) : showSettings ? (
                 <>
                   <button
                     type="button"
@@ -167,7 +178,7 @@ const CookieConsent = () => {
                 </>
               )}
             </div>
-            {!showSettings && (
+            {MARKETING_ENABLED && !showSettings && (
               <button
                 type="button"
                 onClick={() => setShowSettings(true)}

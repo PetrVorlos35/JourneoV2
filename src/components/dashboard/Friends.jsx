@@ -27,7 +27,7 @@ const primaryButton =
   `inline-flex items-center justify-center gap-1.5 h-11 sm:h-10 px-4 rounded-soft bg-accent hover:bg-accent-hover text-on-accent text-[13px] font-semibold whitespace-nowrap shadow-glow transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${focusRing}`;
 
 const displayName = (u) =>
-  u.first_name || u.last_name ? `${u.first_name || ''} ${u.last_name || ''}`.trim() : u.email;
+  u.first_name || u.last_name ? `${u.first_name || ''} ${u.last_name || ''}`.trim() : (u.email || 'Journeo');
 
 const Spinner = ({ size = 15 }) => (
   <Loader2 size={size} strokeWidth={2.5} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -300,7 +300,7 @@ const FriendsPage = () => {
   }, []);
 
   useEffect(() => {
-    if (searchQuery.trim().length < 2) {
+    if (searchQuery.trim().length < 3) {
       setSearchResults(null);
       return;
     }
@@ -518,7 +518,7 @@ const FriendsPage = () => {
                           <UserAvatar user={user} size="sm" />
                           <div className="flex-1 min-w-0">
                             <p className="text-[14px] font-semibold text-primary truncate">{displayName(user)}</p>
-                            {(user.first_name || user.last_name) && <p className="text-[12px] font-medium text-muted truncate">{user.email}</p>}
+                            {(user.first_name || user.last_name) && user.email && <p className="text-[12px] font-medium text-muted truncate">{user.email}</p>}
                           </div>
                           <div className="shrink-0">{searchStatus(user)}</div>
                         </li>

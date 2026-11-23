@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { useGoogleLogin } from '@react-oauth/google';
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { useTranslation } from 'react-i18next';
+import { useTranslation, Trans } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import useForceLightTheme from '../../hooks/useForceLightTheme';
 import OtpInput from './OtpInput';
@@ -541,6 +541,18 @@ const AuthFlow = () => {
                 {t('guest.tryAuth')}
               </button>
             )}
+
+            {/* Podmínky a zásady musí být vidět před vytvořením účtu
+                (e-mailem i přes Google), jinak je nikdo „neodsouhlasil“. */}
+            <p className="mt-5 text-center text-[12px] leading-relaxed text-gray-500">
+              <Trans
+                i18nKey="auth.legalNote"
+                components={{
+                  terms: <Link to="/terms" target="_blank" className="font-medium text-gray-700 underline underline-offset-2 hover:text-gray-900" />,
+                  privacy: <Link to="/privacy" target="_blank" className="font-medium text-gray-700 underline underline-offset-2 hover:text-gray-900" />,
+                }}
+              />
+            </p>
           </div>
         );
 

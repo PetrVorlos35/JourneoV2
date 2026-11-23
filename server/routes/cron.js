@@ -1,9 +1,21 @@
 import { Router } from 'express';
+import crypto from 'node:crypto';
+import { Buffer } from 'node:buffer';
 import pool from '../config/db.js';
 import { GUEST_GRACE_DAYS } from '../lib/guest.js';
 import { sendDueReminders } from '../lib/tripReminders.js';
 
 const router = Router();
+
+// Ověření Vercel Cronu (Authorization: Bearer CRON_SECRET). Fail closed:
+// bez nastaveného tajemství nic nepustí. Porovnání v konstantním čase.
+const isCronAuthorized = (req) => {
+  const secret = process.env.CRON_SECRET;
+  if (!secret) return false;
+  const expected = Buffer.from(`Bearer ${secret}`);
+  const given = Buffer.from(String(req.headers.authorization || ''));
+  return given.length === expected.length && crypto.timingSafeEqual(given, expected);
+};
 
 // ── GET /api/cron/purge-trash ───────────────────────────────
 // Hard-deletes every trip that has been sitting in the trash for more
@@ -12,8 +24,7 @@ const router = Router();
 // `Authorization: Bearer ${CRON_SECRET}`. Fails closed: without a
 // configured CRON_SECRET the endpoint refuses to run.
 router.get('/purge-trash', async (req, res) => {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+  if (!isCronAuthorized(req)) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
@@ -38,8 +49,12 @@ router.get('/purge-trash', async (req, res) => {
     const [events] = await pool.query(
       'DELETE FROM analytics_events WHERE created_at < NOW() - INTERVAL 13 MONTH LIMIT 50000'
     );
+    // Nevyřešené chyby, které se 90 dní neopakovaly, taky pryč — /api/collect
+    // je veřejný, takže by jinak tabulka mohla růst podvrženými záznamy.
     const [errors] = await pool.query(
-      'DELETE FROM app_errors WHERE resolved_at IS NOT NULL AND resolved_at < NOW() - INTERVAL 90 DAY'
+      `DELETE FROM app_errors
+       WHERE (resolved_at IS NOT NULL AND resolved_at < NOW() - INTERVAL 90 DAY)
+          OR last_seen < NOW() - INTERVAL 90 DAY`
     );
 
     res.json({
@@ -59,8 +74,7 @@ router.get('/purge-trash', async (req, res) => {
 // Denně ráno: připomínka 3 dny před odjezdem (lib/tripReminders.js).
 // Stejné zabezpečení jako purge-trash (CRON_SECRET, fail closed).
 router.get('/trip-reminders', async (req, res) => {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+  if (!isCronAuthorized(req)) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
   try {

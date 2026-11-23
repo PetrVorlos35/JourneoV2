@@ -58,16 +58,7 @@ const FriendProfile = () => {
           setProfile(profileData.user);
           setTrips(profileData.trips);
         } else {
-          // Fetch basic info from search to at least show name
-          // We only get the user info we can see publicly
-          try {
-            // eslint-disable-next-line no-unused-vars
-            const searchData = await api.friends.search('');
-            // If we can't get info, just set null
-            setProfile(null);
-          } catch {
-            setProfile(null);
-          }
+          setProfile(null);
         }
       } catch (err) {
         console.error('Failed to load profile:', err);

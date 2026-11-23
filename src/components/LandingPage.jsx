@@ -12,7 +12,7 @@ import Navbar from './Navbar';
 import VersionBadge from './ui/VersionBadge';
 import useForceLightTheme from '../hooks/useForceLightTheme';
 import { CHANGELOG } from '../config/changelog';
-import { openCookieSettings } from '../utils/consent';
+import { openCookieSettings, MARKETING_ENABLED } from '../utils/consent';
 import { track } from '../utils/analytics';
 import { useStartTrial } from './guest/guestUi';
 
@@ -1334,7 +1334,7 @@ const LandingPage = () => {
               {t('landing.footer.terms')}
             </Link>
             <button type="button" onClick={openCookieSettings} className="hover:text-gray-900 transition-colors">
-              {t('landing.footer.cookies')}
+              {t(MARKETING_ENABLED ? 'landing.footer.cookies' : 'landing.footer.privacySettings')}
             </button>
           </div>
         </div>
