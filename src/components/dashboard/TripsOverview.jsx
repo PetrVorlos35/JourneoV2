@@ -69,12 +69,14 @@ const TripsOverview = ({ trips, onDeleteTrip, onOpenCreateModal, onCreateStarter
     return { spent, target, currency: heroTrip.currency || mainCurrency };
   }, [heroTrip, trips, toMain, mainCurrency]);
 
-  // Ongoing first, then what's coming up. Only once there's neither do past
-  // trips fill the list, so it's never empty while the user has any trips.
+  // Probíhající, pak nadcházející; minulé jen když nic dalšího není. Výlet
+  // z hlavní karty se tu neopakuje — seznam ukazuje, co je na řadě potom.
   const listedTrips = useMemo(() => {
     const upNext = [...ongoing, ...upcoming];
-    return (upNext.length > 0 ? upNext : past).slice(0, MAX_TRIPS);
-  }, [ongoing, upcoming, past]);
+    return (upNext.length > 0 ? upNext : past)
+      .filter((trip) => trip.id !== heroTrip?.id)
+      .slice(0, MAX_TRIPS);
+  }, [ongoing, upcoming, past, heroTrip]);
 
   if (error) {
     return (
@@ -174,13 +176,25 @@ const TripsOverview = ({ trips, onDeleteTrip, onOpenCreateModal, onCreateStarter
         tripCounts={{ total: trips.length, upcoming: upcoming.length }}
       />
 
-      {listedTrips.length > 0 && (
+      {listedTrips.length === 0 ? (
+        // Kromě výletu z hlavní karty nic dalšího není — sekce by ho jen
+        // zopakovala, zůstane jen cesta do celého seznamu.
+        <div className="flex justify-end -mt-2 sm:-mt-4">
+          <Link
+            to="/dashboard/all-trips"
+            className="inline-flex items-center gap-1.5 shrink-0 min-h-[44px] text-[13px] font-semibold text-accent hover:text-blue-500 transition-colors"
+          >
+            {t('tripsOverview.allTrips')}
+            <ArrowRight size={14} strokeWidth={2.5} aria-hidden="true" />
+          </Link>
+        </div>
+      ) : (
         <>
           {/* Obyčejný nadpis sekce — lepicí pruh na mobilu za klidu vypadal
               jako cizí pás přes stránku a seznam je stejně krátký (max 6). */}
           <div className="flex items-center justify-between gap-4 pt-1 md:pt-2 -mb-2 md:mb-0">
             <h2 className="text-[15px] sm:text-lg font-bold text-primary tracking-tight truncate">
-              {t('tripsOverview.yourTrips')}
+              {t(upcoming.length + ongoing.length > 0 ? 'tripsOverview.nextTrips' : 'tripsOverview.yourTrips')}
               <span className="ml-2 text-gray-400 dark:text-gray-500 font-semibold">{listedTrips.length}</span>
             </h2>
             <Link
@@ -202,7 +216,7 @@ const TripsOverview = ({ trips, onDeleteTrip, onOpenCreateModal, onCreateStarter
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 md:gap-6"
           >
             {listedTrips.map((trip) => (
-              <TripCard key={trip.id} trip={trip} onDeleteTrip={onDeleteTrip} />
+              <TripCard key={trip.id} trip={trip} from="dashboard" onDeleteTrip={onDeleteTrip} />
             ))}
           </motion.div>
         </>

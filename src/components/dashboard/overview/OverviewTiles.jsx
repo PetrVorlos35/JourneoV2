@@ -15,7 +15,7 @@ const EASE = [0.22, 1, 0.36, 1];
  * apart. `sub` is where the tile explains itself; `children` is for the odd
  * tile that needs a bar or a row of flags.
  */
-const Tile = ({ icon: Icon, accent, label, value, sub, to, delay = 0, children }) => {
+const Tile = ({ icon: Icon, accent, label, value, sub, to, action, delay = 0, children }) => {
   const shouldReduceMotion = useReducedMotion();
 
   return (
@@ -32,7 +32,7 @@ const Tile = ({ icon: Icon, accent, label, value, sub, to, delay = 0, children }
       {to && (
         <Link
           to={to}
-          aria-label={`${label}: ${value}`}
+          aria-label={[`${label}: ${value}`, sub, action].filter(Boolean).join('. ')}
           className="absolute inset-0 z-10 rounded-[1.5rem] outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-inset"
         />
       )}
@@ -52,6 +52,12 @@ const Tile = ({ icon: Icon, accent, label, value, sub, to, delay = 0, children }
         <p className="text-[12px] font-medium text-muted mt-1.5 line-clamp-2 break-words md:truncate">{sub}</p>
       )}
       {children}
+      {action && (
+        <p className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-accent min-w-0" aria-hidden="true">
+          <span className="truncate">{action}</span>
+          <ArrowRight size={13} strokeWidth={2.5} className="shrink-0" />
+        </p>
+      )}
     </motion.div>
   );
 };
@@ -85,21 +91,38 @@ const OverviewTiles = ({ budget, balances, places, tripCounts }) => {
   })();
 
   // ── Settle up ──
+  // Částka i počet lidí se berou ze stejného zdroje — z protistran (kdo komu
+  // po zjednodušení dluhů skutečně platí). Souhrnné owedToMe/iOwe ze serveru
+  // jsou čisté zůstatky po výletech a nemusí sedět s protistranami: když
+  // podíly výdaje nedají dohromady celou částku (třeba po odchodu člena),
+  // vyjde kladný zůstatek, který nikdo nedluží — odtud „176 Kč · Dluží vám
+  // 0 lidí“. Bez protistran ukážeme částku bez počtu.
   const balanceTile = (() => {
-    if (!balances) return { value: '—', sub: t('tripsOverview.tiles.balanceUnknown') };
-    const { owedToMe = 0, iOwe = 0, counterparties = [] } = balances;
-    if (owedToMe === 0 && iOwe === 0) {
-      return { value: t('tripsOverview.tiles.balanceSettled'), sub: t('tripsOverview.tiles.balanceSettledSub') };
+    if (!balances) return { value: '—', sub: t('tripsOverview.tiles.balanceUnknown'), to: '/dashboard/budget' };
+    const { owedToMe = 0, iOwe = 0, counterparties = [], trips: balanceTrips = [] } = balances;
+    const sum = (list) => list.reduce((acc, c) => acc + (Number(c.amount) || 0), 0);
+    const owedPeople = counterparties.filter((c) => c.direction === 'owedToMe');
+    const owingPeople = counterparties.filter((c) => c.direction === 'iOwe');
+    const known = counterparties.length > 0;
+    const owedTotal = known ? sum(owedPeople) : owedToMe;
+    const owingTotal = known ? sum(owingPeople) : iOwe;
+
+    if (owedTotal === 0 && owingTotal === 0) {
+      return { value: t('tripsOverview.tiles.balanceSettled'), sub: t('tripsOverview.tiles.balanceSettledSub'), to: '/dashboard/budget' };
     }
     // Lead with whichever side is bigger — that's the one that needs action.
-    const owing = iOwe >= owedToMe;
-    const people = counterparties.filter((c) => c.direction === (owing ? 'iOwe' : 'owedToMe')).length;
+    const owing = owingTotal >= owedTotal;
+    const people = (owing ? owingPeople : owedPeople).length;
+    // Rovnou do rozpočtu výletu, kde dluh je (největší zůstatek daného směru).
+    const debtTrip = balanceTrips.find((tr) => (owing ? tr.net < 0 : tr.net > 0));
     return {
-      value: money(owing ? iOwe : owedToMe, balances.currency || currency),
-      sub: owing
-        ? t('tripsOverview.tiles.balanceIOwe', { count: people })
-        : t('tripsOverview.tiles.balanceOwedToMe', { count: people }),
+      value: money(owing ? owingTotal : owedTotal, balances.currency || currency),
+      sub: people > 0
+        ? t(owing ? 'tripsOverview.tiles.balanceIOwe' : 'tripsOverview.tiles.balanceOwedToMe', { count: people })
+        : t(owing ? 'tripsOverview.tiles.balanceIOweNoCount' : 'tripsOverview.tiles.balanceOwedToMeNoCount'),
       accent: owing ? 'var(--color-icon-tone-red)' : 'var(--color-icon-tone-emerald)',
+      to: debtTrip ? `/dashboard/trip/${debtTrip.tripId}?from=dashboard&view=budget` : '/dashboard/budget',
+      action: t(owing ? 'tripsOverview.tiles.balanceActionIOwe' : 'tripsOverview.tiles.balanceActionOwedToMe'),
     };
   })();
 
@@ -112,11 +135,11 @@ const OverviewTiles = ({ budget, balances, places, tripCounts }) => {
     const visited = visitedPlaces.length;
     const countries = [...new Set(visitedPlaces.map((p) => p.countryCode).filter(Boolean))];
     if (countries.length === 0) {
-      return { value: '—', sub: t('tripsOverview.tiles.placesVisited', { visited, total: places.length }) };
+      return { value: '—', sub: t('tripsOverview.tiles.placesVisited', { visited, count: places.length }) };
     }
     return {
       value: countries.length,
-      sub: t('tripsOverview.tiles.placesVisited', { visited, total: places.length }),
+      sub: t('tripsOverview.tiles.placesVisited', { visited, count: places.length }),
       flags: countries.slice(0, 5),
       extra: Math.max(countries.length - 5, 0),
     };
@@ -149,7 +172,8 @@ const OverviewTiles = ({ budget, balances, places, tripCounts }) => {
         label={t('tripsOverview.tiles.balance')}
         value={balanceTile.value}
         sub={balanceTile.sub}
-        to="/dashboard/budget"
+        to={balanceTile.to}
+        action={balanceTile.action}
         delay={0.05}
       />
 

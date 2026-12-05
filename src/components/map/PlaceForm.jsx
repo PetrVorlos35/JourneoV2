@@ -1,5 +1,5 @@
-import { useEffect, useId, useState } from 'react';
-import { X, Trash2, Loader2, MapPin, Check, Bookmark, Move } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { X, Trash2, Loader2, MapPin, Check, Bookmark, Move, AlertCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import CharCount from '../ui/CharCount';
 import { PLACE_CATEGORIES, categoryLabelKey } from './placeConfig';
@@ -41,6 +41,10 @@ const PlaceForm = ({
   const { t } = useTranslation();
   const fieldId = useId();
   const [form, setForm] = useState(emptyDraft);
+  // Chyba u názvu se ukáže až po opuštění pole (nebo po pokusu o uložení),
+  // ne hned při otevření prázdného formuláře.
+  const [nameTouched, setNameTouched] = useState(false);
+  const nameRef = useRef(null);
 
   const isExisting = Boolean(place?.id);
   const isPanel = variant === 'panel';
@@ -61,6 +65,7 @@ const PlaceForm = ({
       tripId: place.tripId ?? lockedTripId ?? null,
       dayIndex: place.dayIndex ?? null,
     });
+    setNameTouched(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placeKey, lockedTripId]);
 
@@ -97,7 +102,12 @@ const PlaceForm = ({
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!form.name.trim() || isSaving) return;
+    if (isSaving) return;
+    if (!form.name.trim()) {
+      setNameTouched(true);
+      nameRef.current?.focus();
+      return;
+    }
     onSave({
       ...form,
       name: form.name.trim(),
@@ -110,6 +120,9 @@ const PlaceForm = ({
       source: place.source || 'manual',
     });
   };
+
+  const nameError = nameTouched && !form.name.trim();
+  const nameErrorId = `${fieldId}-name-error`;
 
   const inputClass =
     'w-full px-4 py-3 sm:py-2.5 rounded-2xl bg-white dark:bg-white/5 border border-default text-base sm:text-[14px] font-medium text-primary placeholder:text-placeholder focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 transition-colors';
@@ -137,7 +150,7 @@ const PlaceForm = ({
           type="button"
           onClick={onClose}
           aria-label={t('common.close')}
-          className="w-10 h-10 sm:w-9 sm:h-9 shrink-0 -mr-1 rounded-full flex items-center justify-center text-gray-400 hover:text-primary hover:bg-subtle transition-colors cursor-pointer"
+          className="w-11 h-11 sm:w-9 sm:h-9 shrink-0 -mr-1 rounded-full flex items-center justify-center text-gray-400 hover:text-primary hover:bg-subtle transition-colors cursor-pointer"
         >
           <X size={18} strokeWidth={2.5} />
         </button>
@@ -148,9 +161,15 @@ const PlaceForm = ({
         <div>
           <label htmlFor={`${fieldId}-name`} className="block text-[12px] font-semibold text-gray-500 mb-2">
             {t('map.sheet.nameLabel')}
+            <span className="text-danger" aria-hidden="true"> *</span>
           </label>
           <input
+            ref={nameRef}
             id={`${fieldId}-name`}
+            required
+            aria-invalid={nameError || undefined}
+            aria-describedby={nameError ? nameErrorId : undefined}
+            onBlur={() => setNameTouched(true)}
             // Na dotyku ne: klávesnice by hned zakryla celý sheet
             // i mapu pod ním. Na myši je fokus naopak úspora kliku.
             autoFocus={typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches}
@@ -158,10 +177,18 @@ const PlaceForm = ({
             maxLength={NAME_MAX}
             onChange={(e) => update({ name: e.target.value })}
             placeholder={t('map.sheet.namePlaceholder')}
-            className={inputClass}
+            className={`${inputClass} ${nameError ? 'border-red-500 dark:border-red-400 focus:border-red-500 dark:focus:border-red-400' : ''}`}
           />
-          <div className="mt-1 text-right">
-            <CharCount value={form.name} max={NAME_MAX} />
+          <div className="mt-1 flex items-start gap-3">
+            {nameError && (
+              <p id={nameErrorId} className="flex-1 flex items-start gap-1.5 text-[12px] font-semibold text-danger">
+                <AlertCircle size={14} strokeWidth={2.5} className="mt-px shrink-0" aria-hidden="true" />
+                {t('map.sheet.nameRequired')}
+              </p>
+            )}
+            <div className="ml-auto text-right">
+              <CharCount value={form.name} max={NAME_MAX} />
+            </div>
           </div>
         </div>
 
@@ -180,7 +207,7 @@ const PlaceForm = ({
                 type="button"
                 onClick={onToggleMove}
                 aria-pressed={isMoving}
-                className={`min-h-[36px] px-3 shrink-0 rounded-xl inline-flex items-center gap-1.5 text-[12px] font-semibold border transition-colors cursor-pointer ${
+                className={`min-h-[44px] sm:min-h-[36px] px-3 shrink-0 rounded-xl inline-flex items-center gap-1.5 text-[12px] font-semibold border transition-colors cursor-pointer ${
                   isMoving
                     ? 'bg-accent border-blue-600 text-white'
                     : 'bg-white dark:bg-white/5 border-default text-secondary hover:border-blue-400'
@@ -199,10 +226,10 @@ const PlaceForm = ({
         </div>
 
         {/* Stav */}
-        <div>
-          <span className="block text-[12px] font-semibold text-gray-500 mb-2">
+        <fieldset>
+          <legend className="block text-[12px] font-semibold text-gray-500 mb-2">
             {t('map.sheet.statusLabel')}
-          </span>
+          </legend>
           <div className="grid grid-cols-2 gap-2">
             {[
               { value: 'visited', icon: Check },
@@ -225,13 +252,13 @@ const PlaceForm = ({
               </button>
             ))}
           </div>
-        </div>
+        </fieldset>
 
         {/* Kategorie */}
-        <div>
-          <span className="block text-[12px] font-semibold text-gray-500 mb-2">
+        <fieldset>
+          <legend className="block text-[12px] font-semibold text-gray-500 mb-2">
             {t('map.sheet.categoryLabel')}
-          </span>
+          </legend>
           <div className="flex flex-wrap gap-2">
             {/* eslint-disable-next-line no-unused-vars */}
             {PLACE_CATEGORIES.map(({ key, icon: Icon, color }) => (
@@ -252,7 +279,7 @@ const PlaceForm = ({
               </button>
             ))}
           </div>
-        </div>
+        </fieldset>
 
         {/* Výlet + den */}
         {!lockedTripId && trips.length > 0 && (
@@ -335,7 +362,8 @@ const PlaceForm = ({
         )}
         <button
           type="submit"
-          disabled={!form.name.trim() || isSaving}
+          // Prázdný název tlačítko nevypíná — klik ukáže u pole, co doplnit.
+          disabled={isSaving}
           className="flex-1 min-h-[44px] rounded-2xl bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:hover:bg-accent text-white text-[14px] font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
         >
           {isSaving && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}

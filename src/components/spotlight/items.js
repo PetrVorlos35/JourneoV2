@@ -3,12 +3,12 @@ import {
   Plus, LogOut, Sun, Moon, Monitor, CalendarDays, Receipt, Backpack,
   StickyNote, MapPin, UserRound, Languages,
 } from 'lucide-react';
-import { format } from 'date-fns';
 import { normalize } from '../../utils/fuzzy';
 import { categoryLabelKey } from '../map/placeConfig';
 import { categorizeTrip } from '../../utils/trip';
 import { formatCurrencyShort } from '../../utils/currency';
 import { countryFlag } from '../../utils/country';
+import { formatTripRange } from '../../utils/tripFormat';
 
 // Pořadí skupin ve výsledcích, když mají stejné skóre. Obsah uživatele
 // (výlety, místa, …) je nad navigací — tu má člověk v sidebaru.
@@ -65,20 +65,12 @@ export const buildItems = ({
   places = [],
   friends = [],
   t,
-  dateLocale,
   locale = 'cs',
   currency = 'CZK',
   isAdmin = false,
   actions = {},
 }) => {
   const items = [];
-  const fmt = (date) => {
-    try {
-      return format(new Date(date), 'd. M. yyyy', { locale: dateLocale });
-    } catch {
-      return '';
-    }
-  };
 
   // ── Stránky ──────────────────────────────────────────────
   const pages = [
@@ -129,7 +121,7 @@ export const buildItems = ({
 
   // ── Výlety a všechno v nich ──────────────────────────────
   for (const trip of trips) {
-    const range = `${fmt(trip.startDate)} – ${fmt(trip.endDate)}`;
+    const range = formatTripRange(trip, locale);
     const phase = categorizeTrip(trip);
 
     items.push(item({

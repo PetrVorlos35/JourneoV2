@@ -4,14 +4,16 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import pool from '../config/db.js';
 import auth from '../middleware/auth.js';
-import { sendVerificationCode, sendTripTransferredEmail } from '../lib/mailer.js';
+import { sendVerificationCode, sendTripTransferredEmail, sendEmailChangeCode, sendEmailChangedNotice } from '../lib/mailer.js';
 import { track, isBot } from '../lib/analytics.js';
-import { guestLimiter, otpAttemptLimiter, checkEmailLimiter } from '../middleware/rateLimit.js';
+import {
+  guestLimiter, otpAttemptLimiter, checkEmailLimiter, emailChangeRequestLimiter, emailChangeAttemptLimiter,
+} from '../middleware/rateLimit.js';
 import {
   GUEST_COLUMNS, GUEST_GRACE_DAYS, GUEST_TRIAL_DAYS, blockGuests, claimGuest, createSampleTrip,
   guestEmail, guestFields, guestState, isGuestEmail,
 } from '../lib/guest.js';
-import { getCodeCooldownRemaining } from '../lib/otpThrottle.js';
+import { getCodeCooldownRemaining, CODE_COOLDOWN_SECONDS } from '../lib/otpThrottle.js';
 import { waitUntil } from '@vercel/functions';
 
 const router = Router();
@@ -25,7 +27,7 @@ const generateOtpCode = () => crypto.randomInt(100000, 1000000).toString();
 router.use((req, res, next) => {
   // E-mail, kód a hesla smí být jen text — pole nebo objekt z JSON těla by
   // jinak skončily v SQL dotazu nebo v bcryptu v nečekaném tvaru.
-  for (const field of ['email', 'code', 'password', 'new_password', 'old_password', 'confirm_email']) {
+  for (const field of ['email', 'newEmail', 'code', 'password', 'new_password', 'old_password', 'confirm_email']) {
     const value = req.body?.[field];
     if (value !== undefined && value !== null && typeof value !== 'string') {
       return res.status(400).json({ error: 'Neplatný požadavek.' });
@@ -34,7 +36,7 @@ router.use((req, res, next) => {
       return res.status(400).json({ error: 'Neplatný požadavek.' });
     }
   }
-  if (isGuestEmail(req.body?.email)) {
+  if (isGuestEmail(req.body?.email) || isGuestEmail(req.body?.newEmail)) {
     return res.status(400).json({ error: 'Neplatný e-mail.' });
   }
   next();
@@ -59,7 +61,7 @@ router.post('/guest', guestLimiter, async (req, res) => {
     );
     if (Number(recent) >= GUEST_HOURLY_CAP) {
       return res.status(503).json({
-        error: 'Zkušební režim je teď vytížený. Zaregistruj se, je to zdarma a zabere minutu.',
+        error: 'Zkušební režim je teď vytížený. Zaregistrujte se, je to zdarma a zabere minutu.',
         code: 'GUEST_UNAVAILABLE',
       });
     }
@@ -113,7 +115,7 @@ router.post('/guest', guestLimiter, async (req, res) => {
 // (volá se s tokenem nového účtu). Token hosta zná jen prohlížeč, ve kterém
 // zkouška běžela, takže cizí výlety si takhle nikdo nepřivlastní.
 router.post('/guest/claim', auth, async (req, res) => {
-  if (req.isGuest) return res.status(400).json({ error: 'Nejdřív se zaregistruj nebo přihlas.' });
+  if (req.isGuest) return res.status(400).json({ error: 'Nejdřív se zaregistrujte nebo přihlaste.' });
 
   let guestId;
   try {
@@ -185,7 +187,7 @@ router.post('/register', async (req, res) => {
     // Check if user already exists
     const [existing] = await pool.query('SELECT id, is_verified FROM users WHERE email = ?', [email]);
     if (existing.length > 0 && existing[0].is_verified) {
-      return res.status(409).json({ error: 'Tento e-mail je již zaregistrovaný, zkuste se přihlásit.' });
+      return res.status(409).json({ error: 'Tento e-mail je již zaregistrovaný, zkuste se přihlásit.', code: 'EMAIL_REGISTERED' });
     }
 
     // Hash password
@@ -204,7 +206,7 @@ router.post('/register', async (req, res) => {
           retryAfter: cooldown,
         });
       }
-      await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [passwordHash, existing[0].id]);
+      await pool.query('UPDATE users SET password_hash = ?, has_password = 1 WHERE id = ?', [passwordHash, existing[0].id]);
       await pool.query('DELETE FROM verification_tokens WHERE email = ? AND type = "REGISTER"', [email]);
     } else {
       // Insert user — catch duplicate email from concurrent requests
@@ -268,12 +270,12 @@ router.post('/verify', otpAttemptLimiter('REGISTER'), async (req, res) => {
     );
 
     if (tokens.length === 0) {
-      return res.status(400).json({ error: 'Neplatný nebo nesprávný kód.' });
+      return res.status(400).json({ error: 'Kód nesedí. Zkontrolujte ho v e-mailu a zadejte znovu.', code: 'INVALID_CODE' });
     }
 
     const tokenRecord = tokens[0];
     if (new Date(tokenRecord.expires_at) < new Date()) {
-      return res.status(400).json({ error: 'Platnost kódu vypršela. Nechte si zaslat nový.' });
+      return res.status(400).json({ error: 'Platnost kódu vypršela. Nechte si poslat nový.', code: 'CODE_EXPIRED' });
     }
 
     // Mark user as verified
@@ -324,6 +326,7 @@ router.post('/resend-otp', async (req, res) => {
       res.set('Retry-After', String(cooldown));
       return res.status(429).json({
         error: `Nový kód můžete poslat až za ${cooldown} s.`,
+        code: 'CODE_COOLDOWN',
         retryAfter: cooldown,
       });
     }
@@ -356,6 +359,10 @@ router.post('/resend-otp', async (req, res) => {
 });
 
 // ── POST /api/auth/login ────────────────────────────────────
+const INVALID_CREDENTIALS = 'E-mail nebo heslo nesedí. Zkontrolujte překlepy, nebo si nechte poslat nové heslo.';
+// Hash náhodného hesla pro porovnání u neexistujícího účtu (stejná cena 10).
+const DUMMY_HASH = bcrypt.hashSync(crypto.randomBytes(16).toString('hex'), 10);
+
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -369,16 +376,13 @@ router.post('/login', async (req, res) => {
       'SELECT id, email, password_hash, first_name, last_name, avatar_url, bio, bank_account, role, is_verified, token_version FROM users WHERE email = ?',
       [email]
     );
-    if (users.length === 0) {
-      return res.status(401).json({ error: 'Špatné heslo nebo e-mail.' });
-    }
-
+    // Jedna společná hláška pro neexistující účet i špatné heslo, ať
+    // přihlášení neprozrazuje, které e-maily mají účet. Bcrypt běží
+    // v obou případech, takže se neliší ani doba odpovědi.
     const user = users[0];
-
-    // Compare password
-    const isValid = await bcrypt.compare(password, user.password_hash);
-    if (!isValid) {
-      return res.status(401).json({ error: 'Špatné heslo nebo e-mail.' });
+    const isValid = await bcrypt.compare(password, user?.password_hash || DUMMY_HASH);
+    if (!user || !isValid) {
+      return res.status(401).json({ error: INVALID_CREDENTIALS, code: 'INVALID_CREDENTIALS' });
     }
 
     if (!user.is_verified) {
@@ -496,7 +500,7 @@ router.post('/google', async (req, res) => {
       if (!wasVerified) {
         const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
         await pool.query(
-          'UPDATE users SET is_verified = 1, password_hash = ?, token_version = token_version + 1 WHERE id = ?',
+          'UPDATE users SET is_verified = 1, password_hash = ?, has_password = 0, token_version = token_version + 1 WHERE id = ?',
           [passwordHash, userId]
         );
         await pool.query('DELETE FROM verification_tokens WHERE email = ?', [email]);
@@ -517,7 +521,7 @@ router.post('/google', async (req, res) => {
       const passwordHash = await bcrypt.hash(randomPassword, salt);
 
       const [result] = await pool.query(
-        'INSERT INTO users (email, password_hash, first_name, last_name, avatar_url, is_verified) VALUES (?, ?, ?, ?, ?, 1)',
+        'INSERT INTO users (email, password_hash, has_password, first_name, last_name, avatar_url, is_verified) VALUES (?, ?, 0, ?, ?, ?, 1)',
         [email, passwordHash, firstName, lastName, avatarUrl]
       );
       userId = result.insertId;
@@ -630,6 +634,7 @@ router.post('/forgot-password', async (req, res) => {
       res.set('Retry-After', String(cooldown));
       return res.status(429).json({
         error: `Nový kód můžete poslat až za ${cooldown} s.`,
+        code: 'CODE_COOLDOWN',
         retryAfter: cooldown,
       });
     }
@@ -665,9 +670,9 @@ const findResetToken = async (email, code) => {
     'SELECT id, expires_at FROM verification_tokens WHERE email = ? AND token = ? AND type = "RESET" ORDER BY created_at DESC LIMIT 1',
     [email, code]
   );
-  if (tokens.length === 0) return { error: 'Neplatný nebo nesprávný kód.' };
+  if (tokens.length === 0) return { error: 'Kód nesedí. Zkontrolujte ho v e-mailu a zadejte znovu.', code: 'INVALID_CODE' };
   if (new Date(tokens[0].expires_at) < new Date()) {
-    return { error: 'Platnost kódu vypršela. Žádejte o obnovu znovu.' };
+    return { error: 'Platnost kódu vypršela. Nechte si poslat nový.', code: 'CODE_EXPIRED' };
   }
   return { tokenRecord: tokens[0] };
 };
@@ -681,8 +686,8 @@ router.post('/verify-reset-code', otpAttemptLimiter('RESET'), async (req, res) =
     if (!email || !code) {
       return res.status(400).json({ error: 'E-mail a kód jsou povinné.' });
     }
-    const { error } = await findResetToken(email, code);
-    if (error) return res.status(400).json({ error });
+    const { error, code: errorCode } = await findResetToken(email, code);
+    if (error) return res.status(400).json({ error, code: errorCode });
     res.json({ valid: true });
   } catch (err) {
     console.error('Verify reset code error:', err);
@@ -703,15 +708,15 @@ router.post('/reset-password', otpAttemptLimiter('RESET'), async (req, res) => {
       return res.status(400).json({ error: 'Heslo nesplňuje bezpečnostní požadavky.' });
     }
 
-    const { tokenRecord, error } = await findResetToken(email, code);
-    if (error) return res.status(400).json({ error });
+    const { tokenRecord, error, code: errorCode } = await findResetToken(email, code);
+    if (error) return res.status(400).json({ error, code: errorCode });
 
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(new_password, salt);
 
     // Bump token_version → všechny dosud vydané JWT tohoto uživatele přestanou platit.
     await pool.query(
-      'UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE email = ?',
+      'UPDATE users SET password_hash = ?, has_password = 1, token_version = token_version + 1 WHERE email = ?',
       [passwordHash, email]
     );
     await pool.query('DELETE FROM verification_tokens WHERE id = ?', [tokenRecord.id]);
@@ -743,7 +748,7 @@ router.post('/change-password', auth, blockGuests, async (req, res) => {
 
     const isValid = await bcrypt.compare(old_password, users[0].password_hash);
     if (!isValid) {
-      return res.status(401).json({ error: 'Současné heslo je nesprávné.' });
+      return res.status(401).json({ error: 'Současné heslo nesedí. Zkontrolujte překlepy.', code: 'WRONG_PASSWORD' });
     }
 
     const salt = await bcrypt.genSalt(10);
@@ -752,7 +757,7 @@ router.post('/change-password', auth, blockGuests, async (req, res) => {
     // Bump token_version → všechny dosud vydané JWT přestanou platit (odhlásí
     // ostatní zařízení). Aktuální session dostane čerstvý token s novou verzí.
     await pool.query(
-      'UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ?',
+      'UPDATE users SET password_hash = ?, has_password = 1, token_version = token_version + 1 WHERE id = ?',
       [passwordHash, req.userId]
     );
 
@@ -862,6 +867,264 @@ router.delete('/account', auth, async (req, res) => {
     await connection.rollback();
     console.error('Delete account error:', err);
     res.status(500).json({ error: 'Chyba serveru při mazání účtu.' });
+  } finally {
+    connection.release();
+  }
+});
+
+// ── Změna e-mailu ───────────────────────────────────────────
+// 1) POST /email-change/request { newEmail, password? } — u účtu s heslem
+//    ověří heslo a pošle 6místný kód na NOVOU adresu (verification_tokens,
+//    type EMAIL_CHANGE, user_id = účet, email = nová adresa).
+// 2) POST /email-change/confirm { code } — ověří kód, přepíše e-mail,
+//    zvýší token_version (odhlásí ostatní zařízení) a vrátí čerstvý token.
+//    Na STAROU adresu odejde upozornění.
+// Obsazená adresa dostane obecnou hlášku, ať se přes Nastavení nedá
+// zjišťovat, kdo má účet (a žádost je navíc omezená na uživatele).
+const EMAIL_CHANGE_TTL_MINUTES = 15;
+const EMAIL_UNAVAILABLE = 'Tuhle adresu teď použít nejde. Zadejte prosím jinou.';
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Zbývající sekundy do dalšího kódu pro změnu e-mailu tohoto účtu.
+const emailChangeCooldown = async (userId) => {
+  const [rows] = await pool.query(
+    `SELECT TIMESTAMPDIFF(SECOND, created_at, NOW()) AS elapsed
+       FROM verification_tokens
+      WHERE user_id = ? AND type = 'EMAIL_CHANGE'
+      ORDER BY created_at DESC LIMIT 1`,
+    [userId]
+  );
+  if (rows.length === 0) return 0;
+  return Math.max(0, CODE_COOLDOWN_SECONDS - Number(rows[0].elapsed));
+};
+
+const userLocale = async (userId) => {
+  const [[row]] = await pool.query('SELECT language FROM user_settings WHERE user_id = ?', [userId]);
+  return row?.language || 'cs';
+};
+
+// Vytvoří nový kód (staré zneplatní) a pošle ho na novou adresu.
+const issueEmailChangeCode = async (userId, newEmail) => {
+  await pool.query('DELETE FROM verification_tokens WHERE user_id = ? AND type = "EMAIL_CHANGE"', [userId]);
+  const code = generateOtpCode();
+  await pool.query(
+    `INSERT INTO verification_tokens (user_id, email, token, type, expires_at)
+     VALUES (?, ?, ?, 'EMAIL_CHANGE', NOW() + INTERVAL ? MINUTE)`,
+    [userId, newEmail, code, EMAIL_CHANGE_TTL_MINUTES]
+  );
+  const locale = await userLocale(userId);
+  waitUntil(
+    sendEmailChangeCode(newEmail, code, { minutes: EMAIL_CHANGE_TTL_MINUTES, locale }).catch((err) =>
+      console.error('Email change code sending failed:', err)
+    )
+  );
+};
+
+const emailChangeSent = (newEmail) => ({
+  message: 'Kód jsme poslali na novou adresu.',
+  email: newEmail,
+  expiresInMinutes: EMAIL_CHANGE_TTL_MINUTES,
+  resendAfter: CODE_COOLDOWN_SECONDS,
+});
+
+// ── GET /api/auth/email-change ──────────────────────────────
+// Co dialog potřebuje vědět předem: jestli chtít heslo a jak dlouho kód platí.
+router.get('/email-change', auth, blockGuests, async (req, res) => {
+  try {
+    const [[user]] = await pool.query('SELECT has_password FROM users WHERE id = ?', [req.userId]);
+    if (!user) return res.status(404).json({ error: 'Uživatel nenalezen.' });
+    res.json({ hasPassword: Boolean(user.has_password), expiresInMinutes: EMAIL_CHANGE_TTL_MINUTES });
+  } catch (err) {
+    console.error('Email change status error:', err);
+    res.status(500).json({ error: 'Chyba serveru.' });
+  }
+});
+
+// ── POST /api/auth/email-change/request ─────────────────────
+router.post('/email-change/request', auth, blockGuests, emailChangeRequestLimiter, async (req, res) => {
+  try {
+    const newEmail = String(req.body?.newEmail || '').trim();
+    const password = req.body?.password || '';
+
+    if (!newEmail || newEmail.length > 254 || !EMAIL_RE.test(newEmail)) {
+      return res.status(400).json({
+        error: 'Zadejte e-mail ve tvaru jmeno@domena.cz.',
+        code: 'INVALID_EMAIL',
+        field: 'newEmail',
+      });
+    }
+
+    const [[user]] = await pool.query(
+      'SELECT email, password_hash, has_password FROM users WHERE id = ?',
+      [req.userId]
+    );
+    if (!user) return res.status(404).json({ error: 'Uživatel nenalezen.' });
+
+    if (user.has_password) {
+      if (!password) {
+        return res.status(400).json({
+          error: 'Zadejte současné heslo, ať víme, že jste to vy.',
+          code: 'PASSWORD_REQUIRED',
+          field: 'password',
+        });
+      }
+      const isValid = await bcrypt.compare(password, user.password_hash);
+      if (!isValid) {
+        return res.status(401).json({
+          error: 'Současné heslo nesedí. Zkontrolujte překlepy.',
+          code: 'WRONG_PASSWORD',
+          field: 'password',
+        });
+      }
+    }
+
+    if (newEmail.toLowerCase() === user.email.toLowerCase()) {
+      return res.status(400).json({
+        error: 'Tohle je vaše současná adresa. Zadejte novou.',
+        code: 'SAME_EMAIL',
+        field: 'newEmail',
+      });
+    }
+
+    const [taken] = await pool.query('SELECT id FROM users WHERE email = ? AND id <> ?', [newEmail, req.userId]);
+    if (taken.length > 0) {
+      return res.status(409).json({ error: EMAIL_UNAVAILABLE, code: 'EMAIL_UNAVAILABLE', field: 'newEmail' });
+    }
+
+    const cooldown = await emailChangeCooldown(req.userId);
+    if (cooldown > 0) {
+      res.set('Retry-After', String(cooldown));
+      return res.status(429).json({
+        error: `Nový kód můžete poslat až za ${cooldown} s.`,
+        code: 'CODE_COOLDOWN',
+        retryAfter: cooldown,
+      });
+    }
+
+    await issueEmailChangeCode(req.userId, newEmail);
+    res.json(emailChangeSent(newEmail));
+  } catch (err) {
+    console.error('Email change request error:', err);
+    res.status(500).json({ error: 'Kód se nepodařilo odeslat. Zkuste to prosím znovu.' });
+  }
+});
+
+// ── POST /api/auth/email-change/resend ──────────────────────
+// Nový kód na adresu z rozběhnuté žádosti (heslo už bylo ověřené).
+router.post('/email-change/resend', auth, blockGuests, emailChangeRequestLimiter, async (req, res) => {
+  try {
+    const [[pending]] = await pool.query(
+      `SELECT email FROM verification_tokens
+        WHERE user_id = ? AND type = 'EMAIL_CHANGE'
+        ORDER BY created_at DESC LIMIT 1`,
+      [req.userId]
+    );
+    if (!pending) {
+      return res.status(410).json({
+        error: 'Žádost o změnu vypršela. Zadejte novou adresu znovu.',
+        code: 'EMAIL_CHANGE_EXPIRED',
+      });
+    }
+
+    const cooldown = await emailChangeCooldown(req.userId);
+    if (cooldown > 0) {
+      res.set('Retry-After', String(cooldown));
+      return res.status(429).json({
+        error: `Nový kód můžete poslat až za ${cooldown} s.`,
+        code: 'CODE_COOLDOWN',
+        retryAfter: cooldown,
+      });
+    }
+
+    await issueEmailChangeCode(req.userId, pending.email);
+    res.json(emailChangeSent(pending.email));
+  } catch (err) {
+    console.error('Email change resend error:', err);
+    res.status(500).json({ error: 'Kód se nepodařilo odeslat. Zkuste to prosím znovu.' });
+  }
+});
+
+// ── POST /api/auth/email-change/confirm ─────────────────────
+router.post('/email-change/confirm', auth, blockGuests, emailChangeAttemptLimiter, async (req, res) => {
+  const code = String(req.body?.code || '').trim();
+  if (!/^\d{6}$/.test(code)) {
+    return res.status(400).json({ error: 'Kód má 6 číslic. Opište ho z e-mailu.', code: 'INVALID_CODE' });
+  }
+
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const [[token]] = await connection.query(
+      `SELECT id, email, expires_at <= NOW() AS expired
+         FROM verification_tokens
+        WHERE user_id = ? AND type = 'EMAIL_CHANGE' AND token = ?
+        ORDER BY created_at DESC LIMIT 1
+        FOR UPDATE`,
+      [req.userId, code]
+    );
+    if (!token) {
+      await connection.rollback();
+      return res.status(400).json({
+        error: 'Kód nesedí. Zkontrolujte ho v e-mailu a zadejte znovu.',
+        code: 'INVALID_CODE',
+      });
+    }
+    if (Number(token.expired)) {
+      await connection.rollback();
+      return res.status(400).json({
+        error: 'Platnost kódu vypršela. Nechte si poslat nový.',
+        code: 'CODE_EXPIRED',
+      });
+    }
+
+    const [[user]] = await connection.query('SELECT email FROM users WHERE id = ? FOR UPDATE', [req.userId]);
+    const oldEmail = user.email;
+    const newEmail = token.email;
+
+    const [taken] = await connection.query('SELECT id FROM users WHERE email = ? AND id <> ?', [newEmail, req.userId]);
+    if (taken.length > 0) {
+      await connection.query('DELETE FROM verification_tokens WHERE id = ?', [token.id]);
+      await connection.commit();
+      return res.status(409).json({ error: EMAIL_UNAVAILABLE, code: 'EMAIL_UNAVAILABLE' });
+    }
+
+    // Změna přihlašovacího údaje: stejně jako u hesla zneplatníme všechny
+    // dřív vydané tokeny (ostatní zařízení) a tomuhle vrátíme nový.
+    // Kód prokázal vlastnictví nové adresy, účet je tedy ověřený.
+    await connection.query(
+      'UPDATE users SET email = ?, is_verified = 1, token_version = token_version + 1 WHERE id = ?',
+      [newEmail, req.userId]
+    );
+    await connection.query(
+      'DELETE FROM verification_tokens WHERE (user_id = ? AND type = "EMAIL_CHANGE") OR email = ?',
+      [req.userId, oldEmail]
+    );
+    await connection.commit();
+
+    const [[updated]] = await pool.query(
+      `SELECT id, email, first_name, last_name, avatar_url, bio, bank_account, role, created_at, token_version
+         FROM users WHERE id = ?`,
+      [req.userId]
+    );
+    const { token_version, ...publicUser } = updated;
+    const jwtToken = jwt.sign({ userId: req.userId, tv: token_version }, process.env.JWT_SECRET, { expiresIn: '30d' });
+
+    const locale = await userLocale(req.userId).catch(() => 'cs');
+    waitUntil(
+      sendEmailChangedNotice(oldEmail, { newEmail, locale }).catch((err) =>
+        console.error('Email changed notice failed:', err)
+      )
+    );
+    track(req, 'email_changed', { userId: req.userId });
+
+    res.json({ message: 'E-mailová adresa byla změněna.', token: jwtToken, user: { ...publicUser, role: publicUser.role || 'user' } });
+  } catch (err) {
+    await connection.rollback().catch(() => {});
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ error: EMAIL_UNAVAILABLE, code: 'EMAIL_UNAVAILABLE' });
+    }
+    console.error('Email change confirm error:', err);
+    res.status(500).json({ error: 'E-mail se nepodařilo změnit. Zkuste to prosím znovu.' });
   } finally {
     connection.release();
   }

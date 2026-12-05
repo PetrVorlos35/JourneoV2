@@ -11,6 +11,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import api from '../../services/api';
 import JourneoLogo from '../../assets/Journeo_blacklogo.png';
 import { track } from '../../utils/analytics';
+import { formatTripRange } from '../../utils/tripFormat';
 
 
 const CATEGORY_COLORS = {
@@ -137,7 +138,7 @@ const TripPdfExport = ({ trip, dailyPlans, packingList, documents, sections, onD
         <span className="pp-hero-script">{t('pdf.signOff')}</span>
         <h1 className="pp-title">{trip.title}</h1>
         <p className="pp-dates">
-          {format(new Date(trip.startDate), 'd. M. yyyy')} — {format(new Date(trip.endDate), 'd. M. yyyy')}
+          {formatTripRange(trip, i18n.language)}
         </p>
         <div className="pp-chips">
           <span className="pp-chip"><strong>{dailyPlans.length}</strong> {t('pdf.days')}</span>

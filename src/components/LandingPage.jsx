@@ -34,26 +34,35 @@ const Reveal = ({ children, delay = 0, className = '' }) => {
   );
 };
 
-// Hero začíná otázkou místo tlačítka: napsaná destinace vede rovnou do
-// aplikace — nepřihlášený dostane zkušební režim (bez registrace) a
-// onboarding z destinace hned založí výlet (/dashboard?plan=…).
-// Odkaz „Vyzkoušet bez registrace“ — zkušební režim bez cíle (výlet si
-// host zadá v aplikaci, nebo si prohlédne ukázku).
-const TryWithoutSignup = ({ placement, className = '' }) => {
+// Jedna primární akce napříč stránkou: „Naplánovat výlet“ (hero, funkce,
+// závěr). Dělá totéž co formulář v hero bez cíle: nepřihlášený dostane
+// zkušební režim, přihlášený jde rovnou do aplikace.
+const PlanTripButton = ({ placement, variant = 'accent', className = '' }) => {
   const { t } = useTranslation();
   const { start, busy } = useStartTrial();
+  const styles = variant === 'light'
+    ? 'bg-white text-blue-700 shadow-lg hover:scale-[1.03]'
+    : 'bg-accent text-white shadow-md shadow-blue-600/25 hover:bg-accent-hover';
   return (
     <button
       type="button"
-      onClick={() => start(placement)}
+      onClick={() => {
+        track('landing_plan_clicked', { placement });
+        start(placement);
+      }}
       disabled={busy}
-      className={`inline-flex items-center gap-1.5 text-[13px] font-semibold underline-offset-4 hover:underline disabled:opacity-60 cursor-pointer ${className}`}
+      aria-busy={busy}
+      className={`group inline-flex items-center justify-center gap-2.5 min-h-12 rounded-full text-base font-bold px-9 py-4 active:scale-[0.98] transition-all duration-300 disabled:opacity-70 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${styles} ${className}`}
     >
-      {t('guest.try')} <ArrowRight size={14} strokeWidth={2.5} aria-hidden="true" />
+      {t('landing.planTrip')}
+      <ArrowRight size={17} strokeWidth={2.5} className="transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
     </button>
   );
 };
 
+// Hero začíná otázkou místo tlačítka: napsaná destinace vede rovnou do
+// aplikace — nepřihlášený dostane zkušební režim (bez registrace) a
+// onboarding z destinace hned založí výlet (/dashboard?plan=…).
 const HeroPlanForm = () => {
   const { t } = useTranslation();
   const [destination, setDestination] = useState('');
@@ -91,7 +100,7 @@ const HeroPlanForm = () => {
           maxLength={255}
           autoComplete="off"
           enterKeyHint="go"
-          className="w-full h-14 sm:h-12 pl-11 pr-4 bg-transparent text-[17px] sm:text-[16px] font-medium text-gray-900 placeholder:text-gray-400 focus:outline-none"
+          className="w-full h-14 sm:h-12 pl-11 pr-4 bg-transparent text-[17px] sm:text-[16px] font-medium text-gray-900 placeholder:text-placeholder focus:outline-none"
         />
       </div>
       <button
@@ -100,7 +109,7 @@ const HeroPlanForm = () => {
         aria-busy={busy}
         className="group shrink-0 disabled:opacity-70 inline-flex items-center justify-center gap-2 h-14 sm:h-12 bg-accent text-white font-semibold rounded-[1.375rem] sm:rounded-full px-7 shadow-md shadow-blue-600/25 sm:shadow-none hover:bg-accent-hover active:scale-[0.98] transition-all duration-300 cursor-pointer"
       >
-        {t('landing.hero.planCta')}
+        {t('landing.planTrip')}
         <ArrowRight
           size={17}
           strokeWidth={2.5}
@@ -1096,7 +1105,6 @@ const LandingPage = () => {
                 {t('landing.hero.secondary')}
               </a>
             </p>
-            {!user && <TryWithoutSignup placement="landing_hero" className="text-gray-700 hover:text-gray-900" />}
           </motion.div>
         </section>
 
@@ -1230,6 +1238,12 @@ const LandingPage = () => {
                 </div>
               </Reveal>
             </div>
+
+            {/* CTA tam, kde se lidé po přečtení funkcí rozhodují */}
+            <Reveal className="mt-12 sm:mt-14 flex flex-col items-center gap-3 text-center">
+              <PlanTripButton placement="landing_features" />
+              <p className="text-[13px] font-medium text-gray-500">{t('landing.hero.microcopy')}</p>
+            </Reveal>
           </div>
         </section>
 
@@ -1265,15 +1279,16 @@ const LandingPage = () => {
                 <p className="text-blue-100 leading-relaxed max-w-md mx-auto text-base sm:text-lg mb-9" style={{ textWrap: 'pretty' }}>
                   {t('landing.cta.subtitle')}
                 </p>
-                <Link
-                  to="/auth"
-                  className="inline-flex items-center gap-2.5 bg-white text-blue-700 font-bold rounded-full text-base px-9 py-4 shadow-lg hover:scale-[1.03] active:scale-[0.98] transition-transform duration-300"
-                >
-                  {t('landing.cta.button')}
-                  <ArrowRight size={17} strokeWidth={2.5} />
-                </Link>
+                <PlanTripButton placement="landing_cta" variant="light" />
                 <p className="mt-5 text-[13px] font-medium text-blue-100">{t('landing.hero.microcopy')}</p>
-                {!user && <TryWithoutSignup placement="landing_cta" className="mt-2 text-white/90 hover:text-white" />}
+                {!user && (
+                  <p className="mt-2 text-[13px] font-medium text-blue-100">
+                    {t('landing.cta.haveAccount')}{' '}
+                    <Link to="/auth" className="inline-flex items-center min-h-11 font-semibold text-white underline-offset-4 hover:underline">
+                      {t('landing.cta.signIn')}
+                    </Link>
+                  </p>
+                )}
               </div>
             </div>
           </Reveal>

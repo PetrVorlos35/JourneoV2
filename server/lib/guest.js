@@ -44,7 +44,7 @@ export const guestFields = (row) => {
 export const blockGuests = (req, res, next) => {
   if (!req.isGuest) return next();
   return res.status(403).json({
-    error: 'Tohle odemkneš registrací. Ve zkušebním režimu to nejde.',
+    error: 'Tohle odemknete registrací. Ve zkušebním režimu to nejde.',
     code: 'GUEST_LOCKED',
   });
 };
@@ -62,7 +62,7 @@ export const guestTripLimitReached = async (req, db = pool) => {
 
 export const guestTripLimitResponse = (res) =>
   res.status(403).json({
-    error: 'Ve zkušebním režimu máš jeden vlastní výlet. Další si založíš po registraci.',
+    error: 'Ve zkušebním režimu máte jeden vlastní výlet. Další si založíte po registraci.',
     code: 'GUEST_TRIP_LIMIT',
   });
 

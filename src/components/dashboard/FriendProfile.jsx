@@ -10,6 +10,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import LikeButton from '../ui/LikeButton';
 import UserAvatar from '../ui/UserAvatar';
 import { FriendProfileSkeleton } from '../ui/Skeletons';
+import { formatTripRange } from '../../utils/tripFormat';
 
 const TRIP_CARD_COLORS = [
   { accent: 'bg-blue-500/10 dark:bg-blue-500/15', icon: 'text-accent' },
@@ -32,7 +33,7 @@ const getTripColor = (title = '') => {
 
 const FriendProfile = () => {
   const { userId } = useParams();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   // eslint-disable-next-line no-unused-vars
   const { user: currentUser } = useAuth();
   const [profile, setProfile] = useState(null);
@@ -292,7 +293,7 @@ const FriendProfile = () => {
 
                   <div className="flex items-center text-[13px] font-bold text-gray-500 gap-2 mb-4">
                     <Calendar size={16} strokeWidth={2} />
-                    <span>{format(new Date(trip.startDate), 'd. M.')} — {format(new Date(trip.endDate), 'd. M. yyyy')}</span>
+                    <span>{formatTripRange(trip, i18n.language)}</span>
                   </div>
 
                   {trip.locations && trip.locations.length > 0 && (

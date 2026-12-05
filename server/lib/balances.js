@@ -32,13 +32,20 @@ export function computeNetCents(expenses = []) {
     const splits = Array.isArray(e.splits) ? e.splits : [];
     if (e.paidBy == null || splits.length === 0) continue;
 
-    // The payer fronted the full amount…
-    add(e.paidBy, toCents(e.amount));
-    // …and every participant owes their share back.
+    // Every participant owes their share back to the payer, and the payer
+    // is credited exactly the sum of those shares, not the full amount.
+    // Normally the two are equal. They drift apart when a participant's
+    // account is deleted (expense_splits cascades away): crediting the full
+    // amount would leave the payer "owed" money that no one owes, so the
+    // balance shows +X while the settle-up list has no one to pay it.
+    let owedCents = 0;
     for (const s of splits) {
       if (s.userId == null) continue;
-      add(s.userId, -toCents(s.amount));
+      const cents = toCents(s.amount);
+      add(s.userId, -cents);
+      owedCents += cents;
     }
+    add(e.paidBy, owedCents);
   }
 
   return net;

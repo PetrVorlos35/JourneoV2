@@ -548,16 +548,16 @@ export const sendTripReminderEmail = async (email, { firstName, tripName, tripId
   const items = isCs
     ? [
         packingTotal === 0
-          ? [false, 'Ještě nemáš seznam na balení']
+          ? [false, 'Ještě nemáte seznam na balení']
           : packingLeft > 0
             ? [false, `Zbývá sbalit ${packingLeft} ${czPlural(packingLeft, 'věc', 'věci', 'věcí')}`]
-            : [true, 'Máš sbaleno'],
+            : [true, 'Máte sbaleno'],
         unplanned > 0
-          ? [false, `${unplanned} z ${daysTotal} ${czPlural(daysTotal, 'dne', 'dnů', 'dnů')} ještě nemáš naplánovaných`]
-          : [true, 'Program máš na všechny dny'],
+          ? [false, `${unplanned} z ${daysTotal} ${czPlural(daysTotal, 'dne', 'dnů', 'dnů')} ještě nemáte naplánovaných`]
+          : [true, 'Program máte na všechny dny'],
         documents === 0
-          ? [false, 'Nemáš uložené letenky, ubytování ani odkazy']
-          : [true, `${documents} ${czPlural(documents, 'dokument', 'dokumenty', 'dokumentů')} a odkazů máš po ruce`],
+          ? [false, 'Nemáte uložené letenky, ubytování ani odkazy']
+          : [true, `${documents} ${czPlural(documents, 'dokument', 'dokumenty', 'dokumentů')} a odkazů máte po ruce`],
       ]
     : [
         packingTotal === 0
@@ -575,9 +575,9 @@ export const sendTripReminderEmail = async (email, { firstName, tripName, tripId
   const allDone = items.every(([done]) => done);
 
   const subject = isCs ? `Za ${daysLeft} dny: ${tripName} – Journeo` : `${daysLeft} days to go: ${tripName} – Journeo`;
-  const greeting = firstName ? (isCs ? `Ahoj ${escapeHtml(firstName)},` : `Hi ${escapeHtml(firstName)},`) : (isCs ? 'Ahoj,' : 'Hi,');
+  const greeting = firstName ? (isCs ? 'Dobrý den,' : `Hi ${escapeHtml(firstName)},`) : (isCs ? 'Dobrý den,' : 'Hi,');
   const intro = isCs
-    ? `za ${daysLeft} dny vyrážíš na <strong>${safeTrip}</strong>. ${allDone ? 'Všechno máš připravené, užij si to!' : 'Tohle ještě zbývá:'}`
+    ? `za ${daysLeft} dny vyrážíte na <strong>${safeTrip}</strong>. ${allDone ? 'Všechno máte připravené, užijte si to!' : 'Tohle ještě zbývá:'}`
     : `<strong>${safeTrip}</strong> starts in ${daysLeft} days. ${allDone ? 'You\'re all set, enjoy it!' : 'Here\'s what\'s left:'}`;
   const rows = items
     .map(([done, text]) => `
@@ -627,4 +627,97 @@ export const sendTripReminderEmail = async (email, { firstName, tripName, tripId
     html,
   });
   return info;
+};
+
+// ── Změna e-mailu ────────────────────────────────────────────
+// Jednoduchá kostra stejného vzhledu jako ostatní e-maily (inline styly,
+// ať to vypadá stejně i v klientech, které <style> zahazují).
+const simpleEmail = ({ lang, subject, heading, body, code }) => `
+    <!DOCTYPE html>
+    <html lang="${lang}">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>${subject}</title>
+    </head>
+    <body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background-color:#f4f4f5;margin:0;padding:0;color:#18181b;">
+      <div style="max-width:500px;margin:40px auto;background-color:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 6px -1px rgba(0,0,0,0.1);">
+        <div style="background-color:#09090b;padding:24px;text-align:center;">
+          <h1 style="color:#ffffff;margin:0;font-size:24px;font-weight:600;letter-spacing:-0.025em;">Journeo</h1>
+        </div>
+        <div style="padding:32px 24px;text-align:center;">
+          <h2 style="font-size:20px;font-weight:600;margin:0 0 16px;">${heading}</h2>
+          ${body}
+          ${code ? `<div style="background-color:#f4f4f5;border-radius:8px;padding:20px;margin-bottom:24px;letter-spacing:6px;font-size:36px;font-weight:700;color:#09090b;">${code}</div>` : ''}
+        </div>
+        <div style="text-align:center;padding:24px;font-size:14px;color:#a1a1aa;background-color:#fafafa;border-top:1px solid #f4f4f5;">
+          &copy; ${new Date().getFullYear()} Journeo. ${lang === 'cs' ? 'Všechna práva vyhrazena.' : 'All rights reserved.'}
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+const paragraph = (text) =>
+  `<p style="font-size:16px;line-height:1.5;margin:0 0 24px;color:#52525b;">${text}</p>`;
+
+/**
+ * Kód pro potvrzení nové e-mailové adresy. Chodí na NOVOU adresu.
+ *
+ * @param {string} email - nová adresa
+ * @param {string} code - 6místný kód
+ * @param {{ minutes: number, locale?: string }} options
+ */
+export const sendEmailChangeCode = async (email, code, { minutes, locale = 'cs' }) => {
+  const isCs = typeof locale === 'string' && locale.startsWith('cs');
+  const subject = isCs ? 'Potvrzení nové e-mailové adresy – Journeo' : 'Confirm your new email address – Journeo';
+  const html = simpleEmail({
+    lang: isCs ? 'cs' : 'en',
+    subject,
+    heading: isCs ? 'Potvrďte novou adresu' : 'Confirm your new address',
+    body: paragraph(isCs
+      ? `Někdo (nejspíš vy) chce v Journeo přepnout účet na tuhle adresu. Zadejte kód do aplikace. Platí ${minutes} minut. Pokud jste o změnu nežádali, e-mail ignorujte, nic se nezmění.`
+      : `Someone (probably you) wants to switch a Journeo account to this address. Enter the code in the app. It is valid for ${minutes} minutes. If you didn't ask for this, ignore this email and nothing will change.`),
+    code,
+  });
+  try {
+    const info = await transporter.sendMail({ from: '"Journeo" <petr@vorlos.eu>', to: email, subject, html });
+    console.log('Email change code odeslán: %s', info.messageId);
+    return info;
+  } catch (error) {
+    console.error('Chyba při odesílání kódu pro změnu e-mailu:', error);
+    throw error;
+  }
+};
+
+/**
+ * Upozornění na STAROU adresu, že se e-mail účtu změnil. Kdyby změnu
+ * neprovedl majitel, ví o ní hned a může se ozvat.
+ *
+ * @param {string} oldEmail
+ * @param {{ newEmail: string, locale?: string }} options
+ */
+export const sendEmailChangedNotice = async (oldEmail, { newEmail, locale = 'cs' }) => {
+  const isCs = typeof locale === 'string' && locale.startsWith('cs');
+  const safeNew = escapeHtml(newEmail);
+  const subject = isCs ? 'E-mail vašeho účtu byl změněn – Journeo' : 'Your account email was changed – Journeo';
+  const html = simpleEmail({
+    lang: isCs ? 'cs' : 'en',
+    subject,
+    heading: isCs ? 'E-mail účtu byl změněn' : 'Your account email was changed',
+    body: paragraph(isCs
+      ? `Přihlašovací e-mail vašeho účtu Journeo je teď <strong>${safeNew}</strong>. Na tuhle adresu už nebudou chodit kódy ani upozornění. Ostatní zařízení jsme odhlásili.`
+      : `Your Journeo sign-in email is now <strong>${safeNew}</strong>. Codes and notifications will no longer be sent to this address. Other devices have been signed out.`)
+      + paragraph(isCs
+        ? 'Pokud jste to nebyli vy, odpovězte prosím na tento e-mail a účet vám pomůžeme vrátit.'
+        : "If this wasn't you, reply to this email and we'll help you get your account back."),
+  });
+  try {
+    const info = await transporter.sendMail({ from: '"Journeo" <petr@vorlos.eu>', to: oldEmail, subject, html });
+    console.log('Email changed notice odeslán: %s', info.messageId);
+    return info;
+  } catch (error) {
+    console.error('Chyba při odesílání upozornění na změnu e-mailu:', error);
+    throw error;
+  }
 };

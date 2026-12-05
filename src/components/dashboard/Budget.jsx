@@ -1961,7 +1961,9 @@ const Budget = ({ trips, onUpdateTrip, onChangeCurrency, hideHeader = false, add
                 <ChevronRight size={18} strokeWidth={2.5} className="absolute right-4 top-1/2 -translate-y-1/2 rotate-90 text-gray-400 pointer-events-none" />
               </div>
             )}
-            {trip && !isViewer && (
+            {/* Prázdný stav má vlastní primární „Nová útrata“ — v hlavičce
+                by byla druhá stejná, takže se ukáže až s první útratou. */}
+            {trip && !isViewer && expenses.length > 0 && (
               <button
                 onClick={() => setIsAddModalOpen(true)}
                 className="hidden sm:flex items-center gap-2 px-6 py-3.5 bg-accent text-white rounded-2xl font-bold hover:bg-accent-hover transition-colors shrink-0 shadow-md shadow-blue-500/20 active:scale-95 cursor-pointer text-[14px]"
@@ -2375,7 +2377,7 @@ const Budget = ({ trips, onUpdateTrip, onChangeCurrency, hideHeader = false, add
       ) : null}
 
       {/* Standalone mobile FAB */}
-      {!hideHeader && trip && !isViewer && (
+      {!hideHeader && trip && !isViewer && expenses.length > 0 && (
         <button
           onClick={() => setIsAddModalOpen(true)}
           aria-label={t('budget.addExpense')}

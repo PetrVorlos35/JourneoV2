@@ -19,6 +19,7 @@ import UserAvatar from '../ui/UserAvatar';
 import Skeleton from '../ui/Skeleton';
 import useForceLightTheme from '../../hooks/useForceLightTheme';
 import { track } from '../../utils/analytics';
+import { formatTripRange } from '../../utils/tripFormat';
 
 const PublicTripView = () => {
   const { token } = useParams();
@@ -267,7 +268,7 @@ const PublicTripView = () => {
                 </h1>
                 <p className="text-gray-400 dark:text-white/40 flex items-center gap-2 text-[13px] font-medium">
                   <Calendar size={14} strokeWidth={2.5} />
-                  {format(new Date(trip.startDate), 'dd.MM.yyyy')} — {format(new Date(trip.endDate), 'dd.MM.yyyy')}
+                  {formatTripRange(trip, i18n.language)}
                 </p>
                 <div className="mt-5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
                   <button
@@ -377,7 +378,7 @@ const PublicTripView = () => {
                     <div className="flex justify-between items-center pb-4 border-b border-subtle">
                       <span className="text-gray-400 dark:text-white/40 text-[12px] font-medium">{t('tripDetail.info.date')}</span>
                       <span className="font-bold text-primary text-[13px]">
-                        {format(new Date(trip.startDate), 'd. M. yyyy')} — {format(new Date(trip.endDate), 'd. M. yyyy')}
+                        {formatTripRange(trip, i18n.language)}
                       </span>
                     </div>
                     <div className="flex justify-between items-center pb-4 border-b border-subtle">

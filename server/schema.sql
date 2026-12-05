@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(255) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
+    has_password TINYINT(1) NOT NULL DEFAULT 1 COMMENT '0 = účet jen přes Google (heslo si nikdy nenastavil)',
     first_name VARCHAR(100) DEFAULT NULL,
     last_name VARCHAR(100) DEFAULT NULL,
     avatar_url TEXT DEFAULT NULL,
@@ -279,13 +280,15 @@ CREATE TABLE IF NOT EXISTS trip_collaborators (
 -- ── Ověřovací tokeny ─────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS verification_tokens (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NULL DEFAULT NULL COMMENT 'Jen EMAIL_CHANGE: účet, kterému se mění e-mail',
     email VARCHAR(255) NOT NULL,
     token VARCHAR(255) NOT NULL,
-    type ENUM('REGISTER', 'RESET') NOT NULL,
+    type ENUM('REGISTER', 'RESET', 'EMAIL_CHANGE') NOT NULL,
     expires_at TIMESTAMP NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
-    INDEX idx_tokens_email (email)
+    INDEX idx_tokens_email (email),
+    INDEX idx_tokens_user (user_id, type)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 

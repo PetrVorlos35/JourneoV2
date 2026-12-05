@@ -28,7 +28,15 @@ const MapPage = ({ trips = [] }) => {
     if (!placeParam || loading) return;
     const place = places.find((p) => String(p.id) === placeParam);
     if (place) focusPlace(place);
-    setSearchParams({}, { replace: true });
+    // Jen ?place — filtry mapy (placeStatus…) žijí ve stejné URL a musí zůstat.
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete('place');
+        return next;
+      },
+      { replace: true }
+    );
   }, [placeParam, loading, places, focusPlace, setSearchParams]);
 
   const mobileNavItems = useMemo(

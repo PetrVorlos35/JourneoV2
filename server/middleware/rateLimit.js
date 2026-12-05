@@ -24,6 +24,33 @@ const common = {
   legacyHeaders: false,
 };
 
+// Kolik sekund zbývá do konce okna. Posíláme ho i v těle (retryAfter),
+// protože hlavičku Retry-After prohlížeč z jiné domény bez expose-headers
+// nepřečte.
+const secondsLeft = (req, windowMs) => {
+  const reset = req.rateLimit?.resetTime;
+  const seconds = reset instanceof Date
+    ? Math.ceil((reset.getTime() - Date.now()) / 1000)
+    : Math.ceil(windowMs / 1000);
+  return Math.max(1, seconds);
+};
+
+// Česká množná čísla minut: 1 minutu, 2–4 minuty, 5+ minut.
+const czMinutes = (n) => (n === 1 ? '1 minutu' : n >= 2 && n <= 4 ? `${n} minuty` : `${n} minut`);
+export const retryMinutes = (seconds) => Math.max(1, Math.ceil(seconds / 60));
+
+// Hláška s důvodem a časem: „Moc pokusů. Z bezpečnostních důvodů zkuste
+// přihlášení znovu za 15 minut.“ Frontend podle `code` a `retryAfter`
+// skládá vlastní přeloženou hlášku.
+const tooManyAttempts = (action) => (req, res, next, options) => {
+  const retryAfter = secondsLeft(req, options.windowMs);
+  res.status(options.statusCode).json({
+    error: `Moc pokusů. Z bezpečnostních důvodů ${action} znovu za ${czMinutes(retryMinutes(retryAfter))}.`,
+    code: 'RATE_LIMITED',
+    retryAfter,
+  });
+};
+
 // ── Globální limit pro všechny /api cally ───────────────────
 // Velkorysý strop, aby normální používání appky (dashboard
 // načítá víc endpointů najednou) nikdy nenarazilo, ale jeden
@@ -57,7 +84,7 @@ export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minut
   max: 40, // max 40 pokusů / 15 min / IP
   store: new DbRateStore('auth'),
-  message: { error: 'Příliš mnoho pokusů o přihlášení. Zkuste to prosím později.' },
+  handler: tooManyAttempts('zkuste přihlášení'),
   // Úspěšné GETy (např. /auth/me) nezapočítáváme, ať legitimní
   // používání nenarazí na strop.
   skip: (req) => req.method === 'GET',
@@ -73,7 +100,7 @@ export const guestLimiter = rateLimit({
   max: 5, // max 5 zkušebních účtů / hodinu / IP
   store: new DbRateStore('guest'),
   message: {
-    error: 'Zkušební režim jsi teď spustil už několikrát. Zaregistruj se, je to zdarma.',
+    error: 'Zkušební režim jste teď spustili už několikrát. Zaregistrujte se, je to zdarma.',
     code: 'GUEST_RATE_LIMIT',
   },
 });
@@ -101,9 +128,48 @@ export const otpAttemptLimiter = (type) => rateLimit({
     } catch (err) {
       console.error('OTP invalidate failed:', err.message);
     }
+    const retryAfter = secondsLeft(req, options.windowMs);
     res.status(options.statusCode).json({
-      error: 'Příliš mnoho špatných pokusů. Kód jsme zneplatnili, za 15 minut si nech poslat nový.',
+      error: `Moc špatných pokusů. Kód jsme z bezpečnostních důvodů zneplatnili, nový si nechte poslat za ${czMinutes(retryMinutes(retryAfter))}.`,
       code: 'OTP_LOCKED',
+      retryAfter,
+    });
+  },
+});
+
+// ── Změna e-mailu v Nastavení ───────────────────────────────
+// Žádost (ověří heslo a pošle kód na novou adresu) i opětovné poslání
+// kódu. Strop na uživatele brání hádání hesla přes ukradenou session
+// i rozesílání e-mailů na cizí adresy.
+export const emailChangeRequestLimiter = rateLimit({
+  ...common,
+  windowMs: 60 * 60 * 1000, // 1 hodina
+  max: 6, // max 6 žádostí / hodinu / uživatel
+  store: new DbRateStore('email-change'),
+  keyGenerator: (req) => `u${req.userId}`,
+  handler: tooManyAttempts('zkuste změnu e-mailu'),
+});
+
+// Špatné kódy při potvrzení nové adresy — jako otpAttemptLimiter,
+// jen klíčem je účet (nová adresa se v těle neposílá).
+export const emailChangeAttemptLimiter = rateLimit({
+  ...common,
+  windowMs: 15 * 60 * 1000, // stejně dlouho jako platnost kódu
+  max: OTP_MAX_ATTEMPTS,
+  store: new DbRateStore('otp-EMAIL_CHANGE'),
+  keyGenerator: (req) => `u${req.userId}`,
+  skipSuccessfulRequests: true,
+  handler: async (req, res, next, options) => {
+    try {
+      await pool.query('DELETE FROM verification_tokens WHERE user_id = ? AND type = "EMAIL_CHANGE"', [req.userId]);
+    } catch (err) {
+      console.error('Email change OTP invalidate failed:', err.message);
+    }
+    const retryAfter = secondsLeft(req, options.windowMs);
+    res.status(options.statusCode).json({
+      error: `Moc špatných pokusů. Kód jsme z bezpečnostních důvodů zneplatnili, nový si nechte poslat za ${czMinutes(retryMinutes(retryAfter))}.`,
+      code: 'OTP_LOCKED',
+      retryAfter,
     });
   },
 });
@@ -117,7 +183,7 @@ export const checkEmailLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hodina
   max: 15, // max 15 dotazů / hodinu / IP
   store: new DbRateStore('check-email'),
-  message: { error: 'Příliš mnoho pokusů. Zkuste to prosím později.' },
+  handler: tooManyAttempts('zkuste přihlášení'),
 });
 
 // ── Žádosti o přátelství ────────────────────────────────────
@@ -130,7 +196,7 @@ export const friendRequestLimiter = rateLimit({
   max: 30, // max 30 žádostí / den / uživatel
   store: new DbRateStore('friend-request'),
   keyGenerator: (req) => `u${req.userId}`,
-  message: { error: 'Dnes jsi poslal hodně žádostí o přátelství. Zkus to prosím zítra.' },
+  message: { error: 'Dnes jste poslali hodně žádostí o přátelství. Zkuste to prosím zítra.' },
 });
 
 // ── Veřejný sběr analytiky a chyb (/api/collect) ────────────

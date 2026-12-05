@@ -13,11 +13,23 @@ const MIN_QUERY_LENGTH = 3;
 /**
  * Horní lišta mapy: hledání místa (skok na výsledek + rovnou návrh na
  * uložení), tlačítko „moje poloha“ a filtry stavu/kategorie/výletu.
- * Filtry se na mobilu schovávají pod přepínač, ať mapa zůstane vidět.
+ * Filtry se schovávají pod přepínač, ať mapa zůstane vidět. Každá změna
+ * platí hned; u hodnot jsou fasetové počty (`counts`, viz useMapWorkspace)
+ * a hodnoty bez výsledku jsou vypnuté. Na mobilu má panel patičku
+ * „Zobrazit N míst“, která ho zavře a ukáže seznam.
+ *
+ * Otevření panelu může řídit rodič (`open` + `onOpenChange`) — ten podle
+ * něj skrývá řádek aktivních filtrů nad seznamem.
  */
 const MapFilters = ({
   filters,
   onChange,
+  onClear,
+  counts = null,
+  resultCount = 0,
+  onApply,
+  open,
+  onOpenChange,
   trips = [],
   showTripFilter = true,
   onPickSearchResult,
@@ -29,7 +41,14 @@ const MapFilters = ({
   const [results, setResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showResults, setShowResults] = useState(false);
-  const [showFilters, setShowFilters] = useState(false);
+  const [localOpen, setLocalOpen] = useState(false);
+  const isControlled = open !== undefined;
+  const showFilters = isControlled ? open : localOpen;
+  const setShowFilters = (next) => {
+    const value = typeof next === 'function' ? next(showFilters) : next;
+    if (!isControlled) setLocalOpen(value);
+    onOpenChange?.(value);
+  };
   const containerRef = useRef(null);
   const debounceRef = useRef(null);
 
@@ -76,11 +95,17 @@ const MapFilters = ({
     (filters.status ? 1 : 0) + (filters.category ? 1 : 0) + (filters.tripId ? 1 : 0);
 
   const chipClass = (active) =>
-    `min-h-[36px] px-3.5 rounded-full text-[12px] font-semibold border transition-colors cursor-pointer ${
+    `min-h-[44px] lg:min-h-[36px] px-3.5 rounded-full text-[12px] font-semibold border transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
       active
         ? 'bg-accent border-blue-600 text-white'
-        : 'bg-white/80 dark:bg-white/5 border-default text-secondary hover:border-blue-400'
+        : 'bg-white/80 dark:bg-white/5 border-default text-secondary hover:border-blue-400 disabled:hover:border-default'
     }`;
+
+  // Počet u hodnoty filtru; bez dat (counts == null) se nic neukazuje ani nevypíná.
+  const countOf = (dimension, value) => (counts ? counts[dimension]?.[value] ?? 0 : null);
+  const withCount = (label, count) => (count == null ? label : `${label} (${count})`);
+  // Aktivní hodnota zůstane klikací i s nulou, ať jde vždy zrušit.
+  const isEmpty = (count, active) => count === 0 && !active;
 
   return (
     <div ref={containerRef} className="relative z-[600] space-y-2">
@@ -206,42 +231,54 @@ const MapFilters = ({
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div className="glass-card rounded-2xl border border-default p-3 space-y-3">
+            <div className="glass-card rounded-2xl border border-default p-3 space-y-3 max-h-[calc(100dvh-9rem)] overflow-y-auto custom-scrollbar lg:max-h-none lg:overflow-visible">
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => onChange({ ...filters, status: null })}
+                  aria-pressed={!filters.status}
+                  disabled={isEmpty(countOf('status', 'all'), !filters.status)}
                   className={chipClass(!filters.status)}
                 >
-                  {t('map.filters.all')}
+                  {withCount(t('map.filters.all'), countOf('status', 'all'))}
                 </button>
-                {['visited', 'wishlist'].map((status) => (
-                  <button
-                    key={status}
-                    type="button"
-                    onClick={() => onChange({ ...filters, status })}
-                    className={chipClass(filters.status === status)}
-                  >
-                    {t(`map.statuses.${status}`)}
-                  </button>
-                ))}
+                {['visited', 'wishlist'].map((status) => {
+                  const count = countOf('status', status);
+                  const active = filters.status === status;
+                  return (
+                    <button
+                      key={status}
+                      type="button"
+                      onClick={() => onChange({ ...filters, status: active ? null : status })}
+                      aria-pressed={active}
+                      disabled={isEmpty(count, active)}
+                      className={chipClass(active)}
+                    >
+                      {withCount(t(`map.statuses.${status}`), count)}
+                    </button>
+                  );
+                })}
               </div>
 
               <div className="flex flex-wrap gap-2">
                 {/* eslint-disable-next-line no-unused-vars */}
-                {PLACE_CATEGORIES.map(({ key, icon: Icon }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() =>
-                      onChange({ ...filters, category: filters.category === key ? null : key })
-                    }
-                    className={`${chipClass(filters.category === key)} inline-flex items-center gap-1.5`}
-                  >
-                    <Icon size={13} strokeWidth={2.5} aria-hidden="true" />
-                    {t(categoryLabelKey(key))}
-                  </button>
-                ))}
+                {PLACE_CATEGORIES.map(({ key, icon: Icon }) => {
+                  const count = countOf('category', key);
+                  const active = filters.category === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => onChange({ ...filters, category: active ? null : key })}
+                      aria-pressed={active}
+                      disabled={isEmpty(count, active)}
+                      className={`${chipClass(active)} inline-flex items-center gap-1.5`}
+                    >
+                      <Icon size={13} strokeWidth={2.5} aria-hidden="true" />
+                      {withCount(t(categoryLabelKey(key)), count)}
+                    </button>
+                  );
+                })}
               </div>
 
               {showTripFilter && trips.length > 0 && (
@@ -251,13 +288,48 @@ const MapFilters = ({
                   aria-label={t('map.filters.tripLabel')}
                   className="w-full min-h-[44px] px-4 rounded-2xl bg-white dark:bg-white/5 border border-default text-base sm:text-[13px] font-semibold text-gray-700 dark:text-gray-200 focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
                 >
-                  <option value="">{t('map.filters.allTrips')}</option>
-                  {trips.map((trip) => (
-                    <option key={trip.id} value={trip.id}>
-                      {trip.title}
-                    </option>
-                  ))}
+                  <option value="">{withCount(t('map.filters.allTrips'), countOf('tripId', 'all'))}</option>
+                  {trips.map((trip) => {
+                    const count = countOf('tripId', String(trip.id));
+                    return (
+                      <option
+                        key={trip.id}
+                        value={trip.id}
+                        disabled={isEmpty(count, String(filters.tripId) === String(trip.id))}
+                      >
+                        {withCount(trip.title, count)}
+                      </option>
+                    );
+                  })}
                 </select>
+              )}
+
+              {/* Patička: zrušení všech filtrů (jen když nějaký platí) a na
+                  mobilu potvrzení s dopadem — zavře panel a ukáže seznam. */}
+              {(activeFilterCount > 0 || onApply) && (
+                <div className="flex items-center gap-2 pt-1">
+                  {activeFilterCount > 0 && onClear && (
+                    <button
+                      type="button"
+                      onClick={onClear}
+                      className="min-h-[44px] lg:min-h-[36px] px-3 rounded-2xl text-[13px] font-semibold text-accent hover:bg-subtle transition-colors cursor-pointer"
+                    >
+                      {t('map.filters.clear')}
+                    </button>
+                  )}
+                  {onApply && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowFilters(false);
+                        onApply();
+                      }}
+                      className="lg:hidden ml-auto flex-1 min-h-[44px] px-4 rounded-2xl bg-accent hover:bg-accent-hover text-white text-[13px] font-semibold transition-colors cursor-pointer"
+                    >
+                      {t('map.filters.showResults', { count: resultCount })}
+                    </button>
+                  )}
+                </div>
               )}
             </div>
           </motion.div>

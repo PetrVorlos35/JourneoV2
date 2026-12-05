@@ -150,11 +150,25 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
+  // Změna e-mailu: po potvrzení kódu server zvýší verzi tokenu (odhlásí
+  // ostatní zařízení) a vrátí nový token i uživatele s novou adresou.
+  const confirmEmailChange = async (code) => {
+    const data = await api.auth.confirmEmailChange(code);
+    if (data.token) localStorage.setItem('journeo_token', data.token);
+    if (data.user) setUser((prev) => ({ ...prev, ...data.user }));
+    try {
+      if (data.user?.email && localStorage.getItem('journeo_last_email')) {
+        localStorage.setItem('journeo_last_email', data.user.email);
+      }
+    } catch { /* localStorage nemusí být k dispozici */ }
+    return data;
+  };
+
   const isAdmin = user?.role === 'admin';
   const isGuest = Boolean(user?.is_guest);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, checkEmail, verify, resendOtp, forgotPassword, verifyResetCode, resetPassword, changePassword, loginWithGoogle, logout, deleteAccount, updateProfile, isAdmin, isGuest, startGuest }}>
+    <AuthContext.Provider value={{ user, loading, login, register, checkEmail, verify, resendOtp, forgotPassword, verifyResetCode, resetPassword, changePassword, loginWithGoogle, logout, deleteAccount, updateProfile, confirmEmailChange, isAdmin, isGuest, startGuest }}>
       {children}
     </AuthContext.Provider>
   );

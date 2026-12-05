@@ -55,6 +55,8 @@ async function request(endpoint, options = {}) {
     error.needsVerification = !!data.needsVerification;
     // 409 TRIP_CONFLICT nese aktuální stav výletu ze serveru
     error.code = data.code;
+    // Pole formuláře, ke kterému se chyba vztahuje (newEmail, password…)
+    error.field = data.field;
     error.trip = data.trip;
     throw error;
   }
@@ -148,6 +150,24 @@ export const api = {
       request('/auth/profile', {
         method: 'PUT',
         body: JSON.stringify(profileData),
+      }),
+
+    // Změna e-mailu: kód chodí na novou adresu, potvrzení vrací nový token.
+    emailChangeStatus: () => request('/auth/email-change'),
+
+    requestEmailChange: (newEmail, password) =>
+      request('/auth/email-change/request', {
+        method: 'POST',
+        body: JSON.stringify({ newEmail, password: password || undefined }),
+      }),
+
+    resendEmailChange: () =>
+      request('/auth/email-change/resend', { method: 'POST', body: '{}' }),
+
+    confirmEmailChange: (code) =>
+      request('/auth/email-change/confirm', {
+        method: 'POST',
+        body: JSON.stringify({ code }),
       }),
   },
 

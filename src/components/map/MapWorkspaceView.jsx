@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, Plus, Pencil, Move, Trash2, Crosshair, MapPin, Search, MousePointerClick, Globe } from 'lucide-react';
+import { ArrowLeft, Plus, Pencil, Move, Trash2, Crosshair, MapPin, Search, MousePointerClick, Globe, SearchX } from 'lucide-react';
 import UserAvatar from '../ui/UserAvatar';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
@@ -13,7 +13,8 @@ import PlaceList from './PlaceList';
 import PlaceForm from './PlaceForm';
 import BottomSheet, { SNAP_HEIGHTS } from './BottomSheet';
 import SidePanel from './SidePanel';
-import { getCategory, categoryLabelKey } from './placeConfig';
+import ActiveFilters from './ActiveFilters';
+import { getCategory, categoryLabelKey, activeFilterItems } from './placeConfig';
 import { DRAFT_MARKER_ID } from '../../hooks/useMapWorkspace';
 import Skeleton from '../ui/Skeleton';
 
@@ -60,6 +61,41 @@ const MapEmptyState = ({ inTrip, t }) => (
   </div>
 );
 
+// Filtrům nic neodpovídá: řekne které filtry to způsobily a nabídne cestu ven
+// (zrušit jednotlivý filtr křížkem, nebo všechny najednou).
+const FilteredEmptyState = ({ filters, trips, places, onChange, onClear, t }) => {
+  const labels = activeFilterItems(filters, trips, t, places).map((item) => t('map.empty.filterQuote', { label: item.label }));
+  return (
+    <div className="px-2 py-6 text-center">
+      <span className="mx-auto w-11 h-11 rounded-2xl bg-subtle text-secondary flex items-center justify-center">
+        <SearchX size={20} strokeWidth={2.25} aria-hidden="true" />
+      </span>
+      <h3 className="mt-3 text-[15px] font-bold text-primary">{t('map.empty.filteredTitle')}</h3>
+      <p className="mt-1 text-[13px] font-medium text-muted leading-relaxed">
+        {t('map.empty.filteredReason', { filters: labels.join(', '), count: labels.length })}
+      </p>
+      <button
+        type="button"
+        onClick={onClear}
+        className="mt-4 min-h-[44px] px-4 rounded-2xl inline-flex items-center justify-center bg-accent hover:bg-accent-hover text-white text-[13px] font-semibold transition-colors cursor-pointer"
+      >
+        {t('map.filters.clear')}
+      </button>
+      {labels.length > 1 && (
+        <ActiveFilters
+          filters={filters}
+          trips={trips}
+          places={places}
+          onChange={onChange}
+          onClear={onClear}
+          showClear={false}
+          className="mt-3 justify-center"
+        />
+      )}
+    </div>
+  );
+};
+
 const MapWorkspaceView = ({
   workspace,
   trips = [],
@@ -104,6 +140,9 @@ const MapWorkspaceView = ({
     draft,
     filters,
     setFilters,
+    clearFilters,
+    activeFilterCount,
+    facetCounts,
     focus,
     focusPlace,
     editPlace,
@@ -123,6 +162,9 @@ const MapWorkspaceView = ({
   const [isPlacing, setIsPlacing] = useState(false);
   const [snap, setSnap] = useState('peek');
   const [collapsed, setCollapsed] = useState(false);
+  // Panel filtrů v horní liště. Žije tady, ať řádek aktivních filtrů nad
+  // seznamem ví, kdy se má schovat (při otevřeném panelu by se opakoval).
+  const [filtersOpen, setFiltersOpen] = useState(false);
   // Bumpnutím se změní fitKey a mapa znovu doladí výřez na všechna místa —
   // používá se při návratu z detailu zpět na přehled (mapa se oddálí).
   const [fitNonce, setFitNonce] = useState(0);
@@ -373,7 +415,11 @@ const MapWorkspaceView = ({
           {loading ? (
             <div role="status" aria-label={t('map.loading')} className="pt-1.5"><Skeleton className="h-3 w-24" rounded="rounded-full" /></div>
           ) : (
-            <p className="text-[12px] font-medium text-muted">{t('map.subtitle', { count: places.length })}</p>
+            <p className="text-[12px] font-medium text-muted" aria-live="polite">
+              {activeFilterCount > 0
+                ? t('map.subtitleFiltered', { shown: visiblePlaces.length, count: places.length })
+                : t('map.subtitle', { count: places.length })}
+            </p>
           )}
         </div>
         {canEdit && (
@@ -391,6 +437,9 @@ const MapWorkspaceView = ({
     body = (
       <div className="pt-2 space-y-4">
         {listExtra}
+        {!filtersOpen && visiblePlaces.length > 0 && (
+          <ActiveFilters filters={filters} trips={trips} places={places} onChange={setFilters} onClear={clearFilters} />
+        )}
         <PlaceList
           places={visiblePlaces}
           selectedId={selectedId}
@@ -401,7 +450,20 @@ const MapWorkspaceView = ({
           onEdit={editPlace}
           canEdit={canEdit}
           emptyLabel={places.length === 0 ? t('map.empty.title') : t('map.empty.filtered')}
-          emptyContent={places.length === 0 && canEdit ? <MapEmptyState inTrip={Boolean(tripId)} t={t} /> : null}
+          emptyContent={
+            places.length === 0 ? (
+              canEdit ? <MapEmptyState inTrip={Boolean(tripId)} t={t} /> : null
+            ) : activeFilterCount > 0 ? (
+              <FilteredEmptyState
+                filters={filters}
+                trips={trips}
+                places={places}
+                onChange={setFilters}
+                onClear={clearFilters}
+                t={t}
+              />
+            ) : null
+          }
         />
       </div>
     );
@@ -484,6 +546,13 @@ const MapWorkspaceView = ({
         <MapFilters
           filters={filters}
           onChange={setFilters}
+          onClear={clearFilters}
+          counts={loading ? null : facetCounts}
+          resultCount={visiblePlaces.length}
+          // Mobil: po potvrzení se sheet vytáhne, ať je dopad filtru vidět.
+          onApply={isDesktop ? undefined : () => setSnap('half')}
+          open={filtersOpen}
+          onOpenChange={setFiltersOpen}
           trips={trips}
           showTripFilter={!tripId}
           onPickSearchResult={handleSearchResult}

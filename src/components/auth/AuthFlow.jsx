@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Check, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Check, X, Loader2 } from 'lucide-react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useGoogleLogin } from '@react-oauth/google';
@@ -9,6 +9,8 @@ import { useTranslation, Trans } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import useForceLightTheme from '../../hooks/useForceLightTheme';
 import OtpInput from './OtpInput';
+import FieldError from './FieldError';
+import { isValidEmail, retryMinutes } from './authHelpers';
 import UserAvatar from '../ui/UserAvatar';
 import { avatarPresets } from '../ui/avatarPresets';
 import HeroTravel from '../../assets/hero_travel.webp';
@@ -36,13 +38,20 @@ const getPasswordStrength = (password) => {
   return strength;
 };
 
-// Shared field styling for the frosted panel
-const inputClass =
-  'w-full bg-black/[0.04] border border-black/[0.06] rounded-xl px-4 py-2.5 text-[15px] text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/60 focus:border-transparent transition-all font-medium';
+// Shared field styling for the frosted panel. Chybný stav: červený
+// rámeček + aria-invalid; text chyby je pod polem (FieldError).
+const inputBase =
+  'w-full bg-black/[0.04] border rounded-xl px-4 py-2.5 min-h-11 text-base sm:text-[14px] text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 transition-all font-medium';
+const inputClass = (invalid) =>
+  `${inputBase} ${invalid ? 'border-red-500 focus:ring-red-500/40' : 'border-black/[0.06] focus:ring-blue-500/60 focus:border-transparent'}`;
+// id textu chyby pod polem (aria-describedby)
+const errId = (field) => `auth-error-${field}`;
 const labelClass = 'block text-[13px] font-semibold text-gray-700 mb-1';
 const primaryBtnClass =
   'w-full flex items-center justify-center gap-2 py-3 bg-accent hover:bg-accent-hover text-white text-sm font-semibold rounded-full shadow-lg shadow-blue-600/25 transition-all duration-300 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2';
 
+// Banner jen pro obecné chyby (síť, Google, limit pokusů). Chyby
+// konkrétního pole jsou přímo pod ním.
 const ErrorBanner = ({ message, reduceMotion }) => (
   <AnimatePresence>
     {message && (
@@ -52,7 +61,7 @@ const ErrorBanner = ({ message, reduceMotion }) => (
         exit={reduceMotion ? {} : { opacity: 0, y: -8 }}
         transition={{ duration: reduceMotion ? 0 : 0.2 }}
         role="alert"
-        className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-[13px] font-semibold text-center"
+        className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-[13px] font-semibold text-left"
       >
         {message}
       </motion.div>
@@ -104,6 +113,10 @@ const AuthFlow = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  // Okno Google je otevřené a čekáme, až v něm uživatel vybere účet.
+  const [googlePending, setGooglePending] = useState(false);
+  // Chyby u konkrétních polí: { email, password, code }.
+  const [fieldErrors, setFieldErrors] = useState({});
   const navigate = useNavigate();
   const { user, checkEmail, login, register, loginWithGoogle, verify, resendOtp, forgotPassword, verifyResetCode, resetPassword, updateProfile } = useAuth();
   const shouldReduceMotion = useReducedMotion();
@@ -129,8 +142,61 @@ const AuthFlow = () => {
   const goTo = (nextStep) => {
     setStep(nextStep);
     setErrorMsg('');
+    setFieldErrors({});
     setShowPassword(false);
   };
+
+  // Chyba ze serveru → hláška u pole, kterého se týká, nebo obecný banner.
+  // Hlášky říkají, co s tím udělat (víc v auth.errors.*).
+  const showError = (err, { field, fallbackKey } = {}) => {
+    // Bez odpovědi serveru (výpadek sítě) nemá status.
+    if (!err?.status) {
+      setErrorMsg(t('auth.errors.network'));
+      return;
+    }
+    const minutes = retryMinutes(err.retryAfter);
+    const byCode = {
+      INVALID_CREDENTIALS: ['password', t('auth.errors.invalidCredentials')],
+      INVALID_CODE: ['code', t('auth.errors.wrongCode')],
+      CODE_EXPIRED: ['code', t('auth.errors.codeExpired')],
+      OTP_LOCKED: ['code', t('auth.errors.otpLocked', { count: minutes })],
+      CODE_COOLDOWN: [null, t('auth.errors.cooldown', { count: err.retryAfter || 30 })],
+      EMAIL_REGISTERED: [null, t('auth.errors.emailRegistered')],
+      RATE_LIMITED: [null, t('auth.errors.rateLimited', { count: minutes })],
+    }[err.code];
+    if (byCode) {
+      const [codeField, message] = byCode;
+      if (codeField) setFieldErrors({ [codeField]: message });
+      else setErrorMsg(message);
+      return;
+    }
+    // Starší limitery bez kódu
+    if (err.status === 429) {
+      setErrorMsg(t('auth.errors.rateLimited', { count: minutes }));
+      return;
+    }
+    const message = err.message || t(fallbackKey || 'auth.errors.loginError');
+    // Chyba serveru se pole netýká — patří do obecného banneru.
+    if (field && err.status < 500) setFieldErrors({ [field]: message });
+    else setErrorMsg(message);
+  };
+
+  // Formát e-mailu hlídáme až po opuštění pole a při odeslání, ne při psaní.
+  const emailError = (value) => {
+    if (!value.trim()) return t('auth.errors.emailRequired');
+    if (!isValidEmail(value)) return t('auth.errors.emailInvalid');
+    return '';
+  };
+  const handleEmailBlur = () => {
+    if (formData.email.trim()) setFieldErrors((prev) => ({ ...prev, email: emailError(formData.email) }));
+  };
+
+  // Společné atributy pole s případnou chybou.
+  const fieldProps = (field) => ({
+    'aria-invalid': fieldErrors[field] ? true : undefined,
+    'aria-describedby': fieldErrors[field] ? errId(field) : undefined,
+    className: inputClass(Boolean(fieldErrors[field])),
+  });
 
   // Nový účet (e-mail i Google) projde krokem se jménem a profilovkou,
   // předvyplněným tím, co už o uživateli víme.
@@ -151,6 +217,7 @@ const AuthFlow = () => {
     // are two or more accounts, the account picker is shown.
     prompt: '',
     onSuccess: async (tokenResponse) => {
+      setGooglePending(false);
       setIsGoogleLoading(true);
       setErrorMsg('');
       try {
@@ -164,24 +231,45 @@ const AuthFlow = () => {
           goToApp();
         }
       } catch (err) {
-        setErrorMsg(err.message || t('auth.errors.googleError'));
+        if (!err?.status || err.status === 429) showError(err);
+        else setErrorMsg(err.message || t('auth.errors.googleError'));
       } finally {
         setIsGoogleLoading(false);
       }
     },
     onError: () => {
+      setGooglePending(false);
       setErrorMsg(t('auth.errors.googleFailed'));
-    }
+    },
+    // Okno se nepodařilo otevřít (blokátor) nebo ho uživatel zavřel.
+    onNonOAuthError: (error) => {
+      setGooglePending(false);
+      if (error?.type === 'popup_failed_to_open') setErrorMsg(t('auth.errors.googlePopupBlocked'));
+    },
   });
 
+  const startGoogle = () => {
+    setErrorMsg('');
+    setGooglePending(true);
+    googleLoginFn();
+  };
+
   const handleInputChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
     if (errorMsg) setErrorMsg('');
+    if (fieldErrors[name]) setFieldErrors((prev) => ({ ...prev, [name]: '' }));
   };
 
   const handleEmailSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
+    const invalid = emailError(formData.email);
+    if (invalid) {
+      setFieldErrors({ email: invalid });
+      return;
+    }
+    setFieldErrors({});
     setIsLoading(true);
     const email = formData.email.trim();
     // Heslo tu může být jen od správce hesel (skryté pole níž).
@@ -197,17 +285,17 @@ const AuthFlow = () => {
           goToApp();
           return;
         } catch (loginErr) {
-          // Uložené heslo nesedí — ukaž krok s heslem i s chybou.
+          // Uložené heslo nesedí — ukaž krok s heslem i s chybou u pole.
           setFormData((prev) => ({ ...prev, email, password: '' }));
           goTo('password');
-          setErrorMsg(loginErr.message || t('auth.errors.loginError'));
+          showError(loginErr, { field: 'password', fallbackKey: 'auth.errors.loginError' });
           return;
         }
       }
       setFormData((prev) => ({ ...prev, email, password: '' }));
       goTo(exists ? 'password' : 'create');
     } catch (err) {
-      setErrorMsg(err.message || t('auth.errors.checkError'));
+      showError(err, { fallbackKey: 'auth.errors.checkError' });
     } finally {
       setIsLoading(false);
     }
@@ -234,7 +322,10 @@ const AuthFlow = () => {
         toast.success(t('auth.toasts.codeSent'));
         goTo('otp');
       } else {
-        setErrorMsg(err.message || t('auth.errors.loginError'));
+        // E-mail zůstává vyplněný (formData.email se nemaže), jen heslo
+        // se vyprázdní, ať jde rovnou napsat znovu.
+        setFormData((prev) => ({ ...prev, password: '' }));
+        showError(err, { field: 'password', fallbackKey: 'auth.errors.loginError' });
       }
     } finally {
       setIsLoading(false);
@@ -245,7 +336,7 @@ const AuthFlow = () => {
     e.preventDefault();
     setErrorMsg('');
     if (getPasswordStrength(formData.password) < 3) {
-      setErrorMsg(t('auth.errors.weak'));
+      setFieldErrors({ password: t('auth.errors.weak') });
       return;
     }
     setIsLoading(true);
@@ -255,8 +346,8 @@ const AuthFlow = () => {
       setResendCooldown(30);
       goTo('otp');
     } catch (err) {
-      if (err.status === 429) setResendCooldown(err.retryAfter || 30);
-      setErrorMsg(err.message || t('auth.errors.registerError'));
+      if (err.code === 'CODE_COOLDOWN') setResendCooldown(err.retryAfter || 30);
+      showError(err, { field: 'password', fallbackKey: 'auth.errors.registerError' });
     } finally {
       setIsLoading(false);
     }
@@ -265,7 +356,7 @@ const AuthFlow = () => {
   const handleVerify = async (e) => {
     e.preventDefault();
     if (otpCode.length !== 6) {
-      setErrorMsg(t('auth.otp.codeMustBe6'));
+      setFieldErrors({ code: t('auth.otp.codeMustBe6') });
       return;
     }
     setIsLoading(true);
@@ -278,7 +369,8 @@ const AuthFlow = () => {
       toast.success(t('auth.toasts.verifySuccess'));
       startProfileStep(data.user);
     } catch (err) {
-      setErrorMsg(err.message || t('auth.errors.verifyError'));
+      setOtpCode('');
+      showError(err, { field: 'code', fallbackKey: 'auth.errors.verifyError' });
     } finally {
       setIsLoading(false);
     }
@@ -294,10 +386,10 @@ const AuthFlow = () => {
       setResendCooldown(30); // odeslat lze nejvýš jednou za 30 s
     } catch (err) {
       // 429 = příliš brzy; nastav odpočet podle serveru
-      if (err.status === 429) {
+      if (err.code === 'CODE_COOLDOWN') {
         setResendCooldown(err.retryAfter || 30);
       }
-      setErrorMsg(err.message || t('auth.errors.resendError'));
+      showError(err, { fallbackKey: 'auth.errors.resendError' });
     } finally {
       setIsLoading(false);
     }
@@ -318,7 +410,7 @@ const AuthFlow = () => {
       toast.success(t('auth.profile.saved'));
       goToApp();
     } catch (err) {
-      setErrorMsg(err.message || t('auth.errors.profileError'));
+      showError(err, { fallbackKey: 'auth.errors.profileError' });
     } finally {
       setIsLoading(false);
     }
@@ -326,8 +418,9 @@ const AuthFlow = () => {
 
   const handleForgotPassword = async (e) => {
     e.preventDefault();
-    if (!formData.email) {
-      setErrorMsg(t('auth.forgot.enterEmail'));
+    const invalid = emailError(formData.email);
+    if (invalid) {
+      setFieldErrors({ email: invalid });
       return;
     }
     setIsLoading(true);
@@ -340,7 +433,13 @@ const AuthFlow = () => {
       setResendCooldown(30);
       goTo('resetCode');
     } catch (err) {
-      setErrorMsg(err.message || t('auth.errors.forgotError'));
+      if (err.code === 'CODE_COOLDOWN') {
+        // Kód odešel před chvílí — pokračuj jeho zadáním.
+        setResendCooldown(err.retryAfter || 30);
+        goTo('resetCode');
+        return;
+      }
+      showError(err, { fallbackKey: 'auth.errors.forgotError' });
     } finally {
       setIsLoading(false);
     }
@@ -351,7 +450,7 @@ const AuthFlow = () => {
     e.preventDefault();
     setErrorMsg('');
     if (otpCode.length !== 6) {
-      setErrorMsg(t('auth.otp.codeMustBe6'));
+      setFieldErrors({ code: t('auth.otp.codeMustBe6') });
       return;
     }
     setIsLoading(true);
@@ -359,7 +458,8 @@ const AuthFlow = () => {
       await verifyResetCode(formData.email, otpCode);
       goTo('resetPassword');
     } catch (err) {
-      setErrorMsg(err.message || t('auth.errors.resetError'));
+      setOtpCode('');
+      showError(err, { field: 'code', fallbackKey: 'auth.errors.resetError' });
     } finally {
       setIsLoading(false);
     }
@@ -374,8 +474,8 @@ const AuthFlow = () => {
       toast.success(t('auth.toasts.resendSuccess'));
       setResendCooldown(30);
     } catch (err) {
-      if (err.status === 429) setResendCooldown(err.retryAfter || 30);
-      setErrorMsg(err.message || t('auth.errors.forgotError'));
+      if (err.code === 'CODE_COOLDOWN') setResendCooldown(err.retryAfter || 30);
+      showError(err, { fallbackKey: 'auth.errors.forgotError' });
     } finally {
       setIsLoading(false);
     }
@@ -385,7 +485,7 @@ const AuthFlow = () => {
     e.preventDefault();
     setErrorMsg('');
     if (getPasswordStrength(formData.password) < 3) {
-      setErrorMsg(t('auth.errors.weak'));
+      setFieldErrors({ password: t('auth.errors.weak') });
       return;
     }
     setIsLoading(true);
@@ -396,7 +496,9 @@ const AuthFlow = () => {
       setOtpCode('');
       goTo('password');
     } catch (err) {
-      setErrorMsg(err.message || t('auth.errors.resetError'));
+      // Kód mezitím vypršel nebo se zneplatnil — chyba patří ke kódu,
+      // ne k novému heslu, proto obecně nahoře.
+      showError(err, { fallbackKey: 'auth.errors.resetError' });
     } finally {
       setIsLoading(false);
     }
@@ -407,7 +509,7 @@ const AuthFlow = () => {
       type="button"
       onClick={() => setShowPassword(!showPassword)}
       aria-label={showPassword ? t('auth.password.hide') : t('auth.password.show')}
-      className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-gray-500 hover:text-gray-800 transition-colors cursor-pointer"
+      className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-xl text-gray-500 hover:text-gray-800 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
     >
       {showPassword ? <EyeOff size={16} strokeWidth={2.5} /> : <Eye size={16} strokeWidth={2.5} />}
     </button>
@@ -471,7 +573,7 @@ const AuthFlow = () => {
               : stepHeader(t('auth.title.email'), t('auth.subtitle.email'))}
             <ErrorBanner message={errorMsg} reduceMotion={shouldReduceMotion} />
 
-            <form onSubmit={handleEmailSubmit} className="relative space-y-3">
+            <form onSubmit={handleEmailSubmit} noValidate className="relative space-y-3">
               <div>
                 <label htmlFor="email" className={labelClass}>{t('auth.fields.email')}</label>
                 <input
@@ -480,12 +582,17 @@ const AuthFlow = () => {
                   name="email"
                   required
                   autoFocus
+                  inputMode="email"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   value={formData.email}
                   onChange={handleInputChange}
+                  onBlur={handleEmailBlur}
                   placeholder="name@email.com"
                   autoComplete="username"
-                  className={inputClass}
+                  {...fieldProps('email')}
                 />
+                <FieldError id={errId('email')} message={fieldErrors.email} />
               </div>
               {/* Skryté heslo: s ním formulář pro správce hesel vypadá jako
                   login, takže nabídnou uložené účty a vyplní rovnou i heslo.
@@ -514,14 +621,15 @@ const AuthFlow = () => {
 
             <button
               type="button"
-              onClick={() => googleLoginFn()}
-              disabled={isLoading || isGoogleLoading}
-              className="w-full flex items-center justify-center gap-2.5 py-2.5 bg-white border border-gray-900/10 rounded-full text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-all duration-300 shadow-sm active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+              onClick={startGoogle}
+              disabled={isLoading || isGoogleLoading || googlePending}
+              aria-describedby="auth-google-hint"
+              className="w-full min-h-11 flex items-center justify-center gap-2.5 py-2.5 bg-white border border-gray-900/10 rounded-full text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-all duration-300 shadow-sm active:scale-[0.98] disabled:opacity-70 disabled:pointer-events-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
             >
-              {isGoogleLoading ? (
+              {isGoogleLoading || googlePending ? (
                 <>
-                  <div className="w-4 h-4 border-2 border-gray-300 border-t-gray-900 rounded-full animate-spin"></div>
-                  <span className="opacity-70">{t('auth.googleLoading')}</span>
+                  <Loader2 size={16} strokeWidth={2.5} className="animate-spin motion-reduce:animate-none text-gray-600" aria-hidden="true" />
+                  <span>{isGoogleLoading ? t('auth.googleLoading') : t('auth.googleWaiting')}</span>
                 </>
               ) : (
                 <>
@@ -530,6 +638,10 @@ const AuthFlow = () => {
                 </>
               )}
             </button>
+            {/* Předem říct, že se otevře okno Google (popup), ať to nepřekvapí. */}
+            <p id="auth-google-hint" className="mt-1.5 text-center text-[12px] font-medium text-gray-500">
+              {t('auth.googleHint')}
+            </p>
 
             {!user && (
               <button
@@ -562,7 +674,7 @@ const AuthFlow = () => {
             {stepHeader(t('auth.title.password'), emailSubtitle(t('auth.subtitle.password')))}
             <ErrorBanner message={errorMsg} reduceMotion={shouldReduceMotion} />
 
-            <form onSubmit={handleLogin} className="relative space-y-3">
+            <form onSubmit={handleLogin} noValidate className="relative space-y-3">
               {hiddenUsernameField}
               <div>
                 <div className="flex items-baseline justify-between mb-1">
@@ -588,10 +700,12 @@ const AuthFlow = () => {
                     onChange={handleInputChange}
                     placeholder="••••••••"
                     autoComplete="current-password"
-                    className={`${inputClass} pr-12`}
+                    {...fieldProps('password')}
+                    className={`${inputClass(Boolean(fieldErrors.password))} pr-12`}
                   />
                   {passwordToggleBtn}
                 </div>
+                <FieldError id={errId('password')} message={fieldErrors.password} />
               </div>
               <button type="submit" disabled={isLoading || !formData.password} className={`${primaryBtnClass} mt-2`}>
                 {submitLabel(t('auth.submit.login'))}
@@ -606,7 +720,7 @@ const AuthFlow = () => {
             {stepHeader(t('auth.title.create'), emailSubtitle(t('auth.subtitle.create')))}
             <ErrorBanner message={errorMsg} reduceMotion={shouldReduceMotion} />
 
-            <form onSubmit={handleCreate} className="relative space-y-3">
+            <form onSubmit={handleCreate} noValidate className="relative space-y-3">
               {hiddenUsernameField}
               <div>
                 <label htmlFor="new-password" className={labelClass}>{t('auth.fields.password')}</label>
@@ -621,10 +735,12 @@ const AuthFlow = () => {
                     onChange={handleInputChange}
                     placeholder="••••••••"
                     autoComplete="new-password"
-                    className={`${inputClass} pr-12`}
+                    {...fieldProps('password')}
+                    className={`${inputClass(Boolean(fieldErrors.password))} pr-12`}
                   />
                   {passwordToggleBtn}
                 </div>
+                <FieldError id={errId('password')} message={fieldErrors.password} />
                 {formData.password.length > 0 && <PasswordChecklist password={formData.password} t={t} />}
               </div>
               <button type="submit" disabled={isLoading || !formData.password} className={`${primaryBtnClass} mt-2`}>
@@ -650,16 +766,22 @@ const AuthFlow = () => {
 
             <ErrorBanner message={errorMsg} reduceMotion={shouldReduceMotion} />
 
-            <form onSubmit={handleVerify} className="space-y-5">
-              <OtpInput
-                value={otpCode}
-                autoFocus
-                disabled={isLoading}
-                onChange={(val) => {
-                  setOtpCode(val);
-                  if (errorMsg) setErrorMsg('');
-                }}
-              />
+            <form onSubmit={handleVerify} noValidate className="space-y-5">
+              <div>
+                <OtpInput
+                  value={otpCode}
+                  autoFocus
+                  disabled={isLoading}
+                  invalid={Boolean(fieldErrors.code)}
+                  describedBy={fieldErrors.code ? errId('code') : undefined}
+                  onChange={(val) => {
+                    setOtpCode(val);
+                    if (errorMsg) setErrorMsg('');
+                    if (fieldErrors.code) setFieldErrors({});
+                  }}
+                />
+                <FieldError id={errId('code')} message={fieldErrors.code} className="justify-center text-center" />
+              </div>
               <button type="submit" disabled={isLoading || otpCode.length !== 6} className={primaryBtnClass}>
                 {isLoading ? t('auth.otp.verifying') : t('auth.otp.verify')}
               </button>
@@ -725,7 +847,7 @@ const AuthFlow = () => {
                     value={formData.firstName}
                     onChange={handleInputChange}
                     autoComplete="given-name"
-                    className={inputClass}
+                    className={inputClass(false)}
                   />
                 </div>
                 <div>
@@ -738,7 +860,7 @@ const AuthFlow = () => {
                     value={formData.lastName}
                     onChange={handleInputChange}
                     autoComplete="family-name"
-                    className={inputClass}
+                    className={inputClass(false)}
                   />
                 </div>
               </div>
@@ -791,7 +913,7 @@ const AuthFlow = () => {
             {stepHeader(t('auth.title.forgot'), t('auth.subtitle.forgot'))}
             <ErrorBanner message={errorMsg} reduceMotion={shouldReduceMotion} />
 
-            <form onSubmit={handleForgotPassword} className="space-y-4">
+            <form onSubmit={handleForgotPassword} noValidate className="space-y-4">
               <div>
                 <label htmlFor="forgot-email" className={labelClass}>{t('auth.fields.email')}</label>
                 <input
@@ -800,12 +922,17 @@ const AuthFlow = () => {
                   name="email"
                   required
                   autoFocus
+                  inputMode="email"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   value={formData.email}
                   onChange={handleInputChange}
+                  onBlur={handleEmailBlur}
                   placeholder="name@email.com"
                   autoComplete="email"
-                  className={inputClass}
+                  {...fieldProps('email')}
                 />
+                <FieldError id={errId('email')} message={fieldErrors.email} />
               </div>
               <button type="submit" disabled={isLoading || !formData.email} className={primaryBtnClass}>
                 {isLoading ? t('auth.forgot.submitting') : t('auth.forgot.submit')}
@@ -832,16 +959,22 @@ const AuthFlow = () => {
             )}
             <ErrorBanner message={errorMsg} reduceMotion={shouldReduceMotion} />
 
-            <form onSubmit={handleVerifyResetCode} className="space-y-5">
-              <OtpInput
-                value={otpCode}
-                autoFocus
-                disabled={isLoading}
-                onChange={(val) => {
-                  setOtpCode(val);
-                  if (errorMsg) setErrorMsg('');
-                }}
-              />
+            <form onSubmit={handleVerifyResetCode} noValidate className="space-y-5">
+              <div>
+                <OtpInput
+                  value={otpCode}
+                  autoFocus
+                  disabled={isLoading}
+                  invalid={Boolean(fieldErrors.code)}
+                  describedBy={fieldErrors.code ? errId('code') : undefined}
+                  onChange={(val) => {
+                    setOtpCode(val);
+                    if (errorMsg) setErrorMsg('');
+                    if (fieldErrors.code) setFieldErrors({});
+                  }}
+                />
+                <FieldError id={errId('code')} message={fieldErrors.code} className="justify-center text-center" />
+              </div>
               <button type="submit" disabled={isLoading || otpCode.length !== 6} className={primaryBtnClass}>
                 {isLoading ? t('auth.reset.verifying') : t('auth.reset.verify')}
               </button>
@@ -875,7 +1008,7 @@ const AuthFlow = () => {
             {stepHeader(t('auth.title.reset'), t('auth.subtitle.reset'))}
             <ErrorBanner message={errorMsg} reduceMotion={shouldReduceMotion} />
 
-            <form onSubmit={handleResetPassword} className="relative space-y-4">
+            <form onSubmit={handleResetPassword} noValidate className="relative space-y-4">
               {hiddenUsernameField}
               <div>
                 <label htmlFor="reset-password" className={labelClass}>{t('auth.reset.newPasswordLabel')}</label>
@@ -890,10 +1023,12 @@ const AuthFlow = () => {
                     onChange={handleInputChange}
                     placeholder="••••••••"
                     autoComplete="new-password"
-                    className={`${inputClass} pr-12`}
+                    {...fieldProps('password')}
+                    className={`${inputClass(Boolean(fieldErrors.password))} pr-12`}
                   />
                   {passwordToggleBtn}
                 </div>
+                <FieldError id={errId('password')} message={fieldErrors.password} />
                 {formData.password.length > 0 && <PasswordChecklist password={formData.password} t={t} />}
               </div>
 

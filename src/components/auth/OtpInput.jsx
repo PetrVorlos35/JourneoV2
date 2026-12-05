@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Rozdělený input pro ověřovací kód – jedno políčko na číslici.
@@ -6,9 +7,11 @@ import React, { useRef } from 'react';
  * pohyb šipkami i vložení celého kódu (paste).
  *
  * Controlled komponenta: drží se řetězce `value` a hlásí změny
- * přes `onChange(newValue)`.
+ * přes `onChange(newValue)`. `invalid` přepne políčka do chybového
+ * stavu, `describedBy` je id textu chyby pod kódem.
  */
-const OtpInput = ({ value = '', onChange, length = 6, autoFocus = false, disabled = false }) => {
+const OtpInput = ({ value = '', onChange, length = 6, autoFocus = false, disabled = false, invalid = false, describedBy, inputRef }) => {
+  const { t } = useTranslation();
   const inputsRef = useRef([]);
   const digits = Array.from({ length }, (_, i) => value[i] || '');
 
@@ -75,11 +78,16 @@ const OtpInput = ({ value = '', onChange, length = 6, autoFocus = false, disable
       {digits.map((d, i) => (
         <input
           key={i}
-          ref={(el) => (inputsRef.current[i] = el)}
+          ref={(el) => {
+            inputsRef.current[i] = el;
+            if (i === 0 && inputRef) inputRef.current = el;
+          }}
           type="text"
           inputMode="numeric"
           autoComplete={i === 0 ? 'one-time-code' : 'off'}
-          aria-label={`Číslice ${i + 1}`}
+          aria-label={t('auth.otp.digit', { index: i + 1, count: length })}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
           maxLength={1}
           value={d}
           disabled={disabled}
@@ -87,7 +95,11 @@ const OtpInput = ({ value = '', onChange, length = 6, autoFocus = false, disable
           onChange={(e) => handleChange(i, e.target.value)}
           onKeyDown={(e) => handleKeyDown(i, e)}
           onFocus={(e) => e.target.select()}
-          className="w-11 h-14 sm:w-12 sm:h-14 text-center text-2xl font-bold bg-black/[0.03] dark:bg-white/[0.05] border border-black/5 dark:border-white/10 rounded-xl text-primary focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          className={`w-11 h-14 sm:w-12 sm:h-14 text-center text-2xl font-bold bg-black/[0.03] dark:bg-white/[0.05] border rounded-xl text-primary focus:outline-none focus:ring-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+            invalid
+              ? 'border-red-500 focus:ring-red-500/40 focus:border-red-500'
+              : 'border-black/5 dark:border-white/10 focus:ring-blue-500/50 focus:border-blue-500/50'
+          }`}
         />
       ))}
     </div>

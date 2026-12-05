@@ -1,7 +1,7 @@
 {
   "nav": {
-    "open": "Otevřít Journeo",
-    "dashboard": "Přejít na přehled"
+    "dashboard": "Přejít na přehled",
+    "signIn": "Přihlásit se"
   },
   "changelog": {
     "open": "Zobrazit novinky",
@@ -21,7 +21,7 @@
           "V Nastavení si vypnete e-maily, které nechcete: žádosti o přátelství, vyrovnané dluhy a předané výlety. Kódy pro přihlášení chodí vždy",
           "Sdílený výlet se otevírá ve světlém režimu, tmavý si návštěvník zapne sám",
           "Místo točících se koleček uvidíte obrys obsahu, který se právě načítá",
-          "Pole „Kam jedeš?“ na úvodní stránce je na telefonu zase pořádně velké",
+          "Pole „Kam pojedete?“ na úvodní stránce je na telefonu zase pořádně velké",
           "Dlaždice Země na přehledu počítá jen navštívené země, stejně jako profil",
           "Upozornění od smazaných účtů ukazují „Smazaný uživatel“ místo otazníku",
           "Logo vlevo nahoře vede na úvodní stránku"
@@ -159,9 +159,8 @@
       "microcopy": "Zdarma · Bez platební karty",
       "note": "vaše další cesta, přehledně",
       "newBadge": "Novinka ve",
-      "planLabel": "Kam jedeš?",
-      "planPlaceholder": "Kam jedeš? Třeba Lisabon",
-      "planCta": "Naplánovat"
+      "planLabel": "Kam pojedete?",
+      "planPlaceholder": "Kam pojedete? Třeba Lisabon"
     },
     "float": {
       "packing": {
@@ -335,8 +334,9 @@
     "cta": {
       "title": "Jste připraveni vyrazit?",
       "subtitle": "Připojte se a začněte tvořit svou osobní mapu světa. Bez závazků, bez zbytečností.",
-      "button": "Začít zdarma",
-      "script": "Kam to bude příště?"
+      "script": "Kam to bude příště?",
+      "haveAccount": "Už máte účet?",
+      "signIn": "Přihlásit se"
     },
     "feedback": {
       "label": "Zpětná vazba",
@@ -381,7 +381,8 @@
           "a": "Vaše výlety jsou ve výchozím stavu soukromé. Ostatní vidí jen to, co sami nasdílíte, a sdílení můžete kdykoli zrušit nebo celý výlet smazat."
         }
       ]
-    }
+    },
+    "planTrip": "Naplánovat výlet"
   },
   "carousel": {
     "card1": {
@@ -449,7 +450,8 @@
       "resend": "Znovu odeslat kód",
       "resendWait": "Odeslat znovu lze za {{seconds}} s",
       "backToLogin": "Použít jiný e-mail",
-      "codeMustBe6": "Kód musí mít 6 číslic."
+      "codeMustBe6": "Kód musí mít 6 číslic.",
+      "digit": "Číslice {{index}} z {{count}}"
     },
     "forgot": {
       "emailPlaceholder": "Zadejte svůj e-mail",
@@ -496,7 +498,7 @@
       "digit": "Obsahuje číslici"
     },
     "errors": {
-      "weak": "Heslo nesplňuje bezpečnostní požadavky",
+      "weak": "Heslo musí mít aspoň 8 znaků, jedno velké písmeno a jednu číslici.",
       "loginError": "Chyba při přihlášení.",
       "registerError": "Chyba při registraci.",
       "verifyError": "Chyba při ověřování.",
@@ -504,9 +506,24 @@
       "forgotError": "Chyba při žádosti o obnovu.",
       "resetError": "Chyba při změně hesla.",
       "googleError": "Chyba při přihlášení přes Google.",
-      "googleFailed": "Přihlášení přes Google se nezdařilo.",
+      "googleFailed": "Přihlášení přes Google se nepovedlo. Zkuste to znovu, nebo pokračujte e-mailem.",
       "checkError": "Nepodařilo se ověřit e-mail. Zkuste to znovu.",
-      "profileError": "Profil se nepodařilo uložit."
+      "profileError": "Profil se nepodařilo uložit.",
+      "emailRequired": "Zadejte e-mail.",
+      "emailInvalid": "Zadejte e-mail ve tvaru jmeno@domena.cz.",
+      "invalidCredentials": "E-mail nebo heslo nesedí. Zkontrolujte překlepy, nebo si nechte poslat nové heslo přes „Zapomněli jste heslo?“.",
+      "wrongCode": "Kód nesedí. Zkontrolujte ho v e-mailu a zadejte znovu.",
+      "codeExpired": "Platnost kódu vypršela. Nechte si poslat nový.",
+      "otpLocked_one": "Moc špatných pokusů. Kód jsme z bezpečnostních důvodů zneplatnili, nový si nechte poslat za {{count}} minutu.",
+      "otpLocked_few": "Moc špatných pokusů. Kód jsme z bezpečnostních důvodů zneplatnili, nový si nechte poslat za {{count}} minuty.",
+      "otpLocked_other": "Moc špatných pokusů. Kód jsme z bezpečnostních důvodů zneplatnili, nový si nechte poslat za {{count}} minut.",
+      "cooldown": "Kód jsme poslali před chvílí. Nový můžete poslat za {{count}} s.",
+      "emailRegistered": "S tímhle e-mailem už účet máte. Vraťte se o krok zpět a přihlaste se heslem.",
+      "rateLimited_one": "Moc pokusů. Z bezpečnostních důvodů zkuste přihlášení znovu za {{count}} minutu.",
+      "rateLimited_few": "Moc pokusů. Z bezpečnostních důvodů zkuste přihlášení znovu za {{count}} minuty.",
+      "rateLimited_other": "Moc pokusů. Z bezpečnostních důvodů zkuste přihlášení znovu za {{count}} minut.",
+      "network": "Nepodařilo se spojit se serverem. Zkontrolujte připojení a zkuste to znovu.",
+      "googlePopupBlocked": "Okno Google se neotevřelo. Povolte v prohlížeči vyskakovací okna a zkuste to znovu."
     },
     "toasts": {
       "loginSuccess": "Vítejte zpět!",
@@ -527,7 +544,9 @@
       "skip": "Teď ne, doplním později",
       "saved": "Vítejte v Journeo!"
     },
-    "legalNote": "Pokračováním souhlasíš s <terms>podmínkami používání</terms> a bereš na vědomí <privacy>zásady ochrany osobních údajů</privacy>. Journeo je pro lidi od 15 let."
+    "legalNote": "Pokračováním souhlasíte s <terms>podmínkami používání</terms> a berete na vědomí <privacy>zásady ochrany osobních údajů</privacy>. Journeo je pro lidi od 15 let.",
+    "googleHint": "Otevře se okno Google, kde vyberete účet.",
+    "googleWaiting": "Čekám na okno Google…"
   },
   "dashboardLayout": {
     "nav": {
@@ -593,7 +612,7 @@
   "spotlight": {
     "title": "Rychlé hledání",
     "trigger": "Hledat…",
-    "placeholder": "Hledej výlety, dny, místa, výdaje…",
+    "placeholder": "Hledejte výlety, dny, místa, výdaje…",
     "day": "Den",
     "packed": "Sbaleno",
     "pages": {
@@ -625,7 +644,7 @@
     },
     "empty": {
       "title": "Nic jsme nenašli",
-      "hint": "Zkus jiné slovo — hledá se i bez diakritiky."
+      "hint": "Zkuste jiné slovo — hledá se i bez diakritiky."
     },
     "hints": {
       "move": "procházet",
@@ -654,7 +673,7 @@
       "map": "Mapa",
       "expenses": "Výdaje",
       "lastTrip": "Poslední cesta",
-      "planNextPrompt": "Kam vyrazíte příště?",
+      "planNextPrompt": "Teď vás žádný výlet nečeká. Kam vyrazíte příště?",
       "dayCount_one": "{{count}} den",
       "dayCount_few": "{{count}} dny",
       "dayCount_other": "{{count}} dní",
@@ -692,10 +711,16 @@
       "balanceOwedToMe_one": "Dluží vám {{count}} člověk",
       "balanceOwedToMe_few": "Dluží vám {{count}} lidé",
       "balanceOwedToMe_other": "Dluží vám {{count}} lidí",
+      "balanceIOweNoCount": "Dlužíte",
+      "balanceOwedToMeNoCount": "Dluží vám",
+      "balanceActionIOwe": "Vyrovnat dluh",
+      "balanceActionOwedToMe": "Zobrazit, kdo vám dluží",
       "balanceUnknown": "Nelze načíst",
       "countries": "Země",
       "countriesEmpty": "Zatím žádná místa",
-      "placesVisited": "{{visited}} navštíveno z {{total}}",
+      "placesVisited_one": "{{visited}} z {{count}} místa navštíveno",
+      "placesVisited_few": "{{visited}} z {{count}} míst navštíveno",
+      "placesVisited_other": "{{visited}} z {{count}} míst navštíveno",
       "trips": "Cesty",
       "tripsUpcoming_one": "{{count}} plánovaná",
       "tripsUpcoming_few": "{{count}} plánované",
@@ -705,6 +730,7 @@
     "friendRequests_few": "{{count}} nové žádosti o přátelství",
     "friendRequests_other": "{{count}} nových žádostí o přátelství",
     "yourTrips": "Vaše cesty",
+    "nextTrips": "Další na řadě",
     "allTrips": "Všechny výlety",
     "activities": "Aktivit:",
     "open": "Otevřít",
@@ -753,7 +779,7 @@
     },
     "invite": {
       "section": "Pozvat parťáky",
-      "hint": "Kdo otevře odkaz, může výlet upravovat s tebou. Účet si založí cestou.",
+      "hint": "Kdo otevře odkaz, může výlet upravovat s vámi. Účet si založí cestou.",
       "loading": "Připravuju odkaz…",
       "copy": "Zkopírovat pozvánku",
       "share": "Sdílet",
@@ -769,7 +795,7 @@
     "people": {
       "title": "Kdo jede",
       "you": "ty",
-      "empty": "Zatím jen ty. Pošli parťákům pozvánku, nebo je přidej z přátel.",
+      "empty": "Zatím jen vy. Pošlete parťákům pozvánku, nebo je přidejte z přátel.",
       "roleFor": "Role pro {{name}}",
       "remove": "Odebrat {{name}}",
       "newRole": "Role nového spolucestujícího"
@@ -804,16 +830,16 @@
       "signup": "Začít zdarma"
     },
     "cta": {
-      "title": "Líbí se ti tenhle plán?",
-      "desc": "Zkopíruj si ho a uprav podle sebe. Journeo je zdarma.",
+      "title": "Líbí se vám tenhle plán?",
+      "desc": "Zkopírujte si ho a upravte podle sebe. Journeo je zdarma.",
       "button": "Vytvořit účet zdarma"
     },
     "footer": "Výlet sdílený přes Journeo",
     "copy": {
       "cta": "Zkopírovat si výlet",
       "busy": "Kopíruju…",
-      "hint": "Program, balení a místa se ti zkopírují. Bez registrace, vyzkoušíš to hned.",
-      "done": "Výlet je zkopírovaný. Uprav si ho podle sebe.",
+      "hint": "Program, balení a místa se vám zkopírují. Bez registrace, vyzkoušíte to hned.",
+      "done": "Výlet je zkopírovaný. Upravte si ho podle sebe.",
       "error": "Zkopírovat výlet se nepovedlo."
     }
   },
@@ -1019,45 +1045,55 @@
     "subtitle": "Vše na jednom místě",
     "title": "Moje výlety",
     "search": {
-      "placeholder": "Hledat výlet podle názvu..."
+      "placeholder": "Hledat podle názvu nebo místa…"
     },
     "filter": {
+      "label": "Stav výletu",
       "all": "Všechny",
       "ongoing": "Probíhající",
       "upcoming": "Plánované",
       "past": "Minulé",
-      "reset": "Resetovat"
+      "clear": "Zrušit filtry"
+    },
+    "status": {
+      "ongoing": "Probíhá · den {{day}} z {{total}}",
+      "today": "Začíná dnes",
+      "tomorrow": "Začíná zítra"
     },
     "sort": {
       "dateDesc": "Nejnovější",
       "dateAsc": "Nejstarší",
-      "nameAz": "A – Z"
+      "nameAz": "A – Z",
+      "label": "Řazení"
     },
     "shared": "Sdílený",
     "days": "dní",
     "open": "Otevřít",
     "empty": {
-      "title": "Žádné výlety",
-      "description": "Vašemu vyhledávání neodpovídají žádné výlety. Zkuste změnit filtry."
+      "title": "Nic jsme nenašli",
+      "query": "Pro „{{query}}“ nic nemáme.",
+      "queryAndStatus": "Pro „{{query}}“ ve stavu {{status}} nic nemáme.",
+      "status": "Ve stavu {{status}} zatím nemáte žádný výlet.",
+      "hint": "Zkuste jiný název nebo místo, případně filtry zrušte."
     },
     "noTrips": {
-      "title": "Tady budou všechny tvoje výlety",
-      "description": "Nadcházející, právě probíhající i ty, co už máš za sebou. Na jednom místě, s hledáním a filtry.",
+      "title": "Tady budou všechny vaše výlety",
+      "description": "Nadcházející, právě probíhající i ty, které už máte za sebou. Na jednom místě, s hledáním a filtry.",
       "samples": {
         "upcoming": {
           "title": "Lisabon",
-          "meta": "12.–18. 11. · 7 dní",
+          "meta": "12.–18. 11. 2026 · 7 dní",
           "status": "Za 12 dní"
         },
         "ongoing": {
           "title": "Krkonoše",
-          "meta": "25.–27. 10. · 3 dny",
-          "status": "Den 2 ze 3"
+          "meta": "25.–27. 10. 2026 · 3 dny",
+          "status": "Probíhá · den 2 ze 3"
         },
         "past": {
           "title": "Vídeň",
-          "meta": "4.–7. 9. · 4 dny",
-          "status": "Proběhlo"
+          "meta": "4.–7. 9. 2026 · 4 dny",
+          "status": "Minulé"
         }
       }
     },
@@ -1071,6 +1107,9 @@
     "subtitle_one": "{{count}} uložené místo",
     "subtitle_few": "{{count}} uložená místa",
     "subtitle_other": "{{count}} uložených míst",
+    "subtitleFiltered_one": "{{shown}} z {{count}} místa",
+    "subtitleFiltered_few": "{{shown}} z {{count}} míst",
+    "subtitleFiltered_other": "{{shown}} z {{count}} míst",
     "loading": "Načítám místa…",
     "categories": {
       "sight": "Památka",
@@ -1091,7 +1130,14 @@
       "toggle": "Filtry",
       "all": "Vše",
       "allTrips": "Všechny výlety",
-      "tripLabel": "Filtrovat podle výletu"
+      "tripLabel": "Filtrovat podle výletu",
+      "clear": "Zrušit filtry",
+      "remove": "Zrušit filtr {{label}}",
+      "activeLabel": "Aktivní filtry:",
+      "unknownTrip": "Výlet",
+      "showResults_one": "Zobrazit {{count}} místo",
+      "showResults_few": "Zobrazit {{count}} místa",
+      "showResults_other": "Zobrazit {{count}} míst"
     },
     "list": {
       "toggle": "Seznam míst",
@@ -1102,6 +1148,7 @@
       "editTitle": "Upravit místo",
       "nameLabel": "Název",
       "namePlaceholder": "Např. Vyhlídka nad zátokou",
+      "nameRequired": "Vyplňte název místa, třeba „Vyhlídka nad zátokou“. Bez něj ho na mapě nenajdete.",
       "statusLabel": "Stav",
       "categoryLabel": "Kategorie",
       "tripLabel": "Výlet",
@@ -1110,28 +1157,33 @@
       "noDay": "Bez konkrétního dne",
       "dayOption": "Den {{number}}",
       "noteLabel": "Poznámka",
-      "notePlaceholder": "Co si o tom místě chceš pamatovat?",
+      "notePlaceholder": "Co si o tom místě chcete pamatovat?",
       "save": "Uložit změny",
       "create": "Uložit místo",
       "delete": "Smazat místo",
       "locationLabel": "Poloha",
       "move": "Přesunout",
       "moveCancel": "Hotovo",
-      "moveHint": "Klepni do mapy nebo přetáhni špendlík na nové místo.",
-      "draftMoveHint": "Klepnutím do mapy špendlík přesuneš."
+      "moveHint": "Klepněte do mapy nebo přetáhněte špendlík na nové místo.",
+      "draftMoveHint": "Klepnutím do mapy špendlík přesunete."
     },
     "empty": {
       "title": "Zatím žádná místa",
       "filtered": "Filtru neodpovídá žádné místo.",
-      "hint": "Klikni kamkoli do mapy a ulož si první místo.",
-      "globalTitle": "Tvoje mapa světa",
-      "globalLead": "Ukládej místa, kam se chceš podívat, a odškrtávej, kde už jsi byl. Z navštívených míst se ti skládají země v pasu.",
+      "filteredTitle": "Žádné místo neodpovídá",
+      "filterQuote": "„{{label}}“",
+      "filteredReason_one": "Filtru {{filters}} neodpovídá žádné uložené místo. Zrušte ho a uvidíte všechna místa.",
+      "filteredReason_few": "Filtrům {{filters}} neodpovídá žádné uložené místo. Zrušte některý z nich, nebo všechny najednou.",
+      "filteredReason_other": "Filtrům {{filters}} neodpovídá žádné uložené místo. Zrušte některý z nich, nebo všechny najednou.",
+      "hint": "Klikněte kamkoli do mapy a uložte si první místo.",
+      "globalTitle": "Vaše mapa světa",
+      "globalLead": "Ukládejte místa, kam se chcete podívat, a odškrtávejte, kde už jste byli. Z navštívených míst se vám skládají země v pasu.",
       "tripTitle": "Místa k tomuhle výletu",
-      "tripLead": "Připíchni si ubytování, památky a podniky. Podle dnů z nich vznikne trasa.",
+      "tripLead": "Připíchněte si ubytování, památky a podniky. Podle dnů z nich vznikne trasa.",
       "tips": {
-        "search": "Vyhledej místo v poli nahoře",
-        "click": "Nebo klikni kamkoli do mapy",
-        "add": "Případně použij tlačítko Přidat"
+        "search": "Vyhledejte místo v poli nahoře",
+        "click": "Nebo klikněte kamkoli do mapy",
+        "add": "Případně použijte tlačítko Přidat"
       }
     },
     "confirmDelete": {
@@ -1143,18 +1195,18 @@
       "created": "Místo uloženo.",
       "updated": "Změny uloženy.",
       "deleted": "Místo smazáno.",
-      "moved": "Poloha upravena — ještě ulož změny."
+      "moved": "Poloha upravena — ještě uložte změny."
     },
     "errors": {
       "load": "Nepodařilo se načíst místa.",
       "save": "Místo se nepodařilo uložit.",
       "delete": "Místo se nepodařilo smazat.",
-      "geolocationUnsupported": "Tvůj prohlížeč neumí zjistit polohu.",
+      "geolocationUnsupported": "Váš prohlížeč neumí zjistit polohu.",
       "geolocationDenied": "Polohu se nepodařilo zjistit."
     },
     "trip": {
       "routeSummary": "Trasa přes {{count}} míst · {{distance}}",
-      "noRoute": "Přiřaď místa ke dnům a uvidíš trasu výletu.",
+      "noRoute": "Přiřaďte místa ke dnům a uvidíte trasu výletu.",
       "import": "Načíst z itineráře",
       "importDone_one": "Načteno {{count}} místo z itineráře.",
       "importDone_few": "Načtena {{count}} místa z itineráře.",
@@ -1163,7 +1215,7 @@
       "importNothing": "Z itineráře není co načíst.",
       "importError": "Načtení míst z itineráře se nezdařilo.",
       "empty": "K tomuhle výletu zatím nejsou žádná místa.",
-      "emptyHint": "Klikni do mapy nebo načti místa z itineráře.",
+      "emptyHint": "Klikněte do mapy nebo načtěte místa z itineráře.",
       "canvasLabel": "Mapa výletu {{title}}"
     },
     "stats": {
@@ -1171,7 +1223,7 @@
       "cities": "Navštívená města",
       "places": "Uložená místa",
       "wishlist": "Na seznamu přání",
-      "empty": "Ulož si první místa na mapě a uvidíš tu svoje země.",
+      "empty": "Uložte si první místa na mapě a uvidíte tu svoje země.",
       "open": "Otevřít mapu"
     },
     "mobile": {
@@ -1183,7 +1235,7 @@
       "edit": "Upravit",
       "move": "Přesunout",
       "delete": "Smazat místo",
-      "placingHint": "Posuň mapou pod křížek"
+      "placingHint": "Posuňte mapou pod křížek"
     },
     "panel": {
       "collapse": "Sbalit panel",
@@ -1193,7 +1245,7 @@
   "budget": {
     "subtitle": "Rozpočet",
     "title": "Výdaje a rozpočet",
-    "sketchHint": "Tady si vyber výlet",
+    "sketchHint": "Tady si vyberte výlet",
     "addExpense": "Nová útrata",
     "categories": {
       "transport": "Doprava",
@@ -1248,7 +1300,7 @@
         },
         "train": {
           "title": "Vlak tam a zpět",
-          "paidBy": "Platil jsi ty"
+          "paidBy": "Platili jste vy"
         },
         "dinner": {
           "title": "Večeře u přístavu",
@@ -1256,17 +1308,17 @@
         }
       },
       "noTripsTitle": "Výdaje a vyrovnání bez tabulek",
-      "noTripsLead": "Jakmile máš výlet, zapisuješ sem útraty. Journeo je sečte po dnech i kategoriích a spočítá, kdo komu kolik dluží."
+      "noTripsLead": "Jakmile máte výlet, zapisujete sem útraty. Journeo je sečte po dnech i kategoriích a spočítá, kdo komu kolik dluží."
     },
     "delete": {
       "deleted": "Výdaj smazán · {{amount}}",
       "restored": "Výdaj je zpátky"
     },
     "addModal": {
-      "splitSummaryYou": "Platíš ty · děleno mezi {{count}}",
-      "splitSummaryCustomYou": "Platíš ty · vlastní částky",
+      "splitSummaryYou": "Platíte vy · děleno mezi {{count}}",
+      "splitSummaryCustomYou": "Platíte vy · vlastní částky",
       "forWhatPlaceholder": "Za co? Třeba Večeře u oceánu",
-      "amountError": "Zadej částku.",
+      "amountError": "Zadejte částku, třeba 250.",
       "today": "Dnes",
       "yesterday": "Včera",
       "otherDay": "Jiný den",
@@ -1405,8 +1457,8 @@
       "retry": "Zkusit znovu"
     },
     "emptyState": {
-      "title": "Tvoje cestování v číslech",
-      "lead": "Po prvním výletu tu uvidíš, kolik dní jsi strávil na cestách, kolik zemí máš za sebou, kdy jezdíš nejčastěji a kolik tě to stálo.",
+      "title": "Vaše cestování v číslech",
+      "lead": "Po prvním výletu tu uvidíte, kolik dní jste strávili na cestách, kolik zemí máte za sebou, kdy jezdíte nejčastěji a kolik vás to stálo.",
       "samples": {
         "countries": {
           "value": "3",
@@ -1421,19 +1473,14 @@
           "label": "Dní na cestách"
         },
         "byMonth": "Výlety po měsících",
-        "peak": "Nejčastěji cestuješ v srpnu."
+        "peak": "Nejčastěji cestujete v srpnu."
       }
     }
   },
   "settings": {
     "title": "Nastavení",
-    "status": {
-      "saving": "Ukládám…",
-      "saved": "Uloženo",
-      "error": "Neuloženo · zkusit znovu"
-    },
     "profile": {
-      "title": "Váš pas",
+      "title": "Profil",
       "description": "Takhle vás vidí přátelé a spolucestující.",
       "firstName": "Jméno",
       "firstNamePlaceholder": "Jan",
@@ -1452,13 +1499,31 @@
         "photography": "Fotoaparát"
       },
       "charsLeft": "Zbývá {{count}} znaků",
-      "saveError": "Profil se nepodařilo uložit."
+      "saveError": "Profil se nepodařilo uložit.",
+      "nameLabel": "Jméno a příjmení",
+      "empty": "Nevyplněno",
+      "edit": "Upravit",
+      "editAria": "Upravit: {{what}}",
+      "cancel": "Zrušit",
+      "save": "Uložit",
+      "saving": "Ukládám…",
+      "avatarPreview": "Takhle vás uvidí ostatní.",
+      "avatarPick": "Vyberte obrázek, nebo nechte iniciály.",
+      "discardMessage": "Rozpracovaná úprava profilu se neuloží.",
+      "discardConfirm": "Zahodit změny",
+      "saved": {
+        "name": "Jméno je uložené.",
+        "bio": "Text o vás je uložený.",
+        "avatar": "Obrázek je uložený.",
+        "bank": "Číslo účtu je uložené."
+      }
     },
     "settle": {
       "title": "Vyrovnání",
       "bankAccount": "Číslo účtu nebo IBAN",
       "bankAccountPlaceholder": "123456789/0100",
-      "bankAccountHint": "Aby vám spolucestující mohli poslat peníze, až se budete vyrovnávat."
+      "bankAccountHint": "Aby vám spolucestující mohli poslat peníze, až se budete vyrovnávat.",
+      "empty": "Nevyplněno"
     },
     "preferences": {
       "title": "Předvolby"
@@ -1474,7 +1539,8 @@
       "settlementsHint": "Když vám někdo ve výletu pošle, co dlužil.",
       "tripTransfers": "Předané výlety",
       "tripTransfersHint": "Když vám někdo před smazáním účtu předá výlet.",
-      "error": "Nastavení e-mailů se nepodařilo uložit."
+      "error": "Nastavení e-mailů se nepodařilo uložit.",
+      "sentTo": "Chodí na {{email}}."
     },
     "currency": {
       "title": "Hlavní měna",
@@ -1499,9 +1565,10 @@
     "account": {
       "title": "Účet",
       "email": "E-mail",
-      "emailHint": "E-mail nejde změnit.",
       "logout": "Odhlásit se",
-      "logoutHint": "Odhlásí vás na tomto zařízení."
+      "logoutHint": "Odhlásí vás na tomto zařízení.",
+      "editEmail": "Upravit e-mail",
+      "logoutButton": "Odhlásit se"
     },
     "password": {
       "title": "Heslo",
@@ -1521,7 +1588,9 @@
         "digit": "Číslice"
       },
       "reqMet": "splněno",
-      "reqUnmet": "nesplněno"
+      "reqUnmet": "nesplněno",
+      "changed": "Heslo je změněné. Ostatní zařízení jsme odhlásili.",
+      "wrongCurrent": "Současné heslo nesedí. Zkontrolujte překlepy."
     },
     "delete": {
       "title": "Smazat účet",
@@ -1532,7 +1601,65 @@
       "confirmLabel": "Pro potvrzení napište svůj e-mail",
       "confirmBtn": "Trvale smazat účet",
       "successMessage": "Váš účet byl smazán.",
-      "error": "Účet se nepodařilo smazat."
+      "error": "Účet se nepodařilo smazat.",
+      "keepAccount": "Ponechat účet"
+    },
+    "nav": {
+      "label": "Sekce nastavení",
+      "profile": "Profil",
+      "settle": "Vyrovnání",
+      "preferences": "Předvolby",
+      "app": "Aplikace",
+      "emails": "Upozornění",
+      "account": "Účet"
+    },
+    "summary": {
+      "label": "Přihlášený účet",
+      "trips_one": "{{count}} výlet",
+      "trips_few": "{{count}} výlety",
+      "trips_other": "{{count}} výletů"
+    },
+    "emailChange": {
+      "title": "Změnit e-mail",
+      "intro": "Teď používáte {{email}}. Na novou adresu pošleme kód, kterým ji potvrdíte.",
+      "newEmail": "Nový e-mail",
+      "newEmailPlaceholder": "jmeno@domena.cz",
+      "password": "Současné heslo",
+      "passwordHint": "Kvůli bezpečnosti. Po změně vás na ostatních zařízeních odhlásíme.",
+      "cancel": "Zrušit",
+      "sendCode": "Poslat kód",
+      "sending": "Posílám…",
+      "codeTitle": "Zadejte kód z e-mailu",
+      "codeSentTo_one": "Kód jsme poslali na {{email}}. Platí {{count}} minutu.",
+      "codeSentTo_few": "Kód jsme poslali na {{email}}. Platí {{count}} minuty.",
+      "codeSentTo_other": "Kód jsme poslali na {{email}}. Platí {{count}} minut.",
+      "resend": "Poslat nový kód",
+      "resendIn": "Poslat nový kód za {{time}}",
+      "resent": "Nový kód je na cestě.",
+      "otherAddress": "Zadat jinou adresu",
+      "confirm": "Změnit e-mail",
+      "confirming": "Ověřuji…",
+      "success": "E-mailová adresa byla změněna.",
+      "errors": {
+        "emailRequired": "Zadejte novou e-mailovou adresu.",
+        "invalidEmail": "Zadejte e-mail ve tvaru jmeno@domena.cz.",
+        "sameEmail": "Tohle je vaše současná adresa. Zadejte novou.",
+        "unavailable": "Tuhle adresu teď použít nejde. Zadejte prosím jinou.",
+        "passwordRequired": "Zadejte současné heslo, ať víme, že jste to vy.",
+        "wrongPassword": "Současné heslo nesedí. Zkontrolujte překlepy. Přihlašujete se jen přes Google? Heslo si nastavte přes „Zapomněli jste heslo?“ na přihlášení.",
+        "rateLimited_one": "Moc pokusů. Z bezpečnostních důvodů zkuste změnu e-mailu znovu za {{count}} minutu.",
+        "rateLimited_few": "Moc pokusů. Z bezpečnostních důvodů zkuste změnu e-mailu znovu za {{count}} minuty.",
+        "rateLimited_other": "Moc pokusů. Z bezpečnostních důvodů zkuste změnu e-mailu znovu za {{count}} minut.",
+        "cooldown": "Kód jsme poslali před chvílí. Nový můžete poslat za {{time}}.",
+        "wrongCode": "Kód nesedí. Zkontrolujte ho v e-mailu a zadejte znovu.",
+        "expiredCode": "Platnost kódu vypršela. Nechte si poslat nový.",
+        "locked_one": "Moc špatných pokusů. Kód jsme z bezpečnostních důvodů zneplatnili. Znovu to zkuste za {{count}} minutu.",
+        "locked_few": "Moc špatných pokusů. Kód jsme z bezpečnostních důvodů zneplatnili. Znovu to zkuste za {{count}} minuty.",
+        "locked_other": "Moc špatných pokusů. Kód jsme z bezpečnostních důvodů zneplatnili. Znovu to zkuste za {{count}} minut.",
+        "requestExpired": "Žádost o změnu vypršela. Zadejte novou adresu znovu.",
+        "codeLength": "Kód má 6 číslic. Opište ho celý.",
+        "generic": "E-mail se nepodařilo změnit. Zkuste to prosím znovu."
+      }
     }
   },
   "friends": {
@@ -1766,7 +1893,7 @@
     "loadError": "Nepodařilo se načíst výlet.",
     "restricted": {
       "title": "Detail vidí jen spolucestující",
-      "text": "{{name}} tento výlet s tebou nesdílí, takže vidíš jen název a termín. Program, balení a dokumenty uvidíš, až tě do výletu přidá."
+      "text": "{{name}} tento výlet s vámi nesdílí, takže vidíte jen název a termín. Program, balení a dokumenty uvidíte, až vás do výletu přidá."
     }
   },
   "likeButton": {
@@ -1786,7 +1913,7 @@
     "createError": "Nepodařilo se vytvořit výlet.",
     "deleteError": "Nepodařilo se smazat výlet.",
     "updateError": "Nepodařilo se aktualizovat výlet.",
-    "conflict": "Výlet mezitím upravil někdo jiný. Načetli jsme jeho verzi a tvoje poslední úprava se neuložila, zkus ji prosím zopakovat.",
+    "conflict": "Výlet mezitím upravil někdo jiný. Načetli jsme jeho verzi a vaše poslední úprava se neuložila, zopakujte ji prosím.",
     "currencyError": "Chyba při přepočtu měny.",
     "tripDeleted": "Výlet byl přesunut do koše",
     "undo": "Vrátit zpět",
@@ -1966,14 +2093,14 @@
       "sortEmail": "E-mail",
       "sortLabel": "Řazení",
       "loadMore": "Načíst další",
-      "selectUser": "Vyber uživatele ze seznamu.",
-      "selectTrip": "Vyber výlet ze seznamu.",
+      "selectUser": "Vyberte uživatele ze seznamu.",
+      "selectTrip": "Vyberte výlet ze seznamu.",
       "back": "Zpět na seznam",
       "registered": "Registrace {{date}}",
       "verified": "Ověřený e-mail",
       "unverifiedEmail": "Neověřený e-mail",
       "unverifiedShort": "neověřený",
-      "self": "Tohle je tvůj účet — nemůžeš si ho smazat ani odebrat práva.",
+      "self": "Tohle je váš účet — nemůžete si ho smazat ani odebrat práva.",
       "deleteAccount": "Smazat účet",
       "makeAdmin": "Udělit admin práva",
       "removeAdmin": "Odebrat admin práva",
@@ -2088,7 +2215,9 @@
         "guest_converted": "Zaregistroval se ze zkušebního režimu",
         "guest_trial_clicked": "Klikl na „Vyzkoušet bez registrace“",
         "guest_upsell_shown": "Viděl nabídku registrace (host)",
-        "guest_upgrade_clicked": "Klikl na uložení účtu (host)"
+        "guest_upgrade_clicked": "Klikl na uložení účtu (host)",
+        "email_changed": "Změnil e-mail",
+        "landing_plan_clicked": "Klikl na Naplánovat výlet na úvodní stránce"
       },
       "device": {
         "mobile": "Mobil",
@@ -2148,11 +2277,11 @@
     "summaryTitle": "Ve zkratce",
     "tocTitle": "Obsah",
     "summary": [
-      "Správcem tvých údajů je Petr Vorlíček, autor a provozovatel Journea. Napsat mu můžeš na petr@vorlos.eu.",
-      "Zpracováváme jen to, co Journeo potřebuje k fungování: účet, tvoje výlety a technické údaje k zabezpečení a zlepšování aplikace.",
-      "Tvoje údaje neprodáváme a nepoužíváme je k reklamě. Journeo nepoužívá cookies ani reklamní sledování.",
-      "Co vidí ostatní, určuješ ty: výlet vidí jen lidé, se kterými ho sdílíš, nebo kdo má od tebe odkaz.",
-      "Účet i všechna data můžeš kdykoli smazat sám v Nastavení."
+      "Správcem vašich údajů je Petr Vorlíček, autor a provozovatel Journea. Napsat mu můžete na petr@vorlos.eu.",
+      "Zpracováváme jen to, co Journeo potřebuje k fungování: účet, vaše výlety a technické údaje k zabezpečení a zlepšování aplikace.",
+      "Vaše údaje neprodáváme a nepoužíváme je k reklamě. Journeo nepoužívá cookies ani reklamní sledování.",
+      "Co vidí ostatní, určujete vy: výlet vidí jen lidé, se kterými ho sdílíte, nebo kdo má od vás odkaz.",
+      "Účet i všechna data můžete kdykoli smazat sami v Nastavení."
     ],
     "sections": [
       {
@@ -2160,8 +2289,8 @@
         "title": "1. Kdo je správce a jak ho kontaktovat",
         "paragraphs": [
           "Správcem osobních údajů ve webové aplikaci Journeo (journeo.vorlos.eu, dále „Journeo“) je Petr Vorlíček, fyzická osoba, která Journeo vyvíjí a provozuje jako nekomerční projekt (dále „my“ nebo „správce“).",
-          "Kontakt pro všechny otázky ochrany osobních údajů i pro uplatnění tvých práv je e-mail petr@vorlos.eu. Pověřence pro ochranu osobních údajů jsme nejmenovali, protože nám to zákon neukládá.",
-          "Tyto zásady vysvětlují, jaké osobní údaje zpracováváme, proč, jak dlouho, komu je předáváme a jaká máš práva podle obecného nařízení o ochraně osobních údajů (GDPR, nařízení EU 2016/679) a zákona č. 110/2019 Sb."
+          "Kontakt pro všechny otázky ochrany osobních údajů i pro uplatnění vašich práv je e-mail petr@vorlos.eu. Pověřence pro ochranu osobních údajů jsme nejmenovali, protože nám to zákon neukládá.",
+          "Tyto zásady vysvětlují, jaké osobní údaje zpracováváme, proč, jak dlouho, komu je předáváme a jaká máte práva podle obecného nařízení o ochraně osobních údajů (GDPR, nařízení EU 2016/679) a zákona č. 110/2019 Sb."
         ]
       },
       {
@@ -2170,16 +2299,16 @@
         "items": [
           "Údaje o účtu: e-mail, heslo (ukládáme jen jeho kryptografický otisk, samotné heslo neznáme), jméno a příjmení, profilová ikona nebo fotka, krátké bio a jazyk, motiv, hlavní měna a nastavení e-mailů.",
           "Přihlášení přes Google: od Googlu dostaneme e-mail, jméno a odkaz na profilovou fotku. Heslo k Google účtu nikdy nevidíme.",
-          "Číslo bankovního účtu (IBAN), pokud ho vyplníš. Slouží jen k tomu, aby ti spolucestující mohli poslat peníze při vyrovnání.",
+          "Číslo bankovního účtu (IBAN), pokud ho vyplníte. Slouží jen k tomu, aby vám spolucestující mohli poslat peníze při vyrovnání.",
           "Obsah výletů: název, termín, program po dnech, místa na mapě (název, adresa, souřadnice), balicí seznam, poznámky a odkazy, výdaje (částka, měna, kurz, kdo platil a jak se dělí) a zaznamenaná vyrovnání.",
-          "Poloha: jen když v mapě sám zvolíš přidání místa podle aktuální polohy a prohlížeč ti to povolí. Polohu průběžně nesledujeme.",
+          "Poloha: jen když v mapě sami zvolíte přidání místa podle aktuální polohy a prohlížeč vám to povolí. Polohu průběžně nesledujeme.",
           "Sociální funkce: přátelé a žádosti o přátelství, spolupracovníci na výletech a jejich role, lajky a oznámení v aplikaci.",
-          "Údaje o používání: navštívené stránky aplikace a akce (např. vytvoření výletu nebo přidání výdaje), typ zařízení, země odvozená z IP adresy, odkud jsi přišel (doména a parametry UTM) a u přihlášených vazba na účet. Nepřihlášeného návštěvníka rozlišíme jen v rámci jednoho dne podle jednosměrného otisku (hashe), ze kterého IP adresu zpětně získat nejde.",
+          "Údaje o používání: navštívené stránky aplikace a akce (např. vytvoření výletu nebo přidání výdaje), typ zařízení, země odvozená z IP adresy, odkud jste přišli (doména a parametry UTM) a u přihlášených vazba na účet. Nepřihlášeného návštěvníka rozlišíme jen v rámci jednoho dne podle jednosměrného otisku (hashe), ze kterého IP adresu zpětně získat nejde.",
           "Technické a bezpečnostní údaje: záznamy o chybách aplikace (text chyby, stránka, prohlížeč, případně ID účtu), IP adresa v dočasných počítadlech proti zneužití (omezení počtu pokusů o přihlášení apod.) a běžné serverové záznamy poskytovatele hostingu.",
-          "Komunikace: obsah e-mailů, které si s námi vyměníš."
+          "Komunikace: obsah e-mailů, které si s námi vyměníte."
         ],
         "after": [
-          "Do Journea prosím neukládej zvláštní kategorie údajů (např. o zdraví) ani čísla dokladů či platebních karet. Pokud do výletu zapíšeš údaje o jiných lidech (třeba jména spolucestujících), odpovídáš za to, že k tomu máš jejich svolení."
+          "Do Journea prosím neukládejte zvláštní kategorie údajů (např. o zdraví) ani čísla dokladů či platebních karet. Pokud do výletu zapíšete údaje o jiných lidech (třeba jména spolucestujících), odpovídáte za to, že k tomu máte jejich svolení."
         ]
       },
       {
@@ -2187,10 +2316,10 @@
         "title": "3. Proč údaje zpracováváme a na jakém právním základě",
         "items": [
           "Poskytování Journea (účet, výlety, mapa, rozpočet, vyrovnání, sdílení, přátelé, oznámení a s tím související e-maily jako ověřovací kód, obnova hesla, žádost o přátelství, potvrzení vyrovnání nebo předání výletu): plnění smlouvy, tedy podmínek používání (čl. 6 odst. 1 písm. b) GDPR).",
-          "Připomínka před odjezdem a podobné užitečné e-maily k tvým výletům: náš oprávněný zájem na tom, aby ti Journeo dobře sloužilo (čl. 6 odst. 1 písm. f) GDPR). Kdykoli je vypneš v Nastavení.",
+          "Připomínka před odjezdem a podobné užitečné e-maily k vašim výletům: náš oprávněný zájem na tom, aby vám Journeo dobře sloužilo (čl. 6 odst. 1 písm. f) GDPR). Kdykoli je vypnete v Nastavení.",
           "Zabezpečení a ochrana před zneužitím (omezení počtu pokusů, odhalování útoků, záznamy chyb): oprávněný zájem na bezpečném provozu (čl. 6 odst. 1 písm. f) GDPR).",
-          "Měření používání a zlepšování aplikace bez cookies: oprávněný zájem na vývoji Journea (čl. 6 odst. 1 písm. f) GDPR). Proti tomu můžeš vznést námitku, viz bod 9.",
-          "Vyřizování tvých dotazů a uplatněných práv a obrana právních nároků: oprávněný zájem, případně splnění právní povinnosti (čl. 6 odst. 1 písm. c) a f) GDPR)."
+          "Měření používání a zlepšování aplikace bez cookies: oprávněný zájem na vývoji Journea (čl. 6 odst. 1 písm. f) GDPR). Proti tomu můžete vznést námitku, viz bod 9.",
+          "Vyřizování vašich dotazů a uplatněných práv a obrana právních nároků: oprávněný zájem, případně splnění právní povinnosti (čl. 6 odst. 1 písm. c) a f) GDPR)."
         ],
         "after": [
           "Automatizované rozhodování ani profilování s právními či podobně závažnými účinky neprovádíme."
@@ -2198,29 +2327,29 @@
       },
       {
         "id": "kdo-vidi",
-        "title": "4. Co z tvých údajů vidí ostatní uživatelé",
+        "title": "4. Co z vašich údajů vidí ostatní uživatelé",
         "items": [
-          "Vyhledávání přátel: ostatní přihlášení uživatelé tě najdou podle jména (uvidí jméno, profilovou ikonu a bio), nebo když zadají přesně celý tvůj e-mail. Tvůj e-mail se ve výsledcích hledání podle jména nezobrazuje.",
-          "Přátelé: vidí tvoje jméno, e-mail, profilovou ikonu, bio a seznam tvých výletů v podobě názvu a termínu. Obsah výletu vidí jen ti, se kterými ho výslovně sdílíš.",
+          "Vyhledávání přátel: ostatní přihlášení uživatelé vás najdou podle jména (uvidí jméno, profilovou ikonu a bio), nebo když zadají přesně celý váš e-mail. Váš e-mail se ve výsledcích hledání podle jména nezobrazuje.",
+          "Přátelé: vidí vaše jméno, e-mail, profilovou ikonu, bio a seznam vašich výletů v podobě názvu a termínu. Obsah výletu vidí jen ti, se kterými ho výslovně sdílíte.",
           "Spolupracovníci na výletu (editor i jen prohlížení): vidí celý obsah výletu včetně výdajů a u všech členů výletu jméno, e-mail, profilovou ikonu a vyplněné číslo účtu (kvůli vyrovnání).",
-          "Veřejný odkaz na výlet: kdokoli, kdo odkaz má, i bez účtu, uvidí název, termín, program, balicí seznam, poznámky a odkazy a tvoje jméno s profilovou ikonou. Výdaje, místa ani spolupracovníky ne. Odkaz můžeš kdykoli zrušit.",
-          "Zvací odkaz na výlet: kdo ho má, uvidí název, termín, jméno vlastníka, křestní jména a ikony členů a počty naplánovaných položek. Po přijetí se z něj stane editor výletu. Odkaz můžeš kdykoli zrušit.",
-          "Osobní zvací odkaz do přátel ukazuje tvoje jméno, ikonu a bio. Můžeš si ho kdykoli vygenerovat znovu, čímž starý přestane platit."
+          "Veřejný odkaz na výlet: kdokoli, kdo odkaz má, i bez účtu, uvidí název, termín, program, balicí seznam, poznámky a odkazy a vaše jméno s profilovou ikonou. Výdaje, místa ani spolupracovníky ne. Odkaz můžete kdykoli zrušit.",
+          "Zvací odkaz na výlet: kdo ho má, uvidí název, termín, jméno vlastníka, křestní jména a ikony členů a počty naplánovaných položek. Po přijetí se z něj stane editor výletu. Odkaz můžete kdykoli zrušit.",
+          "Osobní zvací odkaz do přátel ukazuje vaše jméno, ikonu a bio. Můžete si ho kdykoli vygenerovat znovu, čímž starý přestane platit."
         ]
       },
       {
         "id": "prijemci",
         "title": "5. Komu údaje předáváme",
         "paragraphs": [
-          "Tvoje osobní údaje neprodáváme a nepronajímáme. Předáváme je jen těmto zpracovatelům a dalším příjemcům, a to v rozsahu nutném pro daný účel:"
+          "Vaše osobní údaje neprodáváme a nepronajímáme. Předáváme je jen těmto zpracovatelům a dalším příjemcům, a to v rozsahu nutném pro daný účel:"
         ],
         "items": [
           "Vercel Inc. (USA): hosting aplikace a serverových funkcí, serverové záznamy a měření návštěvnosti bez cookies (Vercel Web Analytics).",
           "Provozovatel databázového serveru (VPS), na kterém je uložena databáze Journea; zpracovává údaje jen podle našich pokynů.",
           "Seznam.cz, a.s. (Česká republika): odesílání e-mailů z Journea.",
-          "Google Ireland Limited / Google LLC: přihlášení přes Google, jen pokud ho použiješ.",
-          "CARTO (CartoDB Inc.): mapové podklady. Tvůj prohlížeč si od CARTO stahuje mapové dlaždice, a CARTO tak vidí tvou IP adresu a zobrazovanou oblast mapy.",
-          "OpenStreetMap Foundation (Spojené království), služba Nominatim: vyhledávání adres a míst. Posíláme jí jen hledaný text nebo souřadnice ze serveru Journea, nikoli tvou IP adresu ani identitu.",
+          "Google Ireland Limited / Google LLC: přihlášení přes Google, jen pokud ho použijete.",
+          "CARTO (CartoDB Inc.): mapové podklady. Váš prohlížeč si od CARTO stahuje mapové dlaždice, a CARTO tak vidí vaši IP adresu a zobrazovanou oblast mapy.",
+          "OpenStreetMap Foundation (Spojené království), služba Nominatim: vyhledávání adres a míst. Posíláme jí jen hledaný text nebo souřadnice ze serveru Journea, nikoli vaši IP adresu ani identitu.",
           "Orgány veřejné moci, pokud nám to ukládá zákon."
         ],
         "after": [
@@ -2239,50 +2368,50 @@
         "title": "7. Jak dlouho údaje uchováváme",
         "items": [
           "Účet a obsah výletů: po dobu existence účtu. Smazaný výlet leží 30 dní v koši, pak se nevratně smaže.",
-          "Smazání účtu: osobní údaje smažeme hned. Výlety, ve kterých máš editora, přejdou na něj; výdaje, které jsi platil v cizích výletech, zůstanou bez vazby na tebe, aby spolucestujícím nesedělo vyrovnání.",
-          "Zkušební režim bez registrace: 3 dny zkoušky a 1 den jen pro čtení, pak se vše smaže, pokud se nezaregistruješ.",
+          "Smazání účtu: osobní údaje smažeme hned. Výlety, ve kterých máte editora, přejdou na něj; výdaje, které jste platili v cizích výletech, zůstanou bez vazby na vás, aby spolucestujícím nesedělo vyrovnání.",
+          "Zkušební režim bez registrace: 3 dny zkoušky a 1 den jen pro čtení, pak se vše smaže, pokud se nezaregistrujete.",
           "Ověřovací kódy: 15 minut. Dočasná počítadla proti zneužití s IP adresou: nejdéle 1 den po skončení limitu.",
           "Údaje o používání: 13 měsíců; při smazání účtu se od něj oddělí.",
           "Záznamy o chybách: do vyřešení chyby, nejdéle 90 dní od posledního výskytu.",
           "E-mailová komunikace: po dobu nutnou k vyřízení věci, nejdéle 3 roky kvůli případným nárokům.",
-          "Volba ohledně měření: ukládá se v tvém prohlížeči, dokud ji nesmažeš nebo nezměníš."
+          "Volba ohledně měření: ukládá se ve vašem prohlížeči, dokud ji nesmažete nebo nezměníte."
         ]
       },
       {
         "id": "cookies",
         "title": "8. Cookies a úložiště v prohlížeči",
         "paragraphs": [
-          "Journeo samo cookies nepoužívá. Do úložiště prohlížeče (localStorage) si ukládá jen to, co je pro fungování nezbytné: přihlašovací token, jazyk, motiv, rozpracovaný stav aplikace a tvoji volbu ohledně měření. K tomu souhlas potřeba není.",
+          "Journeo samo cookies nepoužívá. Do úložiště prohlížeče (localStorage) si ukládá jen to, co je pro fungování nezbytné: přihlašovací token, jazyk, motiv, rozpracovaný stav aplikace a vaši volbu ohledně měření. K tomu souhlas potřeba není.",
           "Měření používání (vlastní i Vercel Web Analytics) běží bez cookies a bez ukládání IP adresy.",
-          "Reklamní ani sledovací cookies třetích stran Journeo nepoužívá. Měření používání můžeš kdykoli vypnout:"
+          "Reklamní ani sledovací cookies třetích stran Journeo nepoužívá. Měření používání můžete kdykoli vypnout:"
         ],
         "cookieSettings": true
       },
       {
         "id": "prava",
-        "title": "9. Tvoje práva",
+        "title": "9. Vaše práva",
         "paragraphs": [
-          "V souvislosti s osobními údaji máš tato práva:"
+          "V souvislosti s osobními údaji máte tato práva:"
         ],
         "items": [
-          "právo na přístup: zjistit, jaké údaje o tobě zpracováváme, a dostat jejich kopii;",
-          "právo na opravu nepřesných údajů (většinu opravíš sám v Nastavení);",
-          "právo na výmaz: účet a data smažeš sám v Nastavení, případně nám napiš;",
+          "právo na přístup: zjistit, jaké údaje o vás zpracováváme, a dostat jejich kopii;",
+          "právo na opravu nepřesných údajů (většinu opravíte sami v Nastavení);",
+          "právo na výmaz: účet a data smažete sami v Nastavení, případně nám napište;",
           "právo na omezení zpracování;",
-          "právo na přenositelnost: dostat údaje, které jsi nám poskytl, ve strojově čitelném formátu;",
+          "právo na přenositelnost: dostat údaje, které jste nám poskytli, ve strojově čitelném formátu;",
           "právo vznést námitku proti zpracování na základě oprávněného zájmu (např. proti měření používání);",
           "právo podat stížnost u dozorového úřadu: Úřad pro ochranu osobních údajů, Pplk. Sochora 27, 170 00 Praha 7, www.uoou.gov.cz."
         ],
         "after": [
-          "Práva uplatníš e-mailem na petr@vorlos.eu. Odpovíme bez zbytečného odkladu, nejpozději do jednoho měsíce. Abychom údaje nevydali někomu cizímu, můžeme tě požádat o ověření, že jsi majitelem účtu (typicky odpovědí z e-mailu účtu)."
+          "Práva uplatníte e-mailem na petr@vorlos.eu. Odpovíme bez zbytečného odkladu, nejpozději do jednoho měsíce. Abychom údaje nevydali někomu cizímu, můžeme vás požádat o ověření, že jste majitelem účtu (typicky odpovědí z e-mailu účtu)."
         ]
       },
       {
         "id": "zabezpeceni",
         "title": "10. Zabezpečení",
         "paragraphs": [
-          "Údaje chráníme technickými a organizačními opatřeními: veškerá komunikace běží přes šifrované spojení HTTPS, hesla ukládáme jen jako otisk (bcrypt), přístup k výletům se ověřuje při každém požadavku, počet pokusů o přihlášení a ověřovací kódy jsou omezené a změna hesla odhlásí ostatní zařízení. Stoprocentní bezpečnost ale nezaručí nikdo. Pokud by došlo k úniku, který by pro tebe představoval vysoké riziko, budeme tě informovat a incident ohlásíme Úřadu pro ochranu osobních údajů.",
-          "Našel jsi bezpečnostní chybu? Napiš prosím na petr@vorlos.eu, než ji zveřejníš. Rychle ji opravíme."
+          "Údaje chráníme technickými a organizačními opatřeními: veškerá komunikace běží přes šifrované spojení HTTPS, hesla ukládáme jen jako otisk (bcrypt), přístup k výletům se ověřuje při každém požadavku, počet pokusů o přihlášení a ověřovací kódy jsou omezené a změna hesla odhlásí ostatní zařízení. Stoprocentní bezpečnost ale nezaručí nikdo. Pokud by došlo k úniku, který by pro vás představoval vysoké riziko, budeme vás informovat a incident ohlásíme Úřadu pro ochranu osobních údajů.",
+          "Našli jste bezpečnostní chybu? Napište prosím na petr@vorlos.eu, než ji zveřejníte. Rychle ji opravíme."
         ]
       },
       {
@@ -2296,7 +2425,7 @@
         "id": "zmeny",
         "title": "12. Změny těchto zásad",
         "paragraphs": [
-          "Zásady můžeme aktualizovat, například když přidáme novou funkci nebo zpracovatele. Aktuální znění je vždy na této stránce s datem účinnosti. O podstatných změnách tě s předstihem upozorníme v aplikaci nebo e-mailem."
+          "Zásady můžeme aktualizovat, například když přidáme novou funkci nebo zpracovatele. Aktuální znění je vždy na této stránce s datem účinnosti. O podstatných změnách vás s předstihem upozorníme v aplikaci nebo e-mailem."
         ]
       }
     ]
@@ -2308,11 +2437,11 @@
     "summaryTitle": "Ve zkratce",
     "tocTitle": "Obsah",
     "summary": [
-      "Journeo je zdarma, bez reklam a slouží k plánování výletů pro tebe a tvoji partu.",
-      "Obsah, který do Journea vložíš, je tvůj. Používáme ho jen k tomu, aby Journeo fungovalo.",
-      "Nezkoušej Journeo nabourat, zahlcovat ani z něj stahovat cizí data a nepoužívej ho k obtěžování ostatních.",
+      "Journeo je zdarma, bez reklam a slouží k plánování výletů pro vás a vaši partu.",
+      "Obsah, který do Journea vložíte, je váš. Používáme ho jen k tomu, aby Journeo fungovalo.",
+      "Nezkoušejte Journeo nabourat, zahlcovat ani z něj stahovat cizí data a nepoužívejte ho k obtěžování ostatních.",
       "Vyrovnání je jen výpočet, peníze přes Journeo neposíláme. Kurzy měn jsou orientační.",
-      "Účet můžeš kdykoli smazat. Platí české právo a tvoje práva spotřebitele zůstávají zachována."
+      "Účet můžete kdykoli smazat. Platí české právo a vaše práva spotřebitele zůstávají zachována."
     ],
     "sections": [
       {
@@ -2320,7 +2449,7 @@
         "title": "1. Provozovatel a uzavření smlouvy",
         "paragraphs": [
           "Webovou aplikaci Journeo na adrese journeo.vorlos.eu (dále „Journeo“ nebo „služba“) provozuje Petr Vorlíček jako nekomerční projekt (dále „provozovatel“ nebo „my“), e-mail petr@vorlos.eu.",
-          "Tyto podmínky upravují používání Journea. Vytvořením účtu, přihlášením přes Google nebo spuštěním zkušebního režimu s nimi souhlasíš a uzavíráš s námi smlouvu o užívání služby. Smlouva se uzavírá v češtině (případně v angličtině) na dobu neurčitou. Pokud s podmínkami nesouhlasíš, Journeo prosím nepoužívej."
+          "Tyto podmínky upravují používání Journea. Vytvořením účtu, přihlášením přes Google nebo spuštěním zkušebního režimu s nimi souhlasíte a uzavíráte s námi smlouvu o užívání služby. Smlouva se uzavírá v češtině (případně v angličtině) na dobu neurčitou. Pokud s podmínkami nesouhlasíte, Journeo prosím nepoužívejte."
         ]
       },
       {
@@ -2328,8 +2457,8 @@
         "title": "2. Co Journeo je",
         "paragraphs": [
           "Journeo je nástroj pro plánování výletů: program po dnech, mapa míst, balicí seznam, poznámky, společný rozpočet s vyrovnáním mezi účastníky, sdílení výletu a přátelé. Za používání se neplatí.",
-          "Zkušební režim bez registrace funguje 3 dny s jedním vlastním výletem, potom den jen pro čtení. Pokud se během té doby nezaregistruješ, data se smažou. Přihlášení ve zkušebním režimu drží jen tvůj prohlížeč.",
-          "Funkce Journea můžeme průběžně měnit, přidávat i ubírat. Pokud bychom chtěli zavést placené funkce, nikdy je neúčtujeme bez tvého výslovného souhlasu a předem tě seznámíme s cenou."
+          "Zkušební režim bez registrace funguje 3 dny s jedním vlastním výletem, potom den jen pro čtení. Pokud se během té doby nezaregistrujete, data se smažou. Přihlášení ve zkušebním režimu drží jen váš prohlížeč.",
+          "Funkce Journea můžeme průběžně měnit, přidávat i ubírat. Pokud bychom chtěli zavést placené funkce, nikdy je neúčtujeme bez vašeho výslovného souhlasu a předem vás seznámíme s cenou."
         ]
       },
       {
@@ -2337,28 +2466,28 @@
         "title": "3. Uživatelský účet",
         "items": [
           "Journeo mohou používat lidé starší 15 let.",
-          "Při registraci uváděj pravdivé údaje. Účet je osobní, nesmíš ho přenechat jinému a nesmíš se vydávat za někoho jiného.",
-          "Odpovídáš za utajení svého hesla a za činnost na svém účtu. Pokud máš podezření, že se k účtu dostal někdo cizí, hned si změň heslo (tím odhlásíš ostatní zařízení) a dej nám vědět."
+          "Při registraci uvádějte pravdivé údaje. Účet je osobní, nesmíte ho přenechat jinému a nesmíte se vydávat za někoho jiného.",
+          "Odpovídáte za utajení svého hesla a za činnost na svém účtu. Pokud máte podezření, že se k účtu dostal někdo cizí, hned si změňte heslo (tím odhlásíte ostatní zařízení) a dejte nám vědět."
         ]
       },
       {
         "id": "obsah",
-        "title": "4. Tvůj obsah",
+        "title": "4. Váš obsah",
         "items": [
-          "Obsah, který do Journea vložíš (texty, plány, místa, poznámky, výdaje), zůstává tvůj.",
-          "Uděluješ nám bezúplatnou nevýhradní licenci tento obsah ukládat, zpracovávat, zobrazovat a zpřístupňovat lidem, se kterými ho sdílíš, a to jen v rozsahu nutném k provozu Journea a po dobu trvání účtu (u obsahu sdíleného s ostatními do doby, než ho smažou i oni nebo zrušíš sdílení).",
-          "Odpovídáš za to, že k vloženému obsahu máš práva a že obsahuje údaje o jiných lidech jen s jejich svolením.",
+          "Obsah, který do Journea vložíte (texty, plány, místa, poznámky, výdaje), zůstává váš.",
+          "Udělujete nám bezúplatnou nevýhradní licenci tento obsah ukládat, zpracovávat, zobrazovat a zpřístupňovat lidem, se kterými ho sdílíte, a to jen v rozsahu nutném k provozu Journea a po dobu trvání účtu (u obsahu sdíleného s ostatními do doby, než ho smažou i oni nebo zrušíte sdílení).",
+          "Odpovídáte za to, že k vloženému obsahu máte práva a že obsahuje údaje o jiných lidech jen s jejich svolením.",
           "Zakázaný je obsah nezákonný, urážlivý, výhrůžný, diskriminační, porušující práva jiných (včetně autorských a práva na soukromí) a škodlivé odkazy (phishing, malware).",
-          "Na protiprávní obsah nás můžeš upozornit na e-mailu níže. Takový obsah můžeme odstranit nebo znepřístupnit."
+          "Na protiprávní obsah nás můžete upozornit na e-mailu níže. Takový obsah můžeme odstranit nebo znepřístupnit."
         ]
       },
       {
         "id": "sdileni",
         "title": "5. Sdílení výletů",
         "items": [
-          "Veřejný odkaz na výlet zpřístupní jeho program, balicí seznam a poznámky každému, kdo odkaz má, i bez účtu. Sdílej ho jen s lidmi, kterým věříš. Odkaz můžeš kdykoli zrušit.",
+          "Veřejný odkaz na výlet zpřístupní jeho program, balicí seznam a poznámky každému, kdo odkaz má, i bez účtu. Sdílejte ho jen s lidmi, kterým věříte. Odkaz můžete kdykoli zrušit.",
           "Kdo přijme zvací odkaz, stane se editorem výletu a uvidí celý jeho obsah včetně výdajů a kontaktů členů. Vlastník může role měnit, spolupracovníky odebírat a odkaz zrušit.",
-          "Za to, s kým výlet sdílíš a co ostatní editoři změní nebo smažou, neodpovídáme."
+          "Za to, s kým výlet sdílíte a co ostatní editoři změní nebo smažou, neodpovídáme."
         ]
       },
       {
@@ -2366,15 +2495,15 @@
         "title": "6. Rozpočet, vyrovnání a měny",
         "items": [
           "Rozpočet a vyrovnání jsou jen pomocný výpočet z údajů, které zadáte vy a vaši spolucestující. Journeo nezprostředkovává platby, neposílá peníze a nepřijímá vklady.",
-          "Kurzy měn přebíráme ze zdrojů Evropské centrální banky nebo je zadáváš ručně. Jsou orientační a nemusí odpovídat kurzu tvé banky.",
-          "Před odesláním peněz si částky i číslo účtu vždy zkontroluj. Za chybně zadané údaje, rozdíly v kurzech ani za vzájemné vyrovnání mezi uživateli neodpovídáme."
+          "Kurzy měn přebíráme ze zdrojů Evropské centrální banky nebo je zadáváte ručně. Jsou orientační a nemusí odpovídat kurzu vaší banky.",
+          "Před odesláním peněz si částky i číslo účtu vždy zkontrolujte. Za chybně zadané údaje, rozdíly v kurzech ani za vzájemné vyrovnání mezi uživateli neodpovídáme."
         ]
       },
       {
         "id": "zakazy",
         "title": "7. Co je zakázáno",
         "paragraphs": [
-          "Při používání Journea nesmíš zejména:"
+          "Při používání Journea nesmíte zejména:"
         ],
         "items": [
           "pokoušet se o neoprávněný přístup k účtům, datům nebo systémům Journea, obcházet zabezpečení, oprávnění nebo limity;",
@@ -2385,14 +2514,14 @@
           "používat Journeo v rozporu s právními předpisy nebo dobrými mravy."
         ],
         "after": [
-          "Bezpečnostní chybu, na kterou narazíš, nám prosím nahlas na petr@vorlos.eu dřív, než ji zveřejníš. Za poctivé nahlášení bez zneužití dat a bez škody nebudeme nic vymáhat."
+          "Bezpečnostní chybu, na kterou narazíte, nám prosím nahlaste na petr@vorlos.eu dřív, než ji zveřejníte. Za poctivé nahlášení bez zneužití dat a bez škody nebudeme nic vymáhat."
         ]
       },
       {
         "id": "partneri",
         "title": "8. Odkazy a reklama",
         "paragraphs": [
-          "Journeo teď neobsahuje žádné partnerské (affiliate) ani placené odkazy a nevydělává na nich. Pokud je v budoucnu přidáme, budou zřetelně označené a předem tě o tom informujeme spolu s úpravou těchto podmínek a zásad ochrany osobních údajů. Za obsah webů, na které vedou odkazy vložené uživateli, neodpovídáme."
+          "Journeo teď neobsahuje žádné partnerské (affiliate) ani placené odkazy a nevydělává na nich. Pokud je v budoucnu přidáme, budou zřetelně označené a předem vás o tom informujeme spolu s úpravou těchto podmínek a zásad ochrany osobních údajů. Za obsah webů, na které vedou odkazy vložené uživateli, neodpovídáme."
         ]
       },
       {
@@ -2400,7 +2529,7 @@
         "title": "9. Dostupnost a zálohy",
         "paragraphs": [
           "Snažíme se, aby Journeo fungovalo spolehlivě, ale nemůžeme zaručit nepřetržitý a bezchybný provoz. Službu můžeme dočasně omezit kvůli údržbě, bezpečnosti nebo z technických důvodů.",
-          "Důležité informace (rezervace, jízdenky, kontakty) si drž i jinde. Výlet si můžeš kdykoli stáhnout jako PDF."
+          "Důležité informace (rezervace, jízdenky, kontakty) si držte i jinde. Výlet si můžete kdykoli stáhnout jako PDF."
         ]
       },
       {
@@ -2408,30 +2537,30 @@
         "title": "10. Odpovědnost",
         "paragraphs": [
           "Journeo poskytujeme bezplatně. V rozsahu, který dovolují právní předpisy, neodpovídáme za nepřímé škody, ušlý zisk ani za škody vzniklé nedostupností služby, ztrátou dat, jednáním jiných uživatelů nebo partnerů či nesprávnými údaji zadanými uživateli.",
-          "Toto omezení se nevztahuje na škodu způsobenou úmyslně nebo z hrubé nedbalosti, na újmu na životě, zdraví a přirozených právech člověka a neomezuje práva, která ti jako spotřebiteli dávají kogentní ustanovení zákona."
+          "Toto omezení se nevztahuje na škodu způsobenou úmyslně nebo z hrubé nedbalosti, na újmu na životě, zdraví a přirozených právech člověka a neomezuje práva, která vám jako spotřebiteli dávají kogentní ustanovení zákona."
         ]
       },
       {
         "id": "ukonceni",
         "title": "11. Ukončení používání",
         "items": [
-          "Účet můžeš kdykoli zrušit sám v Nastavení. Tím smlouva končí a data se smažou podle Zásad ochrany osobních údajů.",
-          "Pokud závažně nebo opakovaně porušíš tyto podmínky, můžeme ti přístup omezit nebo účet zrušit. Pokud to okolnosti dovolí (nejde o útok nebo protiprávní jednání), napíšeme ti předem a dáme ti možnost se vyjádřit a stáhnout si data.",
-          "Kdybychom se rozhodli Journeo ukončit, oznámíme to alespoň 30 dní předem, abys mohl své výlety stáhnout."
+          "Účet můžete kdykoli zrušit sami v Nastavení. Tím smlouva končí a data se smažou podle Zásad ochrany osobních údajů.",
+          "Pokud závažně nebo opakovaně porušíte tyto podmínky, můžeme vám přístup omezit nebo účet zrušit. Pokud to okolnosti dovolí (nejde o útok nebo protiprávní jednání), napíšeme vám předem a dáme vám možnost se vyjádřit a stáhnout si data.",
+          "Kdybychom se rozhodli Journeo ukončit, oznámíme to alespoň 30 dní předem, abyste mohli své výlety stáhnout."
         ]
       },
       {
         "id": "zmeny",
         "title": "12. Změny podmínek",
         "paragraphs": [
-          "Podmínky můžeme měnit, například kvůli nové funkci, změně právních předpisů nebo zabezpečení. O podstatné změně tě upozorníme v aplikaci nebo e-mailem nejméně 14 dní před její účinností. Pokud se změnou nesouhlasíš, můžeš účet do té doby zrušit; pokračováním v používání po účinnosti změny ji přijímáš."
+          "Podmínky můžeme měnit, například kvůli nové funkci, změně právních předpisů nebo zabezpečení. O podstatné změně vás upozorníme v aplikaci nebo e-mailem nejméně 14 dní před její účinností. Pokud se změnou nesouhlasíte, můžete účet do té doby zrušit; pokračováním v používání po účinnosti změny ji přijímáte."
         ]
       },
       {
         "id": "pravo",
         "title": "13. Rozhodné právo a řešení sporů",
         "items": [
-          "Smlouva se řídí právem České republiky, zejména občanským zákoníkem (zákon č. 89/2012 Sb.). Pokud jsi spotřebitel s bydlištěm v jiném státě EU, nepřicházíš o ochranu, kterou ti dávají kogentní předpisy tohoto státu.",
+          "Smlouva se řídí právem České republiky, zejména občanským zákoníkem (zákon č. 89/2012 Sb.). Pokud jste spotřebitel s bydlištěm v jiném státě EU, nepřicházíte o ochranu, kterou vám dávají kogentní předpisy tohoto státu.",
           "Stížnosti a reklamace vyřizujeme na petr@vorlos.eu, nejpozději do 30 dnů.",
           "Případné spory se nejdřív pokusíme vyřešit dohodou; jinak je rozhodují příslušné soudy České republiky.",
           "Pokud se některé ustanovení ukáže jako neplatné, ostatní zůstávají v platnosti."
@@ -2441,7 +2570,7 @@
         "id": "kontakt",
         "title": "14. Kontakt",
         "paragraphs": [
-          "S jakýmikoli dotazy k těmto podmínkám nám piš na petr@vorlos.eu. Jak nakládáme s osobními údaji, popisují Zásady ochrany osobních údajů."
+          "S jakýmikoli dotazy k těmto podmínkám nám pište na petr@vorlos.eu. Jak nakládáme s osobními údaji, popisují Zásady ochrany osobních údajů."
         ]
       }
     ]
@@ -2502,15 +2631,15 @@
     "customize": "Nastavení",
     "openSettings": "Změnit nastavení cookies",
     "privacyTitle": "Soukromí a měření",
-    "textNoMarketing": "Journeo nepoužívá cookies ani reklamní sledování. Do prohlížeče si ukládá jen to, co potřebuje k fungování, a používání měří bez cookies a bez ukládání IP adresy. Měření můžeš vypnout.",
+    "textNoMarketing": "Journeo nepoužívá cookies ani reklamní sledování. Do prohlížeče si ukládá jen to, co potřebuje k fungování, a používání měří bez cookies a bez ukládání IP adresy. Měření můžete vypnout.",
     "openPrivacySettings": "Nastavení měření"
   },
   "onboarding": {
-    "greeting": "Vítej v Journeu",
-    "greetingName": "Vítej v Journeu, {{name}}",
+    "greeting": "Vítejte v Journeu",
+    "greetingName": "Vítejte v Journeu, {{name}}",
     "title": "Kam to bude?",
-    "subtitle": "Napiš, kam jedeš, a za minutu máš výlet připravený: program po dnech, seznam na balení i místo na mapě.",
-    "destinationLabel": "Kam jedeš",
+    "subtitle": "Napište, kam jedete, a za minutu máte výlet připravený: program po dnech, seznam na balení i místo na mapě.",
+    "destinationLabel": "Kam jedete",
     "destinationPlaceholder": "Lisabon, Krkonoše, Chorvatsko…",
     "whenLabel": "Kdy?",
     "dates": {
@@ -2535,7 +2664,7 @@
     },
     "submit": "Naplánovat výlet",
     "changeLater": "Všechno půjde kdykoli změnit.",
-    "error": "Nepovedlo se to, zkus to prosím znovu.",
+    "error": "Nepovedlo se to, zkuste to prosím znovu.",
     "progress": {
       "title": "Chystám výlet: {{place}}",
       "trip": "Zakládám výlet",
@@ -2591,37 +2720,37 @@
     },
     "checklist": {
       "title": "Výlet je připravený. Ještě pár rychlých kroků",
-      "titleCopy": "Výlet je tvůj. Uprav si ho podle sebe",
+      "titleCopy": "Výlet je váš. Upravte si ho podle sebe",
       "progress": "{{done}} ze {{total}} hotovo",
       "created": "Výlet je založený",
       "copied": "Výlet je zkopírovaný",
-      "packing": "Odškrtni, co už máš sbalené",
-      "plan": "Napiš, co chceš dělat první den",
-      "invite": "Pozvi parťáky",
+      "packing": "Odškrtněte, co už máte sbalené",
+      "plan": "Napište, co chcete dělat první den",
+      "invite": "Pozvěte parťáky",
       "done": "hotovo",
-      "doneTitle": "Hotovo, máš to pohromadě",
-      "doneSubtitle": "Program, balení i parta jsou na jednom místě. Další dny dopiš, až budeš chtít.",
-      "packingOwn": "Napiš, co si zabalit"
+      "doneTitle": "Hotovo, máte to pohromadě",
+      "doneSubtitle": "Program, balení i parta jsou na jednom místě. Další dny dopište, až budete chtít.",
+      "packingOwn": "Napište, co si zabalit"
     },
-    "pickDates": "Vyber, kdy jedeš.",
+    "pickDates": "Vyberte, kdy jedete.",
     "preview": {
       "label": "Náhled výletu",
-      "untitled": "Tvůj další výlet",
+      "untitled": "Váš další výlet",
       "days": "Program po dnech",
       "packing": "Balení",
       "more_one": "a {{count}} další věc",
       "more_few": "a {{count}} další věci",
       "more_other": "a {{count}} dalších věcí",
       "mapEmpty": "Místo na mapě",
-      "mapHint": "Vyber destinaci z návrhů a připíchneme ji",
-      "packingOwn": "Seznam si napíšeš sám"
+      "mapHint": "Vyberte destinaci z návrhů a připíchneme ji",
+      "packingOwn": "Seznam si napíšete sami"
     },
     "newEyebrow": "Nový výlet",
-    "newTitle": "Kam pojedeš příště?",
+    "newTitle": "Kam pojedete příště?",
     "back": "Zpět"
   },
   "joinTrip": {
-    "invitedBy": "{{name}} tě zve na výlet",
+    "invitedBy": "{{name}} vás zve na výlet",
     "someone": "Kamarád",
     "days_one": "{{count}} den",
     "days_few": "{{count}} dny",
@@ -2632,7 +2761,7 @@
     "crew_one": "{{name}} a {{count}} další už jsou v partě",
     "crew_few": "{{name}} a {{count}} další už jsou v partě",
     "crew_other": "{{name}} a {{count}} dalších už jsou v partě",
-    "crewSolo": "Zatím jen {{name}}. Buď první, kdo se přidá.",
+    "crewSolo": "Zatím jen {{name}}. Buďte první, kdo se přidá.",
     "stats": {
       "plannedDays_one": "{{count}} den s programem",
       "plannedDays_few": "{{count}} dny s programem",
@@ -2650,13 +2779,13 @@
     "pitch": "Plánujte spolu: program po dnech, mapa míst, kdo co veze a rozpočet, který sám spočítá, kdo komu kolik dluží.",
     "cta": "Připojit se k výletu",
     "joining": "Připojuju…",
-    "microcopy": "Zdarma. Účet si založíš za pár vteřin.",
+    "microcopy": "Zdarma. Účet si založíte za pár vteřin.",
     "signedInAs": "Účet: {{email}}",
-    "joined": "Jsi v partě! Výlet „{{trip}}“ teď plánujete spolu.",
+    "joined": "Jste v partě! Výlet „{{trip}}“ teď plánujete spolu.",
     "error": "Připojit se k výletu se nepovedlo.",
     "invalid": {
       "title": "Pozvánka už neplatí",
-      "desc": "Odkaz je neplatný, nebo ho vlastník výletu zrušil. Požádej o nový.",
+      "desc": "Odkaz je neplatný, nebo ho vlastník výletu zrušil. Požádejte o nový.",
       "cta": "Přejít na Journeo"
     }
   },
@@ -2675,8 +2804,8 @@
   "pwa": {
     "menu": "Přidat na plochu",
     "card": {
-      "title": "Měj Journeo po ruce",
-      "text": "Přidej si ho na plochu. Otevře se jako aplikace, bez adresního řádku, jedním klepnutím.",
+      "title": "Mějte Journeo po ruce",
+      "text": "Přidejte si ho na plochu. Otevře se jako aplikace, bez adresního řádku, jedním klepnutím.",
       "cta": "Přidat na plochu",
       "ctaInApp": "Jak na to",
       "dismiss": "Teď ne"
@@ -2684,41 +2813,41 @@
     "settings": {
       "group": "Aplikace",
       "title": "Journeo na ploše",
-      "hint": "Otevírej Journeo jako aplikaci, jedním klepnutím z plochy.",
-      "installedHint": "Journeo máš na ploše, otevírá se jako aplikace.",
+      "hint": "Otevírejte Journeo jako aplikaci, jedním klepnutím z plochy.",
+      "installedHint": "Journeo máte na ploše, otevírá se jako aplikace.",
       "installed": "Nainstalováno"
     },
     "sheet": {
-      "title": "Přidej si Journeo na plochu",
-      "subtitle": "Pak ho otevřeš jedním klepnutím, celé přes obrazovku jako aplikaci.",
+      "title": "Přidejte si Journeo na plochu",
+      "subtitle": "Pak ho otevřete jedním klepnutím, celé přes obrazovku jako aplikaci.",
       "ios": {
-        "step1": "Klepni na Sdílet",
+        "step1": "Klepněte na Sdílet",
         "step1Hint": "Ikona čtverečku se šipkou. V Safari dole, případně schovaná pod ⋯.",
-        "step2": "Vyber „Přidat na plochu“",
-        "step2Hint": "Když ji nevidíš, sjeď v nabídce níž.",
-        "step3": "Potvrď „Přidat“",
+        "step2": "Vyberte „Přidat na plochu“",
+        "step2Hint": "Když ji nevidíte, sjeďte v nabídce níž.",
+        "step3": "Potvrďte „Přidat“",
         "step3Hint": "Journeo se objeví mezi aplikacemi."
       },
       "android": {
-        "step1": "Otevři menu prohlížeče",
+        "step1": "Otevřete menu prohlížeče",
         "step1Hint": "Tři tečky ⋮ vpravo nahoře.",
-        "step2": "Zvol „Přidat na plochu“",
+        "step2": "Zvolte „Přidat na plochu“",
         "step2Hint": "Někde se to jmenuje „Instalovat aplikaci“.",
-        "step3": "Potvrď",
+        "step3": "Potvrďte",
         "step3Hint": "Journeo se objeví mezi aplikacemi."
       },
       "inapp": {
         "title": "{{app}} aplikace instalovat neumí",
         "thisApp": "Tenhle prohlížeč",
-        "subtitle": "Otevři Journeo v prohlížeči {{browser}} a tam si ho přidej na plochu.",
-        "step1": "Klepni na ⋯ nebo ⋮ vpravo nahoře",
-        "step1Hint": "V menu aplikace, ve které se ti odkaz otevřel.",
-        "step2": "Zvol „Otevřít v prohlížeči“ ({{browser}})",
-        "step2Hint": "Nebo zkopíruj odkaz níž a vlož ho do prohlížeče.",
-        "step3": "Tam zvol „Přidat na plochu“",
+        "subtitle": "Otevřete Journeo v prohlížeči {{browser}} a tam si ho přidejte na plochu.",
+        "step1": "Klepněte na ⋯ nebo ⋮ vpravo nahoře",
+        "step1Hint": "V menu aplikace, ve které se vám odkaz otevřel.",
+        "step2": "Zvolte „Otevřít v prohlížeči“ ({{browser}})",
+        "step2Hint": "Nebo zkopírujte odkaz níž a vložte ho do prohlížeče.",
+        "step3": "Tam zvolte „Přidat na plochu“",
         "step3Hint": "Přes Sdílet (iPhone) nebo menu ⋮ (Android).",
         "copy": "Zkopírovat odkaz",
-        "copied": "Odkaz zkopírován, vlož ho do {{browser}}.",
+        "copied": "Odkaz zkopírován, vložte ho do {{browser}}.",
         "copyError": "Odkaz se nepodařilo zkopírovat."
       }
     }
@@ -2727,12 +2856,12 @@
     "name": "Host",
     "subtitle": "Zkušební režim",
     "try": "Vyzkoušet bez registrace",
-    "tryAuth": "Nebo si to nejdřív vyzkoušej bez registrace →",
-    "endedNotice": "Zkušební režim skončil a výlety z něj jsme smazali. Zaregistruj se a začni znovu, je to zdarma.",
+    "tryAuth": "Nebo si to nejdřív vyzkoušejte bez registrace →",
+    "endedNotice": "Zkušební režim skončil a výlety z něj jsme smazali. Zaregistrujte se a začněte znovu, je to zdarma.",
     "claimed_one": "Účet je uložený i s {{count}} výletem ze zkoušky.",
     "claimed_few": "Účet je uložený i se {{count}} výlety ze zkoušky.",
     "claimed_other": "Účet je uložený i s {{count}} výlety ze zkoušky.",
-    "logoutWarning": "Jsi ve zkušebním režimu bez účtu. Po odhlášení se k výletům už nedostaneš. Chceš si je radši uložit registrací?",
+    "logoutWarning": "Jste ve zkušebním režimu bez účtu. Po odhlášení se k výletům už nedostanete. Chcete si je radši uložit registrací?",
     "time": {
       "days_one": "{{count}} den",
       "days_few": "{{count}} dny",
@@ -2749,18 +2878,18 @@
       "local": "Uloženo jen v tomto prohlížeči",
       "save": "Uložit si účet",
       "expiredTitle": "Zkušební režim skončil",
-      "expiredText": "Výlety si můžeš prohlížet a stáhnout v PDF ještě {{time}}, pak je smažeme. Registrací si je necháš.",
+      "expiredText": "Výlety si můžete prohlížet a stáhnout v PDF ještě {{time}}, pak je smažeme. Registrací si je necháte.",
       "keep": "Zaregistrovat se a ponechat výlety",
       "pdf": "Stáhnout PDF"
     },
     "upsell": {
       "limit": {
         "title": "Další výlet po registraci",
-        "text": "Ve zkušebním režimu máš jeden vlastní výlet a ukázku. Zaregistruj se a plánuj, kolik chceš."
+        "text": "Ve zkušebním režimu máte jeden vlastní výlet a ukázku. Zaregistrujte se a plánujte, kolik chcete."
       },
       "expired": {
         "title": "Zkušební režim skončil",
-        "text": "Výlety si ještě chvíli prohlédneš. Upravovat je můžeš po registraci, všechno ti zůstane."
+        "text": "Výlety si ještě chvíli prohlédnete. Upravovat je můžete po registraci, všechno vám zůstane."
       },
       "friends": {
         "title": "Přátelé po registraci",
@@ -2771,13 +2900,13 @@
         "text": "Pozvat parťáky do výletu nebo ho sdílet odkazem jde jen s účtem."
       },
       "locked": {
-        "title": "Tohle odemkneš registrací",
+        "title": "Tohle odemknete registrací",
         "text": "Ve zkušebním režimu je tahle funkce zamčená."
       },
       "benefits": {
-        "keep": "Všechno, co sis vyzkoušel, ti zůstane",
+        "keep": "Všechno, co jste si vyzkoušeli, vám zůstane",
         "trips": "Neomezeně výletů na všech zařízeních",
-        "friends": "Pozvi parťáky a plánujte spolu"
+        "friends": "Pozvěte parťáky a plánujte spolu"
       },
       "cta": "Zaregistrovat se zdarma",
       "later": "Teď ne"
@@ -2785,26 +2914,27 @@
     "locked": {
       "friends": {
         "title": "Přátelé po registraci",
-        "text": "S účtem si přidáš přátele, uvidíš jejich výlety a pozveš je do svých. Výlety ze zkoušky ti zůstanou."
+        "text": "S účtem si přidáte přátele, uvidíte jejich výlety a pozvete je do svých. Výlety ze zkoušky vám zůstanou."
       }
     },
     "settings": {
       "group": "Zkušební účet",
-      "title": "Ulož si účet",
+      "title": "Uložte si účet",
       "hint": "Zbývá {{time}}. Výlety jsou zatím uložené jen v tomto prohlížeči.",
-      "expiredHint": "Zkouška skončila. Výlety smažeme za {{time}}, pokud se nezaregistruješ.",
+      "expiredHint": "Zkouška skončila. Výlety smažeme za {{time}}, pokud se nezaregistrujete.",
       "deleteTitle": "Smazat zkušební data",
       "deleteHint": "Smaže výlety ze zkoušky hned, nečeká se na konec.",
-      "deleteButton": "Smazat data",
+      "deleteButton": "Smazat zkušební data",
       "deleteConfirmTitle": "Smazat zkušební data?",
-      "deleteConfirmMessage": "Výlety ze zkušebního režimu se nevratně smažou."
+      "deleteConfirmMessage": "Výlety ze zkušebního režimu se nevratně smažou.",
+      "deleteConfirmButton": "Smazat zkušební data"
     },
     "auth": {
-      "title": "Ulož si svůj výlet",
-      "subtitle": "Zadej e-mail. Všechno ze zkoušky ti zůstane."
+      "title": "Uložte si svůj výlet",
+      "subtitle": "Zadejte e-mail. Všechno ze zkoušky vám zůstane."
     },
     "sample": {
-      "badge": "Ukázkový výlet · klidně ho upravuj",
+      "badge": "Ukázkový výlet · klidně ho upravujte",
       "short": "Ukázka",
       "eyebrow": "Nejdřív se jen rozhlédnout?",
       "cta": "Prohlédnout si ukázku: {{title}}"

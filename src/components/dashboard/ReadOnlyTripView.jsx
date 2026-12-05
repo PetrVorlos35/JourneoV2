@@ -9,10 +9,11 @@ import toast from 'react-hot-toast';
 import LikeButton from '../ui/LikeButton';
 import UserAvatar from '../ui/UserAvatar';
 import { TripViewSkeleton } from '../ui/Skeletons';
+import { formatTripRange } from '../../utils/tripFormat';
 
 const ReadOnlyTripView = () => {
   const { userId, tripId } = useParams();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [trip, setTrip] = useState(null);
   const [owner, setOwner] = useState(null);
   const [likes, setLikes] = useState(0);
@@ -138,7 +139,7 @@ const ReadOnlyTripView = () => {
 
           <p className="text-gray-500 flex items-center flex-wrap gap-2 text-[13px] font-semibold">
             <Calendar size={16} strokeWidth={2.5} className="shrink-0" />
-            {format(new Date(trip.startDate), 'dd.MM.yyyy')} — {format(new Date(trip.endDate), 'dd.MM.yyyy')}
+            {formatTripRange(trip, i18n.language)}
           </p>
         </div>
 
@@ -246,7 +247,7 @@ const ReadOnlyTripView = () => {
                 <div className="flex justify-between items-center gap-3 flex-wrap pb-4 border-b border-subtle">
                   <span className="text-gray-500 text-[12px] font-semibold">{t('readOnlyTrip.info.date')}</span>
                   <span className="font-bold text-primary text-[15px] text-right">
-                    {format(new Date(trip.startDate), 'd. M. yyyy')} — {format(new Date(trip.endDate), 'd. M. yyyy')}
+                    {formatTripRange(trip, i18n.language)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center pb-4 border-b border-subtle">

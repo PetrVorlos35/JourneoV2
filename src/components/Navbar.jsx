@@ -32,18 +32,23 @@ const Navbar = ({ variant = 'dark' }) => {
         </Link>
         <div className="pr-1 flex items-center gap-2 sm:gap-3">
           <LandingLanguageSwitcher isDark={!isLight} />
-          {/* Jedno CTA pro nové i vracející se uživatele — na /auth se podle
-              e-mailu rozhodne, jestli jde o přihlášení, nebo registraci.
-              Přihlášený uživatel jde rovnou na přehled. */}
+          {/* Primární akce stránky je „Naplánovat výlet“ v obsahu; navbar je
+              jen tlumený sekundární vstup. Na /auth se podle e-mailu rozhodne,
+              jestli jde o přihlášení, nebo registraci. Přihlášený uživatel jde
+              rovnou na přehled — to je pro něj hlavní akce, proto plné tlačítko. */}
           <Link
             to={user ? '/dashboard' : '/auth'}
             className={
-              isLight
-                ? 'inline-block text-[13px] font-semibold bg-accent text-white px-5 py-2.5 rounded-full hover:bg-accent-hover active:scale-[0.97] transition-all duration-300 shadow-md shadow-blue-600/25'
-                : 'inline-block text-[13px] font-medium bg-white text-black px-5 py-2.5 rounded-full hover:scale-105 transition-transform duration-300 shadow-lg'
+              user
+                ? isLight
+                  ? 'inline-flex items-center min-h-11 text-[13px] font-semibold bg-accent text-white px-5 rounded-full hover:bg-accent-hover active:scale-[0.97] transition-all duration-300 shadow-md shadow-blue-600/25'
+                  : 'inline-flex items-center min-h-11 text-[13px] font-medium bg-white text-black px-5 rounded-full hover:scale-105 transition-transform duration-300 shadow-lg'
+                : isLight
+                  ? 'inline-flex items-center min-h-11 text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-900/5 px-4 rounded-full transition-colors duration-200'
+                  : 'inline-flex items-center min-h-11 text-[13px] font-medium text-white/85 hover:text-white hover:bg-white/10 px-4 rounded-full transition-colors duration-200'
             }
           >
-            {user ? t('nav.dashboard') : t('nav.open')}
+            {user ? t('nav.dashboard') : t('nav.signIn')}
           </Link>
         </div>
       </div>

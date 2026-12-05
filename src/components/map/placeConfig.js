@@ -24,3 +24,20 @@ export const categoryColor = (key) => getCategory(key).color;
 // i18n klíče: map.categories.<key> / map.statuses.<key>
 export const categoryLabelKey = (key) => `map.categories.${getCategory(key).key}`;
 export const statusLabelKey = (status) => `map.statuses.${status === 'visited' ? 'visited' : 'wishlist'}`;
+
+// Popisky aktivních filtrů v pevném pořadí (stav, kategorie, výlet). Sdílí je
+// řádek štítků nad seznamem i vysvětlení prázdného výsledku.
+// Název výletu se bere ze seznamu výletů, záložně z uložených míst (místo
+// může patřit výletu, který v nabídce není, třeba jen ke čtení).
+export const activeFilterItems = (filters, trips, t, places = []) =>
+  [
+    filters.status && { key: 'status', label: t(`map.statuses.${filters.status}`) },
+    filters.category && { key: 'category', label: t(categoryLabelKey(filters.category)) },
+    filters.tripId && {
+      key: 'tripId',
+      label:
+        trips.find((trip) => String(trip.id) === String(filters.tripId))?.title ||
+        places.find((place) => String(place.tripId) === String(filters.tripId))?.tripTitle ||
+        t('map.filters.unknownTrip'),
+    },
+  ].filter(Boolean);

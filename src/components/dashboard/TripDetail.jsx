@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef, useCallback, Suspense, lazy } from 'react';
-import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Pencil, PackageOpen, Link as LinkIcon, Share2, Eye, Heart, Wallet, FileDown, MapPinned, NotebookText, Plus, X, Check, Loader2, AlertCircle } from 'lucide-react';
+import { useParams, Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { ArrowLeft, Calendar, Pencil, PackageOpen, Link as LinkIcon, Share2, Eye, Heart, Wallet, FileDown, MapPinned, NotebookText, Plus, X, Check, Loader2, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { format, eachDayOfInterval, differenceInCalendarDays, parseISO, startOfDay } from 'date-fns';
+import { eachDayOfInterval, differenceInCalendarDays, parseISO, startOfDay } from 'date-fns';
 import { cs, enUS } from 'date-fns/locale';
 import { useTranslation } from 'react-i18next';
 import { useDialog } from '../ui/DialogModal';
@@ -23,6 +23,8 @@ import { useCurrency } from '../../contexts/CurrencyContext';
 import { formatCurrency } from '../../utils/currency';
 import { useAuth } from '../../contexts/AuthContext';
 import { openGuestUpsell } from '../guest/guestUi';
+import { formatTripRange, tripStatus, tripStatusLabel, TRIP_STATUS_TEXT } from '../../utils/tripFormat';
+import { allTripsBackSearch } from '../../utils/allTripsReturn';
 
 // Mapa se stahuje až při otevření záložky — Leaflet a jeho CSS tak
 // nezatěžují detail výletu, který se otevírá mnohem častěji.
@@ -84,7 +86,11 @@ const TripDetail = ({ trips, onUpdateTrip, onChangeCurrency }) => {
   const openShare = () => (isGuest ? openGuestUpsell('GUEST_LOCKED', 'share') : setShowShareModal(true));
 
   const dateLocale = i18n.language?.startsWith('en') ? enUS : cs;
-  const backHref = fromParam === 'all' ? '/dashboard/all-trips' : '/dashboard';
+  const location = useLocation();
+  // Zpět do Moje výlety vrací i hledání, filtr a řazení, se kterými uživatel
+  // odešel (a seznam pak doscrolluje na kartu tohoto výletu).
+  const backHref = fromParam === 'all' ? `/dashboard/all-trips${allTripsBackSearch(id, location.state)}` : '/dashboard';
+  const backState = fromParam === 'all' ? { restoreTrip: id } : undefined;
   const backText = t(fromParam === 'all' ? 'tripDetail.backToAll' : 'tripDetail.backToDashboard');
 
   // ?view=packing|documents|map|budget otevře rovnou nástroj (odkazuje sem
@@ -424,16 +430,11 @@ const TripDetail = ({ trips, onUpdateTrip, onChangeCurrency }) => {
   // ── Odvozené údaje ──────────────────────────────────────────────────────
   const start = startOfDay(new Date(shownTrip.startDate));
   const end = startOfDay(new Date(shownTrip.endDate));
-  const today = startOfDay(new Date());
   const tripLength = differenceInCalendarDays(end, start) + 1;
-  const untilStart = differenceInCalendarDays(start, today);
-  const timing = untilStart > 0
-    ? t('tripDetail.notebook.countdown', { count: untilStart })
-    : untilStart === 0
-      ? t('tripDetail.notebook.departsToday')
-      : today > end
-        ? t('tripDetail.notebook.ended')
-        : t('tripDetail.notebook.traveling', { n: differenceInCalendarDays(today, start) + 1 });
+  // Stejný zápis termínu i stavu jako na kartách v Moje výlety a na přehledu.
+  const dateRange = formatTripRange(shownTrip, i18n.language);
+  const status = tripStatus(shownTrip);
+  const statusLabel = tripStatusLabel(shownTrip, t);
 
   const expensesTotal = (trip.expenses || []).reduce((s, e) => s + e.amount, 0);
   const packedCount = packingList.filter(i => i.checked).length;
@@ -526,7 +527,7 @@ const TripDetail = ({ trips, onUpdateTrip, onChangeCurrency }) => {
               <button
                 onClick={openShare}
                 aria-label={t('shareModal.shareButton')}
-                className="h-11 w-11 sm:w-auto sm:px-5 flex items-center justify-center gap-2 rounded-2xl bg-ink text-white dark:text-gray-900 text-[14px] font-semibold hover:bg-gray-800 dark:hover:bg-gray-100 active:scale-95 transition-all cursor-pointer shrink-0"
+                className={`${iconButton} sm:w-auto sm:px-4 gap-2 text-[14px] font-semibold`}
               >
                 <Share2 size={17} strokeWidth={2.5} />
                 <span className="hidden sm:inline">{t('shareModal.shareButton')}</span>
@@ -560,7 +561,7 @@ const TripDetail = ({ trips, onUpdateTrip, onChangeCurrency }) => {
       {/* ── Hlavička ── */}
       <header className="mb-5 sm:mb-8">
         <div className="flex items-center justify-between gap-3">
-          <button onClick={() => navigate(backHref)} className="inline-flex items-center py-2 -my-2 text-[13px] font-semibold text-muted hover:text-primary transition-colors cursor-pointer">
+          <button onClick={() => navigate(backHref, { state: backState })} className="inline-flex items-center py-2 -my-2 text-[13px] font-semibold text-muted hover:text-primary transition-colors cursor-pointer">
             <ArrowLeft size={16} className="mr-2" strokeWidth={2.5} /> {backText}
           </button>
           {/* Na mobilu akce v řádku se zpětným odkazem, aby měl název celou šířku */}
@@ -606,8 +607,9 @@ const TripDetail = ({ trips, onUpdateTrip, onChangeCurrency }) => {
             <div className="mt-2.5 sm:mt-3 overflow-hidden">
             <p className="meta-dots -ml-5 flex flex-wrap items-center gap-y-1 text-[14px] font-medium text-muted">
               {isViewer ? (
-                <span className="text-primary font-semibold">
-                  {format(start, 'd. MMM', { locale: dateLocale })} – {format(end, 'd. MMM yyyy', { locale: dateLocale })}
+                <span className="inline-flex items-center gap-1.5 text-primary font-semibold tabular-nums">
+                  <Calendar size={14} strokeWidth={2} className="text-gray-400 dark:text-gray-500" aria-hidden="true" />
+                  {dateRange}
                 </span>
               ) : (
                 <button
@@ -618,13 +620,17 @@ const TripDetail = ({ trips, onUpdateTrip, onChangeCurrency }) => {
                   title={t('tripDetail.dates.edit')}
                   className="group inline-flex items-center gap-1.5 -mx-1.5 px-1.5 py-0.5 rounded-lg text-primary font-semibold hover:bg-gray-100/70 dark:hover:bg-white/5 transition-colors cursor-pointer"
                 >
-                  {format(start, 'd. MMM', { locale: dateLocale })} – {format(end, 'd. MMM yyyy', { locale: dateLocale })}
+                  <Calendar size={14} strokeWidth={2} className="text-gray-400 dark:text-gray-500" aria-hidden="true" />
+                  <span className="tabular-nums">{dateRange}</span>
                   <Pencil size={13} strokeWidth={2.25} className="text-gray-400 dark:text-gray-500 sm:opacity-0 sm:group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity" aria-hidden="true" />
                   <span className="sr-only">{t('tripDetail.dates.edit')}</span>
                 </button>
               )}
               <span className="whitespace-nowrap">{t('tripDetail.notebook.days', { count: tripLength })}</span>
-              <span className="whitespace-nowrap">{timing}</span>
+              <span className={`whitespace-nowrap inline-flex items-center gap-1.5 font-semibold ${TRIP_STATUS_TEXT[status]}`}>
+                {status === 'ongoing' && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />}
+                {statusLabel}
+              </span>
               {trip.role && !isOwner && (
                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-semibold ${
                   isViewer ? 'bg-readonly text-readonly' : 'bg-editor text-editor'

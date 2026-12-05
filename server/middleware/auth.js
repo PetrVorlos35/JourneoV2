@@ -40,7 +40,7 @@ const auth = async (req, res, next) => {
     }
     if (guest?.readOnly && !isAllowedWhenExpired(req)) {
       return res.status(403).json({
-        error: 'Zkušební režim skončil. Zaregistruj se a pokračuj, výlety ti zůstanou.',
+        error: 'Zkušební režim skončil. Zaregistrujte se a pokračujte, výlety vám zůstanou.',
         code: 'GUEST_EXPIRED',
       });
     }

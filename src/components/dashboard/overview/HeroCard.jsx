@@ -1,11 +1,11 @@
 import { format } from 'date-fns';
-import { cs, enUS } from 'date-fns/locale';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Plane, ArrowRight, MapPinned, Wallet, CalendarRange, MapPin, Plus } from 'lucide-react';
 // eslint-disable-next-line no-unused-vars
 import { motion, useReducedMotion } from 'framer-motion';
 import { tripDayCount, currentTripDay, daysUntilStart } from '../../../utils/trip';
+import { formatTripRange, tripStatusLabel } from '../../../utils/tripFormat';
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -36,7 +36,6 @@ const HeroAction = ({ to, icon: Icon, label, primary = false }) => (
 const HeroCard = ({ trip, state, placeCount, onCreate }) => {
   const { t, i18n } = useTranslation();
   const shouldReduceMotion = useReducedMotion();
-  const dateLocale = i18n.language?.startsWith('en') ? enUS : cs;
 
   const card =
     'glass-card p-5 sm:p-10 rounded-[1.75rem] sm:rounded-[2rem] relative overflow-hidden flex flex-col sm:min-h-[280px]';
@@ -73,7 +72,7 @@ const HeroCard = ({ trip, state, placeCount, onCreate }) => {
 
   const dayCount = tripDayCount(trip);
   const tripHref = `/dashboard/trip/${trip.id}?from=dashboard`;
-  const dateRange = `${format(new Date(trip.startDate), 'd. M.', { locale: dateLocale })} – ${format(new Date(trip.endDate), 'd. M. yyyy', { locale: dateLocale })}`;
+  const dateRange = formatTripRange(trip, i18n.language);
 
   const meta = [
     dateRange,
@@ -101,7 +100,7 @@ const HeroCard = ({ trip, state, placeCount, onCreate }) => {
             <span className="relative inline-flex w-2 h-2 rounded-full bg-emerald-500" />
           </span>
           <span className="text-[12px] font-bold text-success">
-            {t('tripsOverview.hero.inProgress')} · {t('tripsOverview.hero.dayOf', { day: dayNumber, total: dayCount })}
+            {tripStatusLabel(trip, t)}
           </span>
         </div>
 

@@ -1,7 +1,7 @@
 {
   "nav": {
-    "open": "Open Journeo",
-    "dashboard": "Go to dashboard"
+    "dashboard": "Go to dashboard",
+    "signIn": "Sign in"
   },
   "changelog": {
     "open": "What's new",
@@ -160,8 +160,7 @@
       "note": "your next trip, sorted",
       "newBadge": "New in",
       "planLabel": "Where are you going?",
-      "planPlaceholder": "Where to? Lisbon, maybe",
-      "planCta": "Plan it"
+      "planPlaceholder": "Where to? Lisbon, maybe"
     },
     "float": {
       "packing": {
@@ -335,8 +334,9 @@
     "cta": {
       "title": "Ready to go?",
       "subtitle": "Join and start building your personal world map. No commitments, no clutter.",
-      "button": "Start for free",
-      "script": "Where to next?"
+      "script": "Where to next?",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in"
     },
     "feedback": {
       "label": "Feedback",
@@ -381,7 +381,8 @@
           "a": "Your trips are private by default. Others only see what you explicitly share, and you can stop sharing or delete a trip at any time."
         }
       ]
-    }
+    },
+    "planTrip": "Plan a trip"
   },
   "carousel": {
     "card1": {
@@ -449,7 +450,8 @@
       "resend": "Resend code",
       "resendWait": "Resend available in {{seconds}}s",
       "backToLogin": "Use a different email",
-      "codeMustBe6": "Code must be 6 digits."
+      "codeMustBe6": "Code must be 6 digits.",
+      "digit": "Digit {{index}} of {{count}}"
     },
     "forgot": {
       "emailPlaceholder": "Enter your email",
@@ -496,7 +498,7 @@
       "digit": "Contains a digit"
     },
     "errors": {
-      "weak": "Password does not meet security requirements",
+      "weak": "Use at least 8 characters, one capital letter and one number.",
       "loginError": "Error signing in.",
       "registerError": "Error registering.",
       "verifyError": "Error verifying.",
@@ -504,9 +506,22 @@
       "forgotError": "Error requesting reset.",
       "resetError": "Error changing password.",
       "googleError": "Error signing in with Google.",
-      "googleFailed": "Google sign-in failed.",
+      "googleFailed": "Google sign-in didn't work. Try again, or continue with email.",
       "checkError": "Couldn't check your email. Please try again.",
-      "profileError": "Couldn't save your profile."
+      "profileError": "Couldn't save your profile.",
+      "emailRequired": "Enter your email.",
+      "emailInvalid": "Enter an email like name@domain.com.",
+      "invalidCredentials": "Email or password is incorrect. Check for typos, or get a new password via “Forgot your password?”.",
+      "wrongCode": "That code doesn't match. Check it in the email and enter it again.",
+      "codeExpired": "This code has expired. Request a new one.",
+      "otpLocked_one": "Too many wrong attempts. For security we cancelled the code; request a new one in {{count}} minute.",
+      "otpLocked_other": "Too many wrong attempts. For security we cancelled the code; request a new one in {{count}} minutes.",
+      "cooldown": "We just sent a code. You can request a new one in {{count}} s.",
+      "emailRegistered": "You already have an account with this email. Go back a step and sign in with your password.",
+      "rateLimited_one": "Too many attempts. For security, try signing in again in {{count}} minute.",
+      "rateLimited_other": "Too many attempts. For security, try signing in again in {{count}} minutes.",
+      "network": "Couldn't reach the server. Check your connection and try again.",
+      "googlePopupBlocked": "The Google window didn't open. Allow pop-ups in your browser and try again."
     },
     "toasts": {
       "loginSuccess": "Welcome back!",
@@ -527,7 +542,9 @@
       "skip": "Not now, I'll do it later",
       "saved": "Welcome to Journeo!"
     },
-    "legalNote": "By continuing, you agree to the <terms>Terms of Use</terms> and acknowledge the <privacy>Privacy Policy</privacy>. Journeo is for people aged 15+."
+    "legalNote": "By continuing, you agree to the <terms>Terms of Use</terms> and acknowledge the <privacy>Privacy Policy</privacy>. Journeo is for people aged 15+.",
+    "googleHint": "A Google window will open so you can pick your account.",
+    "googleWaiting": "Waiting for the Google window…"
   },
   "dashboardLayout": {
     "nav": {
@@ -652,7 +669,7 @@
       "map": "Map",
       "expenses": "Expenses",
       "lastTrip": "Last trip",
-      "planNextPrompt": "Where are you heading next?",
+      "planNextPrompt": "Nothing is coming up right now. Where are you heading next?",
       "dayCount_one": "{{count}} day",
       "dayCount_other": "{{count}} days",
       "placeCount_one": "{{count}} place",
@@ -684,10 +701,15 @@
       "balanceIOwe_other": "You owe {{count}} people",
       "balanceOwedToMe_one": "{{count}} person owes you",
       "balanceOwedToMe_other": "{{count}} people owe you",
+      "balanceIOweNoCount": "You owe",
+      "balanceOwedToMeNoCount": "Owed to you",
+      "balanceActionIOwe": "Settle up",
+      "balanceActionOwedToMe": "See who owes you",
       "balanceUnknown": "Couldn't load",
       "countries": "Countries",
       "countriesEmpty": "No places yet",
-      "placesVisited": "{{visited}} of {{total}} visited",
+      "placesVisited_one": "{{visited}} of {{count}} place visited",
+      "placesVisited_other": "{{visited}} of {{count}} places visited",
       "trips": "Trips",
       "tripsUpcoming_one": "{{count}} upcoming",
       "tripsUpcoming_other": "{{count}} upcoming"
@@ -695,6 +717,7 @@
     "friendRequests_one": "{{count}} new friend request",
     "friendRequests_other": "{{count}} new friend requests",
     "yourTrips": "Your trips",
+    "nextTrips": "Up next",
     "allTrips": "All trips",
     "activities": "Activities:",
     "open": "Open",
@@ -1000,26 +1023,36 @@
     "subtitle": "Everything in one place",
     "title": "My Trips",
     "search": {
-      "placeholder": "Search trip by name..."
+      "placeholder": "Search by name or place…"
     },
     "filter": {
+      "label": "Trip status",
       "all": "All",
       "ongoing": "Ongoing",
       "upcoming": "Upcoming",
       "past": "Past",
-      "reset": "Reset"
+      "clear": "Clear filters"
+    },
+    "status": {
+      "ongoing": "In progress · day {{day}} of {{total}}",
+      "today": "Starts today",
+      "tomorrow": "Starts tomorrow"
     },
     "sort": {
       "dateDesc": "Newest first",
       "dateAsc": "Oldest first",
-      "nameAz": "A – Z"
+      "nameAz": "A – Z",
+      "label": "Sort"
     },
     "shared": "Shared",
     "days": "days",
     "open": "Open",
     "empty": {
-      "title": "No trips found",
-      "description": "No trips match your search. Try changing the filters."
+      "title": "Nothing found",
+      "query": "Nothing matches “{{query}}”.",
+      "queryAndStatus": "Nothing matches “{{query}}” in {{status}}.",
+      "status": "You have no trips in {{status}} yet.",
+      "hint": "Try another name or place, or clear the filters."
     },
     "noTrips": {
       "title": "All your trips will live here",
@@ -1027,18 +1060,18 @@
       "samples": {
         "upcoming": {
           "title": "Lisbon",
-          "meta": "Nov 12–18 · 7 days",
+          "meta": "Nov 12–18, 2026 · 7 days",
           "status": "In 12 days"
         },
         "ongoing": {
           "title": "The Alps",
-          "meta": "Oct 25–27 · 3 days",
-          "status": "Day 2 of 3"
+          "meta": "Oct 25–27, 2026 · 3 days",
+          "status": "In progress · day 2 of 3"
         },
         "past": {
           "title": "Vienna",
-          "meta": "Sep 4–7 · 4 days",
-          "status": "Done"
+          "meta": "Sep 4–7, 2026 · 4 days",
+          "status": "Past"
         }
       }
     },
@@ -1051,6 +1084,8 @@
     "title": "My map",
     "subtitle_one": "{{count}} saved place",
     "subtitle_other": "{{count}} saved places",
+    "subtitleFiltered_one": "{{shown}} of {{count}} place",
+    "subtitleFiltered_other": "{{shown}} of {{count}} places",
     "loading": "Loading places…",
     "categories": {
       "sight": "Sight",
@@ -1071,7 +1106,13 @@
       "toggle": "Filters",
       "all": "All",
       "allTrips": "All trips",
-      "tripLabel": "Filter by trip"
+      "tripLabel": "Filter by trip",
+      "clear": "Clear filters",
+      "remove": "Remove filter {{label}}",
+      "activeLabel": "Active filters:",
+      "unknownTrip": "Trip",
+      "showResults_one": "Show {{count}} place",
+      "showResults_other": "Show {{count}} places"
     },
     "list": {
       "toggle": "Place list",
@@ -1082,6 +1123,7 @@
       "editTitle": "Edit place",
       "nameLabel": "Name",
       "namePlaceholder": "e.g. Viewpoint over the bay",
+      "nameRequired": "Enter a name for the place, e.g. “Viewpoint over the bay”. Without it you won’t find it on the map.",
       "statusLabel": "Status",
       "categoryLabel": "Category",
       "tripLabel": "Trip",
@@ -1103,6 +1145,10 @@
     "empty": {
       "title": "No places yet",
       "filtered": "No place matches the filter.",
+      "filteredTitle": "No matching places",
+      "filterQuote": "“{{label}}”",
+      "filteredReason_one": "No saved place matches the filter {{filters}}. Clear it to see all your places.",
+      "filteredReason_other": "No saved place matches the filters {{filters}}. Clear one of them, or all at once.",
       "hint": "Click anywhere on the map to save your first place.",
       "globalTitle": "Your map of the world",
       "globalLead": "Save places you want to see and tick off where you’ve been. Visited places fill the countries in your passport.",
@@ -1405,13 +1451,8 @@
   },
   "settings": {
     "title": "Settings",
-    "status": {
-      "saving": "Saving…",
-      "saved": "Saved",
-      "error": "Not saved · try again"
-    },
     "profile": {
-      "title": "Your passport",
+      "title": "Profile",
       "description": "This is how friends and trip mates see you.",
       "firstName": "First name",
       "firstNamePlaceholder": "John",
@@ -1430,13 +1471,31 @@
         "photography": "Camera"
       },
       "charsLeft": "{{count}} characters left",
-      "saveError": "Could not save your profile."
+      "saveError": "Could not save your profile.",
+      "nameLabel": "Name",
+      "empty": "Not set",
+      "edit": "Edit",
+      "editAria": "Edit: {{what}}",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…",
+      "avatarPreview": "This is how others will see you.",
+      "avatarPick": "Pick a picture, or keep your initials.",
+      "discardMessage": "Your unsaved profile edit won't be kept.",
+      "discardConfirm": "Discard changes",
+      "saved": {
+        "name": "Name saved.",
+        "bio": "About you saved.",
+        "avatar": "Picture saved.",
+        "bank": "Account number saved."
+      }
     },
     "settle": {
       "title": "Settling up",
       "bankAccount": "Bank account or IBAN",
       "bankAccountPlaceholder": "123456789/0100",
-      "bankAccountHint": "So trip mates can send you money when you settle up."
+      "bankAccountHint": "So trip mates can send you money when you settle up.",
+      "empty": "Not set"
     },
     "preferences": {
       "title": "Preferences"
@@ -1452,7 +1511,8 @@
       "settlementsHint": "When someone on a trip pays you back.",
       "tripTransfers": "Handed-over trips",
       "tripTransfersHint": "When someone hands a trip over to you before deleting their account.",
-      "error": "Couldn't save email settings."
+      "error": "Couldn't save email settings.",
+      "sentTo": "Sent to {{email}}."
     },
     "currency": {
       "title": "Main currency",
@@ -1477,9 +1537,10 @@
     "account": {
       "title": "Account",
       "email": "Email",
-      "emailHint": "Email can't be changed.",
       "logout": "Sign out",
-      "logoutHint": "Signs you out on this device."
+      "logoutHint": "Signs you out on this device.",
+      "editEmail": "Edit email",
+      "logoutButton": "Sign out"
     },
     "password": {
       "title": "Password",
@@ -1499,7 +1560,9 @@
         "digit": "A digit"
       },
       "reqMet": "met",
-      "reqUnmet": "not met"
+      "reqUnmet": "not met",
+      "changed": "Password changed. Other devices have been signed out.",
+      "wrongCurrent": "Current password is incorrect. Check for typos."
     },
     "delete": {
       "title": "Delete account",
@@ -1510,7 +1573,61 @@
       "confirmLabel": "Type your email to confirm",
       "confirmBtn": "Permanently delete account",
       "successMessage": "Your account has been deleted.",
-      "error": "Could not delete the account."
+      "error": "Could not delete the account.",
+      "keepAccount": "Keep my account"
+    },
+    "nav": {
+      "label": "Settings sections",
+      "profile": "Profile",
+      "settle": "Settle up",
+      "preferences": "Preferences",
+      "app": "App",
+      "emails": "Notifications",
+      "account": "Account"
+    },
+    "summary": {
+      "label": "Signed-in account",
+      "trips_one": "{{count}} trip",
+      "trips_other": "{{count}} trips"
+    },
+    "emailChange": {
+      "title": "Change email",
+      "intro": "You're using {{email}}. We'll send a code to the new address to confirm it.",
+      "newEmail": "New email",
+      "newEmailPlaceholder": "name@domain.com",
+      "password": "Current password",
+      "passwordHint": "For security. After the change we'll sign you out on other devices.",
+      "cancel": "Cancel",
+      "sendCode": "Send code",
+      "sending": "Sending…",
+      "codeTitle": "Enter the code from the email",
+      "codeSentTo_one": "We sent a code to {{email}}. It is valid for {{count}} minute.",
+      "codeSentTo_other": "We sent a code to {{email}}. It is valid for {{count}} minutes.",
+      "resend": "Send a new code",
+      "resendIn": "Send a new code in {{time}}",
+      "resent": "A new code is on its way.",
+      "otherAddress": "Use a different address",
+      "confirm": "Change email",
+      "confirming": "Verifying…",
+      "success": "Your email address has been changed.",
+      "errors": {
+        "emailRequired": "Enter your new email address.",
+        "invalidEmail": "Enter an email like name@domain.com.",
+        "sameEmail": "That's your current address. Enter a new one.",
+        "unavailable": "This address can't be used right now. Please enter a different one.",
+        "passwordRequired": "Enter your current password so we know it's you.",
+        "wrongPassword": "Current password is incorrect. Check for typos. Only sign in with Google? Set a password via “Forgot your password?” on the sign-in page.",
+        "rateLimited_one": "Too many attempts. For security, try changing your email again in {{count}} minute.",
+        "rateLimited_other": "Too many attempts. For security, try changing your email again in {{count}} minutes.",
+        "cooldown": "We just sent a code. You can request a new one in {{time}}.",
+        "wrongCode": "That code doesn't match. Check it in the email and enter it again.",
+        "expiredCode": "This code has expired. Request a new one.",
+        "locked_one": "Too many wrong attempts. For security we cancelled the code. Try again in {{count}} minute.",
+        "locked_other": "Too many wrong attempts. For security we cancelled the code. Try again in {{count}} minutes.",
+        "requestExpired": "The change request has expired. Enter the new address again.",
+        "codeLength": "The code has 6 digits. Enter all of them.",
+        "generic": "Couldn't change your email. Please try again."
+      }
     }
   },
   "friends": {
@@ -2052,7 +2169,9 @@
         "guest_converted": "Signed up from trial mode",
         "guest_trial_clicked": "Clicked “Try without signing up”",
         "guest_upsell_shown": "Saw sign-up offer (guest)",
-        "guest_upgrade_clicked": "Clicked save account (guest)"
+        "guest_upgrade_clicked": "Clicked save account (guest)",
+        "email_changed": "Changed email",
+        "landing_plan_clicked": "Clicked Plan a trip on landing"
       },
       "device": {
         "mobile": "Mobile",
@@ -2740,9 +2859,10 @@
       "expiredHint": "Your trial has ended. Trips are deleted in {{time}} unless you sign up.",
       "deleteTitle": "Delete trial data",
       "deleteHint": "Deletes your trial trips right away instead of waiting.",
-      "deleteButton": "Delete data",
+      "deleteButton": "Delete trial data",
       "deleteConfirmTitle": "Delete trial data?",
-      "deleteConfirmMessage": "Trips from trial mode will be permanently deleted."
+      "deleteConfirmMessage": "Trips from trial mode will be permanently deleted.",
+      "deleteConfirmButton": "Delete trial data"
     },
     "auth": {
       "title": "Save your trip",

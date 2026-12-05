@@ -8,6 +8,7 @@ import { useDialog } from '../ui/DialogModal';
 import api from '../../services/api';
 import { ContentSkeleton } from '../ui/Skeletons';
 import { getTripColor } from '../../utils/tripColor';
+import { formatTripRange } from '../../utils/tripFormat';
 
 const RETENTION_DAYS = 30;
 
@@ -20,7 +21,7 @@ const daysLeft = (deletedAt) => {
 // trip back fully intact; "Delete forever" / "Empty trash" purge immediately.
 const Trash = ({ onTripsChanged }) => {
   const { confirmDialog, ModalPortal } = useDialog();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
@@ -159,7 +160,7 @@ const Trash = ({ onTripsChanged }) => {
                   <span className="flex-1 min-w-0">
                     <span className="block text-[15px] font-bold text-primary tracking-tight truncate">{trip.title}</span>
                     <span className="block mt-0.5 text-[12px] font-medium text-muted truncate tabular-nums">
-                      {format(new Date(trip.startDate), 'd. M.')} – {format(new Date(trip.endDate), 'd. M. yyyy')}
+                      {formatTripRange(trip, i18n.language)}
                     </span>
                     <span className={`flex items-center gap-1 mt-0.5 text-[12px] font-semibold ${remaining <= 7 ? 'text-red-500' : 'text-amber-600 dark:text-amber-400'}`}>
                       <Clock size={11} strokeWidth={2.5} aria-hidden="true" />
@@ -211,7 +212,7 @@ const Trash = ({ onTripsChanged }) => {
 
                 <div className="flex items-center text-[13px] font-medium text-muted gap-2">
                   <Calendar size={15} strokeWidth={2} aria-hidden="true" />
-                  <span>{format(new Date(trip.startDate), 'd. M.')} — {format(new Date(trip.endDate), 'd. M. yyyy')}</span>
+                  <span>{formatTripRange(trip, i18n.language)}</span>
                 </div>
                 <p className="text-[12px] font-medium text-gray-400 dark:text-gray-500 mt-1">
                   {t('trash.deletedOn', { date: format(new Date(trip.deletedAt), 'd. M. yyyy') })}
