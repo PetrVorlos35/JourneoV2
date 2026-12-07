@@ -189,11 +189,11 @@ router.get('/', async (req, res) => {
         [tripIds]
       ),
       pool.query(
-        'SELECT id, trip_id AS tripId, text, checked FROM trip_packing_items WHERE trip_id IN (?) ORDER BY created_at ASC',
+        'SELECT id, trip_id AS tripId, text, checked, created_by AS createdBy FROM trip_packing_items WHERE trip_id IN (?) ORDER BY created_at ASC',
         [tripIds]
       ),
       pool.query(
-        'SELECT id, trip_id AS tripId, title, content FROM trip_documents WHERE trip_id IN (?) ORDER BY created_at ASC',
+        'SELECT id, trip_id AS tripId, title, content, created_by AS createdBy FROM trip_documents WHERE trip_id IN (?) ORDER BY created_at ASC',
         [tripIds]
       ),
       pool.query(
@@ -232,6 +232,7 @@ router.get('/', async (req, res) => {
       expensesByTrip.get(e.tripId).push(shapeExpense(e, splitsByExpense.get(e.id) || []));
     }
 
+    const membersByTrip = await fetchMembers(tripIds);
     const likesByTrip = new Map(voteCounts.map((v) => [v.tripId, parseInt(v.likes)]));
     const likedTrips = new Set(userVotes.filter((v) => v.value === 1).map((v) => v.tripId));
 
@@ -249,8 +250,9 @@ router.get('/', async (req, res) => {
         location: a.location,
       })),
       expenses: expensesByTrip.get(trip.id) || [],
-      packingList: (packingByTrip.get(trip.id) || []).map((p) => ({ id: p.id.toString(), text: p.text, checked: !!p.checked })),
-      documents: (documentsByTrip.get(trip.id) || []).map((d) => ({ id: d.id.toString(), title: d.title, content: d.content })),
+      packingList: (packingByTrip.get(trip.id) || []).map(shapePacking),
+      documents: (documentsByTrip.get(trip.id) || []).map(shapeDocument),
+      members: membersByTrip.get(trip.id) || [],
       likes: likesByTrip.get(trip.id) || 0,
       isLiked: likedTrips.has(trip.id),
     }));
@@ -303,6 +305,7 @@ router.post('/', async (req, res) => {
         expenses: [],
         packingList: [],
         documents: [],
+        members: [],
       }
     });
   } catch (err) {
@@ -310,6 +313,40 @@ router.post('/', async (req, res) => {
     res.status(500).json({ error: 'Chyba při vytváření výletu.' });
   }
 });
+
+// Členové výletů (vlastník + spolupracovníci) pro hlavičku a autory položek.
+// Bez e-mailů: ty jsou jen ve sdílecím dialogu (GET /:id/collaborators).
+const fetchMembers = async (tripIds) => {
+  const byTrip = new Map();
+  if (tripIds.length === 0) return byTrip;
+  const [rows] = await pool.query(
+    `SELECT tc.trip_id AS tripId, u.id, u.first_name, u.last_name, u.avatar_url, u.avatar_image, tc.role
+     FROM trip_collaborators tc
+     JOIN users u ON u.id = tc.user_id
+     WHERE tc.trip_id IN (?)
+     ORDER BY FIELD(tc.role, 'owner', 'editor', 'viewer'), tc.created_at ASC`,
+    [tripIds]
+  );
+  for (const { tripId, ...m } of rows) {
+    if (!byTrip.has(tripId)) byTrip.set(tripId, []);
+    byTrip.get(tripId).push(m);
+  }
+  return byTrip;
+};
+
+const shapePacking = (p) => ({ id: p.id.toString(), text: p.text, checked: !!p.checked, createdBy: p.createdBy ?? null });
+const shapeDocument = (d) => ({ id: d.id.toString(), title: d.title, content: d.content, createdBy: d.createdBy ?? null });
+
+// Autor položky z těla PUT. Seznam se ukládá přepsáním, takže klient posílá
+// createdBy zpět. Přijmeme jen autora, který už ve výletu nějakou položku
+// měl (nikdo si tak nepřipíše cizí jméno); null u staré položky zůstane
+// null; nová položka (bez createdBy) patří tomu, kdo ukládá.
+const resolveAuthor = (item, knownAuthors, userId) => {
+  if (!Object.prototype.hasOwnProperty.call(item, 'createdBy')) return userId;
+  const id = item.createdBy == null ? null : Number(item.createdBy);
+  if (id == null) return null;
+  return id === userId || knownAuthors.has(id) ? id : userId;
+};
 
 // Původní měna výdaje z těla PUT. Kurz počítá klient (ECB nebo ručně) a
 // server ho jen uloží; nesmyslné hodnoty se zahodí a výdaj zůstane
@@ -340,11 +377,11 @@ const fetchFullTrip = async (tripId, userId, role) => {
   );
   const updatedExpenses = await fetchExpensesWithSplits(tripId);
   const [updatedPacking] = await pool.query(
-    'SELECT id, text, checked FROM trip_packing_items WHERE trip_id = ? ORDER BY created_at ASC',
+    'SELECT id, text, checked, created_by AS createdBy FROM trip_packing_items WHERE trip_id = ? ORDER BY created_at ASC',
     [tripId]
   );
   const [updatedDocs] = await pool.query(
-    'SELECT id, title, content FROM trip_documents WHERE trip_id = ? ORDER BY created_at ASC',
+    'SELECT id, title, content, created_by AS createdBy FROM trip_documents WHERE trip_id = ? ORDER BY created_at ASC',
     [tripId]
   );
   const [voteScore] = await pool.query(
@@ -364,8 +401,9 @@ const fetchFullTrip = async (tripId, userId, role) => {
     role,
     activities: updatedActivities.map(a => ({ ...a, id: a.id.toString() })),
     expenses: updatedExpenses,
-    packingList: updatedPacking.map(p => ({ id: p.id.toString(), text: p.text, checked: !!p.checked })),
-    documents: updatedDocs.map(d => ({ id: d.id.toString(), title: d.title, content: d.content })),
+    packingList: updatedPacking.map(shapePacking),
+    documents: updatedDocs.map(shapeDocument),
+    members: (await fetchMembers([tripId])).get(tripId) || [],
     likes: parseInt(voteScore[0].likes),
     isLiked: userVote.length > 0 && userVote[0].value === 1,
   };
@@ -513,22 +551,33 @@ router.put('/:id', async (req, res) => {
       }
     }
 
+    // Kdo už ve výletu nějakou položku přidal (viz resolveAuthor).
+    const knownAuthors = async (table) => {
+      const [rows] = await connection.query(
+        `SELECT DISTINCT created_by AS id FROM ${table} WHERE trip_id = ? AND created_by IS NOT NULL`,
+        [tripId]
+      );
+      return new Set(rows.map((r) => r.id));
+    };
+
     if (packingList !== undefined) {
+      const authors = await knownAuthors('trip_packing_items');
       await connection.query('DELETE FROM trip_packing_items WHERE trip_id = ?', [tripId]);
       for (const p of packingList) {
         await connection.query(
-          'INSERT INTO trip_packing_items (trip_id, text, checked) VALUES (?, ?, ?)',
-          [tripId, p.text, p.checked ? 1 : 0]
+          'INSERT INTO trip_packing_items (trip_id, text, checked, created_by) VALUES (?, ?, ?, ?)',
+          [tripId, p.text, p.checked ? 1 : 0, resolveAuthor(p, authors, userId)]
         );
       }
     }
 
     if (documents !== undefined) {
+      const authors = await knownAuthors('trip_documents');
       await connection.query('DELETE FROM trip_documents WHERE trip_id = ?', [tripId]);
       for (const d of documents) {
         await connection.query(
-          'INSERT INTO trip_documents (trip_id, title, content) VALUES (?, ?, ?)',
-          [tripId, d.title, d.content]
+          'INSERT INTO trip_documents (trip_id, title, content, created_by) VALUES (?, ?, ?, ?)',
+          [tripId, d.title, d.content, resolveAuthor(d, authors, userId)]
         );
       }
     }

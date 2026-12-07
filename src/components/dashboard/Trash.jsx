@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useDialog } from '../ui/DialogModal';
 import api from '../../services/api';
 import { ContentSkeleton } from '../ui/Skeletons';
+import EmptyState, { emptySecondaryButton } from '../ui/EmptyState';
 import { getTripColor } from '../../utils/tripColor';
 import { formatTripRange } from '../../utils/tripFormat';
 
@@ -97,7 +98,7 @@ const Trash = ({ onTripsChanged }) => {
   if (loading) return <ContentSkeleton />;
 
   return (
-    <div className="space-y-4 md:space-y-8 w-full pb-6 md:pb-10">
+    <div className={`space-y-4 md:space-y-8 w-full pb-6 md:pb-10 ${trips.length === 0 ? 'flex-1 flex flex-col' : ''}`}>
       {ModalPortal}
 
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
@@ -124,12 +125,17 @@ const Trash = ({ onTripsChanged }) => {
       </div>
 
       {trips.length === 0 ? (
-        <div className="py-14 sm:py-20 text-center glass-card rounded-[2rem] flex flex-col items-center justify-center space-y-4 shadow-none px-4">
-          <div className="w-14 h-14 bg-gray-100 dark:bg-white/5 rounded-2xl flex items-center justify-center text-gray-400">
-            <Trash2 size={26} strokeWidth={2} aria-hidden="true" />
-          </div>
-          <p className="text-2xl text-primary font-bold tracking-tight">{t('trash.empty.title')}</p>
-          <p className="text-[15px] text-muted font-medium max-w-md">{t('trash.empty.description')}</p>
+        <div className="flex-1 flex flex-col justify-center py-10">
+          <EmptyState
+            tone="gray"
+            icon={Trash2}
+            title={t('trash.empty.title')}
+            description={t('trash.empty.description')}
+          >
+            <Link to="/dashboard/all-trips" className={emptySecondaryButton}>
+              <ArrowLeft size={16} strokeWidth={2.5} aria-hidden="true" /> {t('trash.emptyStates.back')}
+            </Link>
+          </EmptyState>
         </div>
       ) : (
         <>

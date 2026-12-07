@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import i18n from '../i18n';
 import api from '../services/api';
 import { useAuth } from './AuthContext';
 
@@ -60,6 +61,12 @@ export const ThemeProvider = ({ children }) => {
         .then(data => {
           if (data?.settings?.theme) {
             setThemeState(data.settings.theme);
+          }
+          // Jazyk je nastavení účtu: po přihlášení platí ten uložený, ne
+          // jazyk prohlížeče (detektor i18n ho pak drží v localStorage).
+          const language = data?.settings?.language;
+          if ((language === 'cs' || language === 'en') && i18n.resolvedLanguage !== language) {
+            i18n.changeLanguage(language);
           }
         })
         .catch(() => {

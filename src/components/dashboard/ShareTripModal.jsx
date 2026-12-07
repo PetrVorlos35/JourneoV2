@@ -82,7 +82,9 @@ const ShareTripModal = ({ isOpen, onClose, trip, onInvited }) => {
         api.trips.getCollaborators(trip.id),
       ]);
       setFriends(f);
-      setCollaborators(c);
+      // Vlastník má v trip_collaborators vlastní řádek (role owner) a v seznamu
+      // je už nahoře jako „ty“, takže ho tu vynecháme.
+      setCollaborators(c.filter((x) => x.role !== 'owner'));
     } catch {
       // silently fail — toast on specific operations
     } finally {
@@ -156,7 +158,7 @@ const ShareTripModal = ({ isOpen, onClose, trip, onInvited }) => {
     try {
       await api.trips.share(trip.id, friend.id, selectedRole);
       const { collaborators: updated } = await api.trips.getCollaborators(trip.id);
-      setCollaborators(updated);
+      setCollaborators(updated.filter((x) => x.role !== 'owner'));
       setSearchQuery('');
       setShowDropdown(false);
       onInvited?.();

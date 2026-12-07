@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronDown, Plus, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, Luggage, Plus, Trash2 } from 'lucide-react';
+import EmptyState, { emptyChip } from '../../ui/EmptyState';
+import AuthorTag from './AuthorTag';
 
-const PackingRow = ({ item, isViewer, onToggle, onDelete, t }) => (
+const PackingRow = ({ item, members, isViewer, onToggle, onDelete, t }) => (
   <li className="group flex items-center gap-3.5 py-2.5 border-b border-gray-100 dark:border-white/[0.06] last:border-b-0">
     <button
       role="checkbox"
@@ -27,6 +29,7 @@ const PackingRow = ({ item, isViewer, onToggle, onDelete, t }) => (
     >
       {item.text}
     </span>
+    <span className="shrink-0 max-w-[40%] flex text-[12px] font-medium text-muted"><AuthorTag members={members} createdBy={item.createdBy} /></span>
     {!isViewer && (
       <button
         onClick={() => onDelete(item.id)}
@@ -39,7 +42,7 @@ const PackingRow = ({ item, isViewer, onToggle, onDelete, t }) => (
   </li>
 );
 
-const PackingTool = ({ items, isViewer, onAdd, onToggle, onDelete }) => {
+const PackingTool = ({ items, members = [], isViewer, onAdd, onToggle, onDelete }) => {
   const { t } = useTranslation();
   const [draft, setDraft] = useState('');
   const [showPacked, setShowPacked] = useState(true);
@@ -56,24 +59,9 @@ const PackingTool = ({ items, isViewer, onAdd, onToggle, onDelete }) => {
     setDraft('');
   };
 
-  return (
-    <div className="max-w-2xl">
-      {items.length > 0 && (
-        <div className="mb-6">
-          <div className="flex items-baseline justify-between mb-2">
-            <p className="text-[14px] font-semibold text-primary tabular-nums">
-              {t('tripDetail.notebook.packingProgress', { done: packed.length, total: items.length })}
-            </p>
-            <p className="text-[13px] font-medium text-muted tabular-nums">{Math.round(progress)} %</p>
-          </div>
-          <div className="h-1.5 rounded-full bg-subtle overflow-hidden">
-            <div className="h-full rounded-full bg-ink transition-[width] duration-500 ease-out" style={{ width: `${progress}%` }} />
-          </div>
-        </div>
-      )}
-
-      {!isViewer && (
-        <form onSubmit={submit} className="flex gap-2 mb-6">
+  const suggestions = t('tripDetail.notebook.emptyStates.packingSuggestions', { returnObjects: true });
+  const addForm = (
+        <form onSubmit={submit} className={`flex gap-2 ${items.length ? 'mb-6' : ''}`}>
           <label htmlFor="new-packing-item" className="sr-only">{t('tripDetail.notebook.packingPlaceholder')}</label>
           <input
             id="new-packing-item"
@@ -92,13 +80,52 @@ const PackingTool = ({ items, isViewer, onAdd, onToggle, onDelete }) => {
             <span className="hidden sm:inline">{t('tripDetail.notebook.add')}</span>
           </button>
         </form>
+  );
+
+  return (
+    <div className={`max-w-2xl ${items.length === 0 ? 'mx-auto' : ''}`}>
+      {items.length > 0 && (
+        <div className="mb-6">
+          <div className="flex items-baseline justify-between mb-2">
+            <p className="text-[14px] font-semibold text-primary tabular-nums">
+              {t('tripDetail.notebook.packingProgress', { done: packed.length, total: items.length })}
+            </p>
+            <p className="text-[13px] font-medium text-muted tabular-nums">{Math.round(progress)} %</p>
+          </div>
+          <div className="h-1.5 rounded-full bg-subtle overflow-hidden">
+            <div className="h-full rounded-full bg-ink transition-[width] duration-500 ease-out" style={{ width: `${progress}%` }} />
+          </div>
+        </div>
       )}
 
       {items.length === 0 ? (
-        <p className="py-10 text-center text-[15px] font-medium text-muted">
-          {t('tripDetail.notebook.packingEmpty')}
-        </p>
-      ) : (
+        <EmptyState
+          size="panel"
+          surface="page"
+          tone="amber"
+          icon={Luggage}
+          title={t('tripDetail.notebook.emptyStates.packingTitle')}
+          description={isViewer ? t('tripDetail.notebook.emptyStates.packingViewer') : t('tripDetail.notebook.emptyStates.packingText')}
+          className="py-6"
+        >
+          {!isViewer && (
+            <>
+              <ul className="flex flex-wrap justify-center gap-2 max-w-md">
+                {suggestions.map((text) => (
+                  <li key={text}>
+                    <button type="button" onClick={() => onAdd(text)} className={emptyChip}>
+                      <Plus size={14} strokeWidth={2.5} aria-hidden="true" /> {text}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-6 w-full max-w-md text-left">{addForm}</div>
+            </>
+          )}
+        </EmptyState>
+      ) : !isViewer && addForm}
+
+      {items.length > 0 && (
         <>
           {toPack.length > 0 ? (
             <section>
@@ -107,7 +134,7 @@ const PackingTool = ({ items, isViewer, onAdd, onToggle, onDelete }) => {
               </h3>
               <ul>
                 {toPack.map((item) => (
-                  <PackingRow key={item.id} item={item} isViewer={isViewer} onToggle={onToggle} onDelete={onDelete} t={t} />
+                  <PackingRow key={item.id} item={item} members={members} isViewer={isViewer} onToggle={onToggle} onDelete={onDelete} t={t} />
                 ))}
               </ul>
             </section>
@@ -128,7 +155,7 @@ const PackingTool = ({ items, isViewer, onAdd, onToggle, onDelete }) => {
               {showPacked && (
                 <ul>
                   {packed.map((item) => (
-                    <PackingRow key={item.id} item={item} isViewer={isViewer} onToggle={onToggle} onDelete={onDelete} t={t} />
+                    <PackingRow key={item.id} item={item} members={members} isViewer={isViewer} onToggle={onToggle} onDelete={onDelete} t={t} />
                   ))}
                 </ul>
               )}

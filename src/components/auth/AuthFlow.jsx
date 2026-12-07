@@ -192,6 +192,15 @@ const AuthFlow = () => {
   };
 
   // Společné atributy pole s případnou chybou.
+  // Enter v poli odešle formulář sami. Některá rozšíření (správci hesel)
+  // na formulářích s heslem Enter zablokují (preventDefault), takže
+  // nativní odeslání Enterem v nich nefunguje.
+  const submitOnEnter = (e) => {
+    if (e.key !== 'Enter' || e.nativeEvent.isComposing || e.target.tagName !== 'INPUT') return;
+    e.preventDefault();
+    e.currentTarget.requestSubmit();
+  };
+
   const fieldProps = (field) => ({
     'aria-invalid': fieldErrors[field] ? true : undefined,
     'aria-describedby': fieldErrors[field] ? errId(field) : undefined,
@@ -573,7 +582,7 @@ const AuthFlow = () => {
               : stepHeader(t('auth.title.email'), t('auth.subtitle.email'))}
             <ErrorBanner message={errorMsg} reduceMotion={shouldReduceMotion} />
 
-            <form onSubmit={handleEmailSubmit} noValidate className="relative space-y-3">
+            <form onKeyDown={submitOnEnter} onSubmit={handleEmailSubmit} noValidate className="relative space-y-3">
               <div>
                 <label htmlFor="email" className={labelClass}>{t('auth.fields.email')}</label>
                 <input
@@ -674,7 +683,7 @@ const AuthFlow = () => {
             {stepHeader(t('auth.title.password'), emailSubtitle(t('auth.subtitle.password')))}
             <ErrorBanner message={errorMsg} reduceMotion={shouldReduceMotion} />
 
-            <form onSubmit={handleLogin} noValidate className="relative space-y-3">
+            <form onKeyDown={submitOnEnter} onSubmit={handleLogin} noValidate className="relative space-y-3">
               {hiddenUsernameField}
               <div>
                 <div className="flex items-baseline justify-between mb-1">
@@ -720,7 +729,7 @@ const AuthFlow = () => {
             {stepHeader(t('auth.title.create'), emailSubtitle(t('auth.subtitle.create')))}
             <ErrorBanner message={errorMsg} reduceMotion={shouldReduceMotion} />
 
-            <form onSubmit={handleCreate} noValidate className="relative space-y-3">
+            <form onKeyDown={submitOnEnter} onSubmit={handleCreate} noValidate className="relative space-y-3">
               {hiddenUsernameField}
               <div>
                 <label htmlFor="new-password" className={labelClass}>{t('auth.fields.password')}</label>
@@ -766,7 +775,7 @@ const AuthFlow = () => {
 
             <ErrorBanner message={errorMsg} reduceMotion={shouldReduceMotion} />
 
-            <form onSubmit={handleVerify} noValidate className="space-y-5">
+            <form onKeyDown={submitOnEnter} onSubmit={handleVerify} noValidate className="space-y-5">
               <div>
                 <OtpInput
                   value={otpCode}
@@ -834,7 +843,7 @@ const AuthFlow = () => {
 
             <ErrorBanner message={errorMsg} reduceMotion={shouldReduceMotion} />
 
-            <form onSubmit={handleProfileSave} className="space-y-4">
+            <form onKeyDown={submitOnEnter} onSubmit={handleProfileSave} className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="firstName" className={labelClass}>{t('auth.fields.firstName')}</label>
@@ -913,7 +922,7 @@ const AuthFlow = () => {
             {stepHeader(t('auth.title.forgot'), t('auth.subtitle.forgot'))}
             <ErrorBanner message={errorMsg} reduceMotion={shouldReduceMotion} />
 
-            <form onSubmit={handleForgotPassword} noValidate className="space-y-4">
+            <form onKeyDown={submitOnEnter} onSubmit={handleForgotPassword} noValidate className="space-y-4">
               <div>
                 <label htmlFor="forgot-email" className={labelClass}>{t('auth.fields.email')}</label>
                 <input
@@ -959,7 +968,7 @@ const AuthFlow = () => {
             )}
             <ErrorBanner message={errorMsg} reduceMotion={shouldReduceMotion} />
 
-            <form onSubmit={handleVerifyResetCode} noValidate className="space-y-5">
+            <form onKeyDown={submitOnEnter} onSubmit={handleVerifyResetCode} noValidate className="space-y-5">
               <div>
                 <OtpInput
                   value={otpCode}
@@ -1008,7 +1017,7 @@ const AuthFlow = () => {
             {stepHeader(t('auth.title.reset'), t('auth.subtitle.reset'))}
             <ErrorBanner message={errorMsg} reduceMotion={shouldReduceMotion} />
 
-            <form onSubmit={handleResetPassword} noValidate className="relative space-y-4">
+            <form onKeyDown={submitOnEnter} onSubmit={handleResetPassword} noValidate className="relative space-y-4">
               {hiddenUsernameField}
               <div>
                 <label htmlFor="reset-password" className={labelClass}>{t('auth.reset.newPasswordLabel')}</label>

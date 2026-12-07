@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Calendar, MapPin, Lock, UserPlus, UserCheck, UserX, Clock, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Calendar, MapPin, Lock, UserPlus, UserCheck, UserX, Clock, Users, Plus } from 'lucide-react';
 import { format } from 'date-fns';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import api from '../../services/api';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import LikeButton from '../ui/LikeButton';
+import EmptyState, { emptyPrimaryButton } from '../ui/EmptyState';
 import UserAvatar from '../ui/UserAvatar';
 import { FriendProfileSkeleton } from '../ui/Skeletons';
 import { formatTripRange } from '../../utils/tripFormat';
@@ -326,15 +327,18 @@ const FriendProfile = () => {
               );
               })
             ) : (
-              <div className="col-span-full py-20 text-center glass-card rounded-[2rem] flex flex-col items-center justify-center space-y-4 shadow-none">
-                <div className="w-16 h-16 bg-gray-100 dark:bg-white/5 rounded-2xl flex items-center justify-center text-gray-400 mb-2">
-                  <MapPin size={28} strokeWidth={2} />
-                </div>
-                <p className="text-2xl text-primary font-bold tracking-tight">{t('friendProfile.noTripsTitle')}</p>
-                <p className="text-[15px] text-gray-500 font-medium max-w-md">
-                  {isSelf ? t('friendProfile.noTripsSelf') : t('friendProfile.noTripsOther')}
-                </p>
-              </div>
+              <EmptyState
+                size="panel"
+                tone="emerald"
+                icon={MapPin}
+                title={t('friendProfile.noTripsTitle')}
+                description={isSelf ? t('friendProfile.noTripsSelf') : t('friendProfile.noTripsOther')}
+                className="col-span-full py-14"
+              >
+                <Link to="/dashboard" className={emptyPrimaryButton}>
+                  <Plus size={16} strokeWidth={2.5} aria-hidden="true" /> {t('friendProfile.emptyStates.plan')}
+                </Link>
+              </EmptyState>
             )}
           </div>
         </>

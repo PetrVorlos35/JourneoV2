@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, Plus, Pencil, Move, Trash2, Crosshair, MapPin, Search, MousePointerClick, Globe, SearchX } from 'lucide-react';
+import EmptyState, { emptyPrimaryButton } from '../ui/EmptyState';
 import UserAvatar from '../ui/UserAvatar';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
@@ -35,16 +36,15 @@ const DESKTOP_PANEL_WIDTH = 360;
 // Prázdná mapa: k čemu je a tři cesty, jak uložit první místo.
 const MapEmptyState = ({ inTrip, t }) => (
   <div className="px-2 py-4">
-    <span className="w-11 h-11 rounded-2xl bg-active text-accent flex items-center justify-center">
-      {inTrip ? <MapPin size={20} strokeWidth={2.25} /> : <Globe size={20} strokeWidth={2.25} />}
-    </span>
-    <h3 className="mt-4 text-[18px] font-bold tracking-tight text-primary">
-      {t(inTrip ? 'map.empty.tripTitle' : 'map.empty.globalTitle')}
-    </h3>
-    <p className="mt-1.5 text-[14px] font-medium text-muted leading-relaxed">
-      {t(inTrip ? 'map.empty.tripLead' : 'map.empty.globalLead')}
-    </p>
-    <ul className="mt-5 space-y-3">
+    <EmptyState
+      size="compact"
+      surface="page"
+      tone="emerald"
+      icon={inTrip ? MapPin : Globe}
+      title={t(inTrip ? 'map.empty.tripTitle' : 'map.empty.globalTitle')}
+      description={t(inTrip ? 'map.empty.tripLead' : 'map.empty.globalLead')}
+    />
+    <ul className="mt-6 space-y-3">
       {[
         { id: 'search', Icon: Search },
         { id: 'click', Icon: MousePointerClick },
@@ -67,20 +67,18 @@ const FilteredEmptyState = ({ filters, trips, places, onChange, onClear, t }) =>
   const labels = activeFilterItems(filters, trips, t, places).map((item) => t('map.empty.filterQuote', { label: item.label }));
   return (
     <div className="px-2 py-6 text-center">
-      <span className="mx-auto w-11 h-11 rounded-2xl bg-subtle text-secondary flex items-center justify-center">
-        <SearchX size={20} strokeWidth={2.25} aria-hidden="true" />
-      </span>
-      <h3 className="mt-3 text-[15px] font-bold text-primary">{t('map.empty.filteredTitle')}</h3>
-      <p className="mt-1 text-[13px] font-medium text-muted leading-relaxed">
-        {t('map.empty.filteredReason', { filters: labels.join(', '), count: labels.length })}
-      </p>
-      <button
-        type="button"
-        onClick={onClear}
-        className="mt-4 min-h-[44px] px-4 rounded-2xl inline-flex items-center justify-center bg-accent hover:bg-accent-hover text-white text-[13px] font-semibold transition-colors cursor-pointer"
+      <EmptyState
+        size="compact"
+        surface="page"
+        tone="gray"
+        icon={SearchX}
+        title={t('map.empty.filteredTitle')}
+        description={t('map.empty.filteredReason', { filters: labels.join(', '), count: labels.length })}
       >
-        {t('map.filters.clear')}
-      </button>
+        <button type="button" onClick={onClear} className={emptyPrimaryButton}>
+          {t('map.filters.clear')}
+        </button>
+      </EmptyState>
       {labels.length > 1 && (
         <ActiveFilters
           filters={filters}

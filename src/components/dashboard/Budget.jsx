@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import {
   Plus, Trash2, TrendingUp, TrendingDown, Calendar, Car, Home, Utensils,
   Palmtree, MoreHorizontal, ChevronRight, Wallet, X, Search, Pencil, Check, Target,
-  Scale, ArrowRight, Split, HandCoins, Copy, CheckCircle2, } from 'lucide-react';
+  Scale, ArrowRight, Split, HandCoins, Copy, CheckCircle2, SearchX, } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { format, differenceInDays, differenceInCalendarDays, isToday, isYesterday, parseISO, startOfDay, subDays } from 'date-fns';
 import { cs } from 'date-fns/locale';
@@ -23,6 +23,7 @@ import UserAvatar from '../ui/UserAvatar';
 import { formatCurrency, formatRate, currencySymbol } from '../../utils/currency';
 import { CurrencyList, TripCurrencyControl, getRecentCurrencies, rememberCurrency } from './CurrencyPicker';
 import { PlanFirstTripButton } from './EmptyShowcase';
+import EmptyState, { emptyChip, emptyPrimaryButton, emptySecondaryButton } from '../ui/EmptyState';
 import { track } from '../../utils/analytics';
 import Skeleton from '../ui/Skeleton';
 
@@ -209,6 +210,97 @@ const SettleUpModal = ({ isOpen, onClose, creditor, amount, currency, locale, tr
 };
 
 /* ─── Balances Overview ─── */
+// Moje bilance nahoře v rozpočtu výletu: jedna věta, kolik dlužím nebo
+// dostanu, komu poslat (s tlačítkem Vyrovnat) a tři čísla pro kontext.
+const MyBalance = ({ balanceData, expenses, total, currency, locale, currentUserId, tripId, onSettled, t }) => {
+  const [settleTarget, setSettleTarget] = useState(null);
+  const members = balanceData?.members || [];
+  const shared = expenses.filter((e) => e.paidBy != null && e.splits?.length > 0);
+  if (members.length <= 1 || shared.length === 0) return null;
+
+  const me = Number(currentUserId);
+  const memberById = (id) => members.find((m) => Number(m.id) === Number(id));
+  const net = (balanceData?.balances || []).find((b) => Number(b.userId) === me)?.net || 0;
+  const settled = Math.round(net * 100) === 0;
+  const owe = net < 0;
+  const mine = (balanceData?.settlements || []).filter((s) => Number(s.from) === me || Number(s.to) === me);
+  const paid = shared.filter((e) => Number(e.paidBy) === me).reduce((sum, e) => sum + e.amount, 0);
+  const share = shared.reduce((sum, e) => sum + (e.splits.find((sp) => Number(sp.userId) === me)?.amount || 0), 0);
+
+  return (
+    <section className="pt-8">
+      <div className={`rounded-3xl p-5 sm:p-7 border ${
+        settled ? 'bg-success-wash border-emerald-200/60 dark:border-emerald-500/20'
+          : owe ? 'bg-danger-wash border-red-200/60 dark:border-red-500/20'
+            : 'bg-success-wash border-emerald-200/60 dark:border-emerald-500/20'
+      }`}>
+        <p className="text-[13px] font-semibold text-muted">{t('budget.mine.title')}</p>
+        <p className={`mt-1 text-[26px] sm:text-[32px] font-bold tracking-tight tabular-nums ${settled ? 'text-success' : owe ? 'text-danger' : 'text-success'}`}>
+          {settled ? (
+            <span className="inline-flex items-center gap-2"><CheckCircle2 size={26} strokeWidth={2.5} aria-hidden="true" />{t('budget.mine.settled')}</span>
+          ) : owe
+            ? t('budget.mine.owe', { amount: formatCurrency(Math.abs(net), currency, locale) })
+            : t('budget.mine.getBack', { amount: formatCurrency(net, currency, locale) })}
+        </p>
+
+        {!settled && mine.length > 0 && (
+          <div className="mt-4">
+            <p className="text-[12px] font-semibold text-muted mb-1">{owe ? t('budget.mine.payTo') : t('budget.mine.receiveFrom')}</p>
+            <ul>
+              {mine.map((s, i) => {
+                const other = memberById(Number(s.from) === me ? s.to : s.from);
+                const iPay = Number(s.from) === me;
+                return (
+                  <li key={i} className="flex items-center gap-3 py-2">
+                    <UserAvatar user={toAvatarUser(other)} size="sm" />
+                    <span className="flex-1 min-w-0 truncate text-[14px] font-semibold text-primary">{getMemberName(other)}</span>
+                    <span className="text-[15px] font-bold tabular-nums text-primary">{formatCurrency(s.amount, currency, locale)}</span>
+                    {iPay && (
+                      <button
+                        type="button"
+                        onClick={() => setSettleTarget({ creditor: other, amount: s.amount })}
+                        className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-emerald-600 text-white text-[13px] font-bold hover:bg-emerald-500 transition-colors active:scale-95 cursor-pointer shadow-sm shadow-emerald-500/20"
+                      >
+                        <HandCoins size={14} strokeWidth={2.5} aria-hidden="true" />
+                        {t('budget.settle.settleUp')}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+
+        <dl className="mt-5 pt-4 border-t border-black/5 dark:border-white/10 grid grid-cols-3 gap-3" title={t('budget.mine.hint')}>
+          {[
+            ['tripTotal', total],
+            ['youPaid', paid],
+            ['yourShare', share],
+          ].map(([key, value]) => (
+            <div key={key} className="min-w-0">
+              <dt className="text-[12px] font-medium text-muted truncate">{t(`budget.mine.${key}`)}</dt>
+              <dd className="mt-0.5 text-[15px] sm:text-[17px] font-bold tabular-nums text-primary truncate">{formatCurrency(value, currency, locale)}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <SettleUpModal
+        isOpen={!!settleTarget}
+        onClose={() => setSettleTarget(null)}
+        creditor={settleTarget?.creditor}
+        amount={settleTarget?.amount || 0}
+        currency={currency}
+        locale={locale}
+        tripId={tripId}
+        onSettled={onSettled}
+        t={t}
+      />
+    </section>
+  );
+};
+
 const Balances = ({ balanceData, currency, locale, currentUserId, tripId, hasSharedExpenses, onSettled, t, embedded = false }) => {
   const [settleTarget, setSettleTarget] = useState(null);
   const members = balanceData?.members || [];
@@ -359,7 +451,26 @@ const Balances = ({ balanceData, currency, locale, currentUserId, tripId, hasSha
 };
 
 /* ─── Expense Row ─── */
-const ExpenseRow = ({ expense, compact = false, flush = false, currency, locale, isViewer, shouldReduceMotion, t, dateLocale, onEdit, onDelete }) => {
+// Kdo výdaj zaplatil a mezi kolik lidí se dělí (jen u sdílených výdajů).
+const PayerLine = ({ expense, members, currentUserId, t }) => {
+  if (expense.paidBy == null || members.length <= 1) return null;
+  const payer = members.find((m) => Number(m.id) === Number(expense.paidBy));
+  if (!payer) return null;
+  const isMe = Number(payer.id) === Number(currentUserId);
+  const splitCount = expense.splits?.length || 0;
+  return (
+    <span className="inline-flex items-center gap-1.5 min-w-0">
+      <UserAvatar user={toAvatarUser(payer)} size="xs" className="!w-[18px] !h-[18px] text-[7px] !border" />
+      <span className="truncate">
+        {isMe ? t('budget.payer.paidByYou') : t('budget.payer.paidBy', { name: payer.firstName || getMemberName(payer) })}
+        {splitCount > 1 && <> · {t('budget.empty.splitWays', { count: splitCount })}</>}
+      </span>
+    </span>
+  );
+};
+
+const ExpenseRow = ({ expense, compact = false, flush = false, currency, locale, isViewer, shouldReduceMotion, t, dateLocale, onEdit, onDelete, members = [], currentUserId = null }) => {
+  const payerLine = <PayerLine expense={expense} members={members} currentUserId={currentUserId} t={t} />;
   const cat = catInfo(expense.category);
   const Icon = cat.icon;
   // Výdaj zadaný v cizí měně ukáže i původní částku a kurz (v tooltipu).
@@ -382,6 +493,9 @@ const ExpenseRow = ({ expense, compact = false, flush = false, currency, locale,
         <div className="flex-1 min-w-0">
           <p className="text-[12px] font-medium text-muted mb-0.5 leading-none">{t('budget.categories.' + expense.category)}</p>
           <p className={`text-[14px] font-semibold text-primary leading-tight line-clamp-2 break-words md:line-clamp-1`}>{expense.description}</p>
+          {expense.paidBy != null && members.length > 1 && (
+            <p className="mt-1 flex text-[12px] font-medium text-muted leading-tight min-w-0">{payerLine}</p>
+          )}
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           <div className="text-right">
@@ -433,6 +547,9 @@ const ExpenseRow = ({ expense, compact = false, flush = false, currency, locale,
               <Calendar size={13} strokeWidth={2} />
               {format(parseISO(expense.date), 'd. MMMM yyyy', { locale: dateLocale })}
             </div>
+          )}
+          {expense.paidBy != null && members.length > 1 && (
+            <div className="mt-1 flex text-[12px] font-medium text-muted">{payerLine}</div>
           )}
         </div>
       </div>
@@ -1368,153 +1485,90 @@ const AddExpenseModal = ({ isOpen, onClose, onAdd, currency: tripCurrency, tripI
 };
 
 /* ─── Budget ─── */
-// Ukázkové výdaje do náhledu prázdného rozpočtu. Částky jsou v Kč, pro
-// ostatní měny se přepočtou zhruba kurzem, ať ukázka nepůsobí absurdně.
-const SAMPLE_EXPENSES = [
-  { id: 'stay', category: 'accommodation', amount: 9600, split: 4 },
-  { id: 'train', category: 'transport', amount: 2480, split: 4 },
-  { id: 'dinner', category: 'food', amount: 1650, split: 3 },
-];
-const SAMPLE_SCALE = { CZK: 1, EUR: 1 / 25, USD: 1 / 23, GBP: 1 / 29 };
-
 /**
- * Prázdný rozpočet: místo nul a pomlček vysvětlí, co rozpočet umí, ukáže
- * to na náhledu a nabídne první výdaj rovnou podle kategorie. Sdílí ho
- * rozpočet ve výletu (embedded, bez karty) i stránka Výdaje.
+ * Prázdný rozpočet ve stylu ostatních prázdných stavů: tři kruhy, věta co
+ * rozpočet umí a hned první výdaj, rovnou podle kategorie. Sdílí ho
+ * rozpočet ve výletu (embedded) i stránka Výdaje.
  */
 const BudgetEmptyState = ({
   embedded, isViewer, noTrips = false, onAdd, currency, locale, t,
   budgetTarget, editingTarget, targetInput, setTargetInput, onEditTarget, onSaveTarget, onCancelTarget,
   currencyControl = null,
 }) => {
-  const scale = SAMPLE_SCALE[currency] ?? 1;
-  const amount = (czk) => formatCurrency(Math.round(czk * scale), currency, locale);
-  const sampleTotal = SAMPLE_EXPENSES.reduce((sum, e) => sum + e.amount, 0);
+  const title = noTrips ? t('budget.empty.noTripsTitle') : isViewer ? t('budget.empty.viewerTitle') : t('budget.emptyStates.title');
+  const text = noTrips ? t('budget.empty.noTripsLead') : isViewer ? t('budget.emptyStates.viewer') : t('budget.emptyStates.text');
 
   return (
-    <div className={embedded ? 'pt-2' : 'glass-card p-6 sm:p-10'}>
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] gap-10 lg:gap-14 items-center">
-        <div className="max-w-lg">
-          <h2 className="text-[24px] sm:text-[30px] font-bold tracking-tight text-primary leading-tight" style={{ textWrap: 'balance' }}>
-            {t(noTrips ? 'budget.empty.noTripsTitle' : isViewer ? 'budget.empty.viewerTitle' : 'budget.empty.title')}
-          </h2>
-          <p className="mt-3 text-[15px] font-medium text-muted leading-relaxed" style={{ textWrap: 'pretty' }}>
-            {t(noTrips ? 'budget.empty.noTripsLead' : 'budget.empty.lead')}
-          </p>
+    <div className={embedded ? 'py-8' : 'flex-1 flex flex-col justify-center py-10 sm:py-16'}>
+      <EmptyState
+        size={embedded ? 'panel' : 'page'}
+        surface={embedded ? 'page' : 'desk'}
+        tone="emerald"
+        icon={Wallet}
+        title={title}
+        description={text}
+      >
+        {noTrips && <PlanFirstTripButton />}
 
-          {noTrips && (
-            <div className="mt-7"><PlanFirstTripButton /></div>
-          )}
-
-          {!isViewer && !noTrips && (
-            <>
-              <p className="mt-7 text-[13px] font-semibold text-muted">{t('budget.empty.quickStart')}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {CATEGORIES.map((c) => {
-                  const CatIcon = c.icon;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => onAdd(c.id)}
-                      className="inline-flex items-center gap-2 rounded-2xl px-3.5 min-h-[44px] bg-page border border-gray-200/80 dark:border-white/10 text-[14px] font-semibold text-soft hover:bg-field hover:text-primary active:scale-[0.97] transition-all cursor-pointer"
-                    >
-                      <CatIcon size={16} strokeWidth={2.25} className={c.textClass} aria-hidden="true" />
+        {!isViewer && !noTrips && (
+          <>
+            <ul className="flex flex-wrap justify-center gap-2 max-w-xl">
+              {CATEGORIES.map((c) => {
+                const CatIcon = c.icon;
+                return (
+                  <li key={c.id}>
+                    <button type="button" onClick={() => onAdd(c.id)} className={emptyChip}>
+                      <CatIcon size={15} strokeWidth={2.25} className={c.textClass} aria-hidden="true" />
                       {t('budget.categories.' + c.id)}
                     </button>
-                  );
-                })}
-              </div>
-
-              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <button
-                  type="button"
-                  onClick={() => onAdd(null)}
-                  className="inline-flex items-center gap-2 px-5 min-h-[44px] bg-accent text-white rounded-2xl text-[14px] font-semibold hover:bg-accent-hover shadow-[0_6px_16px_-8px_rgba(37,99,235,0.7)] active:scale-95 transition-all cursor-pointer"
-                >
-                  <Plus size={17} strokeWidth={2.5} /> {t('budget.addExpense')}
-                </button>
-
-                {editingTarget ? (
-                  <form
-                    onSubmit={(e) => { e.preventDefault(); onSaveTarget(); }}
-                    className="flex items-center gap-2"
-                  >
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      min="0"
-                      autoFocus
-                      value={targetInput}
-                      onChange={(e) => setTargetInput(e.target.value)}
-                      onKeyDown={(e) => { if (e.key === 'Escape') onCancelTarget(); }}
-                      placeholder={t('budget.target.placeholder')}
-                      aria-label={t('budget.target.set')}
-                      className="w-36 h-11 px-3 rounded-xl bg-field border border-default text-[16px] sm:text-[14px] font-semibold tabular-nums text-primary focus:outline-none focus:bg-page focus:border-blue-500/40 focus:ring-2 focus:ring-blue-500/20"
-                    />
-                    <button type="submit" className="h-11 px-4 rounded-xl bg-ink text-white dark:text-gray-900 text-[14px] font-semibold cursor-pointer">
-                      {t('budget.target.save')}
-                    </button>
-                  </form>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={onEditTarget}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] text-[14px] font-semibold text-secondary hover:text-primary transition-colors cursor-pointer"
-                  >
-                    <Target size={16} strokeWidth={2.25} />
-                    {budgetTarget
-                      ? t('budget.empty.limitSet', { amount: formatCurrency(budgetTarget, currency, locale) })
-                      : t('budget.empty.setLimit')}
-                  </button>
-                )}
-              </div>
-              {currencyControl && <div className="mt-2">{currencyControl}</div>}
-            </>
-          )}
-        </div>
-
-        {/* Náhled: jak rozpočet vypadá s daty */}
-        <div className="relative" aria-hidden="true">
-          <div className="absolute inset-x-5 -bottom-2.5 top-5 rounded-[1.5rem] bg-page/70 border border-gray-200/70 dark:border-white/5 rotate-[1.5deg]" />
-          <div className="relative rounded-[1.5rem] bg-page border border-gray-200/80 dark:border-white/10 shadow-[0_1px_2px_rgba(17,24,39,0.04),0_24px_48px_-24px_rgba(17,24,39,0.18)] p-5 sm:p-6">
-            <p className="text-[12px] font-semibold text-muted">{t('budget.empty.sample')}</p>
-            <p className="mt-1 text-[15px] font-medium text-secondary">
-              {t('tripDetail.notebook.spent')}{' '}
-              <span className="text-[22px] font-bold text-primary tabular-nums">{amount(sampleTotal)}</span>
-            </p>
-            <div className="mt-3 h-2 rounded-full bg-subtle overflow-hidden flex">
-              {SAMPLE_EXPENSES.map((e) => (
-                <span key={e.id} className={`h-full ${catInfo(e.category).colorClass}`} style={{ width: `${(e.amount / sampleTotal) * 100}%` }} />
-              ))}
-            </div>
-            <ul className="mt-4 divide-y divide-gray-100 dark:divide-white/5">
-              {SAMPLE_EXPENSES.map((e) => {
-                const info = catInfo(e.category);
-                const CatIcon = info.icon;
-                return (
-                  <li key={e.id} className="flex items-center gap-3 py-2.5">
-                    <span className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${info.lightBgClass} ${info.textClass}`}>
-                      <CatIcon size={15} strokeWidth={2.25} />
-                    </span>
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-[14px] font-semibold text-primary truncate">{t(`budget.empty.samples.${e.id}.title`)}</span>
-                      <span className="block text-[12px] font-medium text-muted truncate">
-                        {t(`budget.empty.samples.${e.id}.paidBy`)} · {t('budget.empty.splitWays', { count: e.split })}
-                      </span>
-                    </span>
-                    <span className="text-[14px] font-semibold tabular-nums text-primary whitespace-nowrap">{amount(e.amount)}</span>
                   </li>
                 );
               })}
             </ul>
-            <div className="mt-2 pt-3 border-t border-gray-100 dark:border-white/5 flex items-center gap-2 text-[13px] font-medium text-secondary">
-              <HandCoins size={15} strokeWidth={2.25} className="text-success shrink-0" />
-              <span className="truncate">{t('budget.empty.sampleSettle', { amount: amount(1840) })}</span>
+
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
+              <button type="button" onClick={() => onAdd(null)} className={emptyPrimaryButton}>
+                <Plus size={17} strokeWidth={2.5} aria-hidden="true" /> {t('budget.addExpense')}
+              </button>
+
+              {editingTarget ? (
+                <form
+                  onSubmit={(e) => { e.preventDefault(); onSaveTarget(); }}
+                  className="flex items-center gap-2"
+                >
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    autoFocus
+                    value={targetInput}
+                    onChange={(e) => setTargetInput(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Escape') onCancelTarget(); }}
+                    placeholder={t('budget.target.placeholder')}
+                    aria-label={t('budget.target.set')}
+                    className="w-36 h-11 px-3 rounded-xl bg-field border border-default text-[16px] sm:text-[14px] font-semibold tabular-nums text-primary focus:outline-none focus:bg-page focus:border-blue-500/40 focus:ring-2 focus:ring-blue-500/20"
+                  />
+                  <button type="submit" className="h-11 px-4 rounded-xl bg-ink text-white dark:text-gray-900 text-[14px] font-semibold cursor-pointer">
+                    {t('budget.target.save')}
+                  </button>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onEditTarget}
+                  className="inline-flex items-center gap-1.5 min-h-[44px] text-[14px] font-semibold text-secondary hover:text-primary transition-colors cursor-pointer"
+                >
+                  <Target size={16} strokeWidth={2.25} aria-hidden="true" />
+                  {budgetTarget
+                    ? t('budget.empty.limitSet', { amount: formatCurrency(budgetTarget, currency, locale) })
+                    : t('budget.empty.setLimit')}
+                </button>
+              )}
             </div>
-          </div>
-        </div>
-      </div>
+            {currencyControl && <div className="mt-2">{currencyControl}</div>}
+          </>
+        )}
+      </EmptyState>
     </div>
   );
 };
@@ -1761,6 +1815,8 @@ const Budget = ({ trips, onUpdateTrip, onChangeCurrency, hideHeader = false, add
     dateLocale,
     onEdit: setEditingExpense,
     onDelete: handleDeleteExpense,
+    members,
+    currentUserId,
   };
 
   // ── Vložený rozpočet (stránka výletu): jedna stránka s oddíly, žádné karty ──
@@ -1779,55 +1835,16 @@ const Budget = ({ trips, onUpdateTrip, onChangeCurrency, hideHeader = false, add
 
   const embeddedSections = (
     <>
-      {categoryRows.length > 0 && (
-        <section className="pt-10">
-          <h3 className={sectionTitle}>{t('budget.breakdown')}</h3>
-          <ul className="mt-3">
-            {categoryRows.map((c) => {
-              const CatIcon = c.icon;
-              const isActive = categoryFilter === c.id;
-              const isDimmed = categoryFilter !== 'all' && !isActive;
-              return (
-                <li key={c.id}>
-                  <button
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => setCategoryFilter(isActive ? 'all' : c.id)}
-                    className={`w-full grid grid-cols-[minmax(0,8.5rem)_1fr_auto] sm:grid-cols-[11rem_1fr_7.5rem_3rem] items-center gap-3 sm:gap-5 py-2.5 px-3 -mx-3 rounded-xl text-left transition-[background-color,opacity] cursor-pointer ${
-                      isActive ? 'bg-subtle' : 'hover:bg-field'
-                    } ${isDimmed ? 'opacity-45' : ''}`}
-                  >
-                    <span className="flex items-center gap-2.5 min-w-0 text-[14px] font-medium text-gray-700 dark:text-gray-200">
-                      <CatIcon size={16} strokeWidth={2.25} className={`shrink-0 ${c.textClass}`} aria-hidden="true" />
-                      <span className="truncate">{t('budget.categories.' + c.id)}</span>
-                    </span>
-                    <span className="h-2 rounded-full bg-subtle overflow-hidden" aria-hidden="true">
-                      <span className={`block h-full rounded-full ${c.colorClass}`} style={{ width: `${(c.amount / maxCategory) * 100}%` }} />
-                    </span>
-                    <span className="text-right text-[14px] font-semibold tabular-nums text-primary whitespace-nowrap">
-                      {formatCurrency(c.amount, currency, i18n.language)}
-                    </span>
-                    <span className="hidden sm:block text-right text-[13px] font-medium tabular-nums text-muted">
-                      {Math.round((c.amount / total) * 100)} %
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-
-      <Balances
+      <MyBalance
         balanceData={balanceData}
+        expenses={expenses}
+        total={total}
         currency={currency}
         locale={i18n.language}
         currentUserId={currentUserId}
         tripId={selectedTripId}
-        hasSharedExpenses={hasSharedExpenses}
         onSettled={refreshBalances}
         t={t}
-        embedded
       />
 
       <section className="pt-10">
@@ -1910,7 +1927,19 @@ const Budget = ({ trips, onUpdateTrip, onChangeCurrency, hideHeader = false, add
             </div>
           )
         ) : expenses.length > 0 ? (
-          <p className="py-10 text-center text-[15px] font-medium text-muted">{t('budget.empty.noResults')}</p>
+          <EmptyState
+            size="compact"
+            surface="page"
+            tone="gray"
+            icon={SearchX}
+            title={t('budget.emptyStates.noResultsTitle')}
+            description={t('budget.empty.noResultsDesc')}
+            className="py-10"
+          >
+            <button type="button" onClick={() => { setSearchQuery(''); setCategoryFilter('all'); }} className={emptySecondaryButton}>
+              <X size={15} strokeWidth={2.5} aria-hidden="true" /> {t('budget.emptyStates.clear')}
+            </button>
+          </EmptyState>
         ) : (
           <div className="py-10 text-center">
             <p className="text-[16px] font-semibold text-primary">{t('budget.empty.noExpenses')}</p>
@@ -1918,11 +1947,62 @@ const Budget = ({ trips, onUpdateTrip, onChangeCurrency, hideHeader = false, add
           </div>
         )}
       </section>
+      {categoryRows.length > 0 && (
+        <section className="pt-10">
+          <h3 className={sectionTitle}>{t('budget.breakdown')}</h3>
+          <ul className="mt-3">
+            {categoryRows.map((c) => {
+              const CatIcon = c.icon;
+              const isActive = categoryFilter === c.id;
+              const isDimmed = categoryFilter !== 'all' && !isActive;
+              return (
+                <li key={c.id}>
+                  <button
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setCategoryFilter(isActive ? 'all' : c.id)}
+                    className={`w-full grid grid-cols-[minmax(0,8.5rem)_1fr_auto] sm:grid-cols-[11rem_1fr_7.5rem_3rem] items-center gap-3 sm:gap-5 py-2.5 px-3 -mx-3 rounded-xl text-left transition-[background-color,opacity] cursor-pointer ${
+                      isActive ? 'bg-subtle' : 'hover:bg-field'
+                    } ${isDimmed ? 'opacity-45' : ''}`}
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0 text-[14px] font-medium text-gray-700 dark:text-gray-200">
+                      <CatIcon size={16} strokeWidth={2.25} className={`shrink-0 ${c.textClass}`} aria-hidden="true" />
+                      <span className="truncate">{t('budget.categories.' + c.id)}</span>
+                    </span>
+                    <span className="h-2 rounded-full bg-subtle overflow-hidden" aria-hidden="true">
+                      <span className={`block h-full rounded-full ${c.colorClass}`} style={{ width: `${(c.amount / maxCategory) * 100}%` }} />
+                    </span>
+                    <span className="text-right text-[14px] font-semibold tabular-nums text-primary whitespace-nowrap">
+                      {formatCurrency(c.amount, currency, i18n.language)}
+                    </span>
+                    <span className="hidden sm:block text-right text-[13px] font-medium tabular-nums text-muted">
+                      {Math.round((c.amount / total) * 100)} %
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      <Balances
+        balanceData={balanceData}
+        currency={currency}
+        locale={i18n.language}
+        currentUserId={currentUserId}
+        tripId={selectedTripId}
+        hasSharedExpenses={hasSharedExpenses}
+        onSettled={refreshBalances}
+        t={t}
+        embedded
+      />
+
     </>
   );
 
   return (
-    <div className={`w-full ${hideHeader ? 'budget-embedded' : 'space-y-5 sm:space-y-6 pb-10'}`}>
+    <div className={`w-full ${hideHeader ? 'budget-embedded' : 'space-y-5 sm:space-y-6 pb-10'} ${!hideHeader && (trips.length === 0 || (trip && expenses.length === 0)) ? 'flex-1 flex flex-col' : ''}`}>
       {ModalPortal}
 
       <AddExpenseModal
@@ -1941,8 +2021,7 @@ const Budget = ({ trips, onUpdateTrip, onChangeCurrency, hideHeader = false, add
       {/* Standalone page header */}
       {!hideHeader && (
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-8 mb-2">
-          <div className="space-y-1">
-            <p className="text-[11px] sm:text-[12px] text-muted font-medium">{t('budget.subtitle')}</p>
+          <div>
             <h1 className="text-3xl sm:text-4xl text-primary tracking-tight font-bold">{t('budget.title')}</h1>
           </div>
           <div className="flex items-center gap-3">
@@ -2350,9 +2429,19 @@ const Budget = ({ trips, onUpdateTrip, onChangeCurrency, hideHeader = false, add
                 </div>
               )
             ) : expenses.length > 0 ? (
-              <div className="text-center py-10 glass-card">
-                <p className="font-bold text-xl text-primary tracking-tight mb-2">{t('budget.empty.noResults')}</p>
-                <p className="text-[14px] text-muted">{t('budget.empty.noResultsDesc')}</p>
+              <div className="glass-card py-12 px-4">
+                <EmptyState
+                  size="panel"
+                  surface="page"
+                  tone="gray"
+                  icon={SearchX}
+                  title={t('budget.emptyStates.noResultsTitle')}
+                  description={t('budget.empty.noResultsDesc')}
+                >
+                  <button type="button" onClick={() => { setSearchQuery(''); setCategoryFilter('all'); }} className={emptySecondaryButton}>
+                    <X size={15} strokeWidth={2.5} aria-hidden="true" /> {t('budget.emptyStates.clear')}
+                  </button>
+                </EmptyState>
               </div>
             ) : (
               <div className="glass-card p-10 sm:p-14 flex flex-col items-center justify-center text-center">

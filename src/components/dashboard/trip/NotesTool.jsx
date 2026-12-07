@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, Globe, Pencil, Plus, StickyNote, Trash2 } from 'lucide-react';
+import { ArrowUpRight, Globe, Pencil, Plus, StickyNote, Ticket, Trash2 } from 'lucide-react';
+import EmptyState, { emptyChip } from '../../ui/EmptyState';
+import AuthorTag, { findAuthor } from './AuthorTag';
 
 const isUrl = (s) => /^https?:\/\//i.test(s.trim());
 const hostOf = (url) => {
@@ -89,11 +91,17 @@ const EditRow = ({ doc, isLink, fieldClass, onSave, onCancel }) => {
   );
 };
 
-const NotesTool = ({ documents, isViewer, onAdd, onUpdate, onDelete }) => {
+const NotesTool = ({ documents, members = [], isViewer, onAdd, onUpdate, onDelete }) => {
   const { t } = useTranslation();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [editingId, setEditingId] = useState(null);
+  const contentRef = useRef(null);
+  const suggestions = t('tripDetail.notebook.emptyStates.notesSuggestions', { returnObjects: true });
+  const prefill = (text) => {
+    setTitle(text);
+    contentRef.current?.focus();
+  };
 
   const links = documents.filter((d) => isUrl(d.content));
   const notes = documents.filter((d) => !isUrl(d.content));
@@ -115,7 +123,31 @@ const NotesTool = ({ documents, isViewer, onAdd, onUpdate, onDelete }) => {
   const fieldClass = 'w-full px-4 rounded-2xl bg-white dark:bg-white/5 border border-default text-base sm:text-[15px] font-medium text-primary placeholder:text-gray-500 focus:outline-none focus:border-blue-500/40 focus:ring-2 focus:ring-blue-500/20 transition-colors';
 
   return (
-    <div className="max-w-2xl">
+    <div className={`max-w-2xl ${documents.length === 0 ? 'mx-auto' : ''}`}>
+      {documents.length === 0 && (
+        <EmptyState
+          size="panel"
+          surface="page"
+          tone="violet"
+          icon={Ticket}
+          title={t('tripDetail.notebook.emptyStates.notesTitle')}
+          description={isViewer ? t('tripDetail.notebook.emptyStates.notesViewer') : t('tripDetail.notebook.emptyStates.notesText')}
+          className={isViewer ? 'py-10' : 'pt-4 pb-8'}
+        >
+          {!isViewer && (
+            <ul className="flex flex-wrap justify-center gap-2 max-w-md">
+              {suggestions.map((text) => (
+                <li key={text}>
+                  <button type="button" onClick={() => prefill(text)} aria-pressed={title === text} className={`${emptyChip} ${title === text ? '!border-blue-500/50 !bg-active !text-accent' : ''}`}>
+                    {text}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </EmptyState>
+      )}
+
       {!isViewer && (
         <form onSubmit={submit} className="mb-8 p-3 sm:p-4 rounded-3xl bg-gray-50 dark:bg-white/[0.03] border border-gray-100 dark:border-white/[0.06] space-y-2">
           <label htmlFor="doc-title" className="sr-only">{t('tripDetail.notebook.composerTitle')}</label>
@@ -130,6 +162,7 @@ const NotesTool = ({ documents, isViewer, onAdd, onUpdate, onDelete }) => {
           <label htmlFor="doc-content" className="sr-only">{t('tripDetail.notebook.composerContent')}</label>
           <textarea
             id="doc-content"
+            ref={contentRef}
             value={content}
             maxLength={2000}
             rows={2}
@@ -149,11 +182,6 @@ const NotesTool = ({ documents, isViewer, onAdd, onUpdate, onDelete }) => {
         </form>
       )}
 
-      {documents.length === 0 && (
-        <p className="py-10 text-center text-[15px] font-medium text-muted max-w-sm mx-auto">
-          {t('tripDetail.notebook.notesEmpty')}
-        </p>
-      )}
 
       {links.length > 0 && (
         <section className="mb-8">
@@ -178,7 +206,15 @@ const NotesTool = ({ documents, isViewer, onAdd, onUpdate, onDelete }) => {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[15px] font-semibold text-primary truncate">{doc.title}</span>
-                    <span className="block text-[13px] font-medium text-muted truncate">{hostOf(doc.content.trim())}</span>
+                    <span className="flex items-center gap-1.5 text-[13px] font-medium text-muted min-w-0">
+                      <span className="truncate">{hostOf(doc.content.trim())}</span>
+                      {findAuthor(members, doc.createdBy) && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <AuthorTag members={members} createdBy={doc.createdBy} />
+                        </>
+                      )}
+                    </span>
                   </span>
                   <ArrowUpRight size={18} strokeWidth={2} className="shrink-0 text-gray-300 group-hover:text-accent dark:text-gray-600 transition-colors" aria-hidden="true" />
                 </a>
@@ -212,6 +248,11 @@ const NotesTool = ({ documents, isViewer, onAdd, onUpdate, onDelete }) => {
                 <div className="min-w-0 flex-1 pt-0.5">
                   <p className="text-[15px] font-semibold text-primary">{doc.title}</p>
                   <p className="mt-0.5 text-[14px] leading-relaxed text-secondary whitespace-pre-wrap break-words">{doc.content}</p>
+                  {findAuthor(members, doc.createdBy) && (
+                    <p className="mt-1.5 flex text-[12px] font-medium text-muted">
+                      <AuthorTag members={members} createdBy={doc.createdBy} />
+                    </p>
+                  )}
                 </div>
                 {!isViewer && (
                   <div className="flex items-center gap-1 shrink-0">

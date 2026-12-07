@@ -114,7 +114,9 @@ const TripsOverview = ({ trips, onDeleteTrip, onOpenCreateModal, onCreateStarter
   const sampleTrip = trips.find((trip) => trip.isSample);
   if (!trips.some((trip) => !trip.isSample)) {
     return (
-      <div className="w-full space-y-6">
+      // flex-1 + flex-col: TripComposer (flex-1) vyplní výšku a obsah se
+      // svisle vycentruje, místo aby se lepil nahoru.
+      <div className="w-full flex-1 flex flex-col gap-6">
         <FriendRequestsRow count={friendRequests} />
         <TripComposer
           variant="first"
@@ -140,14 +142,9 @@ const TripsOverview = ({ trips, onDeleteTrip, onOpenCreateModal, onCreateStarter
 
   return (
     <div className="space-y-5 sm:space-y-8 w-full pb-6 sm:pb-10">
-      <div className="space-y-1">
-        <h1 className="text-[28px] sm:text-4xl text-primary tracking-tight font-bold" style={{ textWrap: 'balance' }}>
-          {t('tripsOverview.title')}
-        </h1>
-        <p className="hidden sm:block text-[15px] font-medium text-muted">
-          {t('tripsOverview.subtitle')}
-        </p>
-      </div>
+      <h1 className="text-[28px] sm:text-4xl text-primary tracking-tight font-bold" style={{ textWrap: 'balance' }}>
+        {t('tripsOverview.title')}
+      </h1>
 
       <FriendRequestsRow count={friendRequests} />
 

@@ -4,6 +4,9 @@ function getToken() {
   return localStorage.getItem('journeo_token');
 }
 
+// Jazyk rozhraní pro nový účet (uloží se do nastavení při registraci).
+const uiLanguage = () => ((localStorage.getItem('journeo_lang') || navigator.language || 'cs').slice(0, 2) === 'en' ? 'en' : 'cs');
+
 // Zkušební režim: token hosta si držíme zvlášť, aby po registraci nebo
 // přihlášení šly jeho výlety převést na skutečný účet (POST /auth/guest/claim).
 export const GUEST_TOKEN_KEY = 'journeo_guest_token';
@@ -121,7 +124,7 @@ export const api = {
     register: (firstName, lastName, email, password) =>
       request('/auth/register', {
         method: 'POST',
-        body: JSON.stringify({ first_name: firstName, last_name: lastName, email, password }),
+        body: JSON.stringify({ first_name: firstName, last_name: lastName, email, password, language: uiLanguage() }),
       }),
 
     verify: (email, code) =>
@@ -175,7 +178,7 @@ export const api = {
     googleLogin: (accessToken) =>
       request('/auth/google', {
         method: 'POST',
-        body: JSON.stringify({ access_token: accessToken }),
+        body: JSON.stringify({ access_token: accessToken, language: uiLanguage() }),
       }),
 
     me: () => request('/auth/me'),

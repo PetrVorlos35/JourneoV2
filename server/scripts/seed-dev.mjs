@@ -231,12 +231,21 @@ async function plannedDays(tripId, start, end, place) {
   await days(tripId, start, Array.from({ length: n }, (_, i) => [`Den ${i + 1}`, place, `09:00 snídaně\n10:30 program dne ${i + 1}\n19:00 večeře`]));
 }
 
+// Autor položky: třetí prvek, jinak vlastník výletu.
+const tripOwner = async (tripId) => (await q('SELECT user_id FROM trips WHERE id = ?', [tripId]))[0][0].user_id;
+
 async function packing(tripId, items) {
-  for (const [text, checked] of items) await q('INSERT INTO trip_packing_items (trip_id, text, checked) VALUES (?, ?, ?)', [tripId, text, checked ? 1 : 0]);
+  const owner = await tripOwner(tripId);
+  for (const [text, checked, by = owner] of items) {
+    await q('INSERT INTO trip_packing_items (trip_id, text, checked, created_by) VALUES (?, ?, ?, ?)', [tripId, text, checked ? 1 : 0, by]);
+  }
 }
 
 async function docs(tripId, items) {
-  for (const [title, content] of items) await q('INSERT INTO trip_documents (trip_id, title, content) VALUES (?, ?, ?)', [tripId, title, content]);
+  const owner = await tripOwner(tripId);
+  for (const [title, content, by = owner] of items) {
+    await q('INSERT INTO trip_documents (trip_id, title, content, created_by) VALUES (?, ?, ?, ?)', [tripId, title, content, by]);
+  }
 }
 
 // Výdaj. between = rovné dělení; custom = [[userId, částka], …]; bez paidBy = osobní (starý) výdaj.
@@ -308,8 +317,12 @@ await days(lisbon, day(7), [
   ['', '', ''],
   ['Odlet', 'Letiště', '11:00 odlet'],
 ]);
-await packing(lisbon, [...STD_PACKING, ['Plavky', 0], ['Krém na opalování', 0]]);
-await docs(lisbon, [['Letenky', 'https://www.ryanair.com/booking/ABC123'], ['Airbnb', 'Rua dos Remédios 12, kód od schránky 4589']]);
+await packing(lisbon, [...STD_PACKING, ['Plavky', 0, U.jana], ['Krém na opalování', 0, U.jana], ['Karty do vlaku', 0, U.tomas]]);
+await docs(lisbon, [
+  ['Letenky', 'https://www.ryanair.com/booking/ABC123'],
+  ['Airbnb', 'Rua dos Remédios 12, kód od schránky 4589', U.jana],
+  ['Fado večer', 'https://www.timeout.com/lisbon/music/best-fado-in-lisbon', U.tomas],
+]);
 await expense(lisbon, { description: 'Letenky', amount: 450, category: 'transport', date: day(-20), paidBy: U.petr, between: [U.petr, U.jana, U.tomas] });
 await expense(lisbon, { description: 'Airbnb Alfama', amount: 540, category: 'accommodation', date: day(-15), paidBy: U.jana, between: [U.petr, U.jana, U.tomas] });
 await expense(lisbon, { description: 'Vstupenky Pena (Tomáš bez slevy)', amount: 64, category: 'activities', date: day(-2), paidBy: U.tomas, custom: [[U.petr, 20], [U.jana, 20], [U.tomas, 24]] });
@@ -404,6 +417,11 @@ const croatia = await trip(U.jana, { title: 'Chorvatsko u moře', start: day(20)
 await days(croatia, day(20), [['Split', 'Split', 'Příjezd'], ['Hvar', 'Hvar', 'Trajekt 9:00']]);
 await expense(croatia, { description: 'Apartmán', amount: 840, category: 'accommodation', date: day(-10), paidBy: U.jana, between: [U.jana, U.petr, U.eva] });
 await place(U.jana, croatia, ['Diokleciánův palác', 43.508133, 16.440193, 'sight', 'wishlist', 'Split', 'HR']);
+await packing(croatia, [['Plavky', 1], ['Šnorchl', 0, U.petr], ['Boty do vody', 0, U.eva]]);
+await docs(croatia, [
+  ['Trajekt Split–Hvar', 'https://www.jadrolinija.hr/en', U.petr],
+  ['Apartmán', 'Ulica Kralja Zvonimira 8, klíče u sousedky v přízemí'],
+]);
 
 const stag = await trip(U.tomas, { title: 'Rozlučka se svobodou', start: day(60), end: day(62), editors: [U.jana], viewers: [U.petr], createdDaysAgo: 15 });
 await days(stag, day(60), [['Pátek', 'Praha', 'Sraz v 18:00 (tajné)'], ['Sobota', '', 'Překvapení'], ['Neděle', '', '']]);

@@ -1,38 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { Trash2, Search, Filter, X, ChevronRight, ArrowUpDown } from 'lucide-react';
+import { Trash2, Search, SearchX, Filter, X, ChevronRight, ArrowUpDown, Map } from 'lucide-react';
+import EmptyState, { emptyPrimaryButton } from '../ui/EmptyState';
 import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { tripStatus } from '../../utils/tripFormat';
 import { normalize } from '../../utils/fuzzy';
 import { rememberAllTripsReturn, readAllTripsReturn, clearAllTripsReturn } from '../../utils/allTripsReturn';
-import EmptyShowcase, { PreviewPaper, PlanFirstTripButton } from './EmptyShowcase';
+import EmptyShowcase, { PlanFirstTripButton } from './EmptyShowcase';
 import TripCard from './overview/TripCard';
-
-// Ukázka seznamu výletů pro prázdný stav.
-const SAMPLE_TRIPS = [
-  { id: 'upcoming', dot: 'bg-blue-500', chip: 'bg-active text-active' },
-  { id: 'ongoing', dot: 'bg-emerald-500', chip: 'bg-success-wash text-success' },
-  { id: 'past', dot: 'bg-gray-400', chip: 'bg-subtle text-secondary' },
-];
-
-const TripsPreview = ({ t }) => (
-  <PreviewPaper>
-    <ul className="mt-3 divide-y divide-gray-100 dark:divide-white/5">
-      {SAMPLE_TRIPS.map((trip) => (
-        <li key={trip.id} className="flex items-center gap-3 py-3">
-          <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${trip.dot}`} />
-          <span className="flex-1 min-w-0">
-            <span className="block text-[15px] font-semibold text-primary truncate">{t(`allTrips.noTrips.samples.${trip.id}.title`)}</span>
-            <span className="block text-[12px] font-medium text-muted truncate">{t(`allTrips.noTrips.samples.${trip.id}.meta`)}</span>
-          </span>
-          <span className={`shrink-0 text-[12px] font-semibold px-2.5 py-1 rounded-full ${trip.chip}`}>
-            {t(`allTrips.noTrips.samples.${trip.id}.status`)}
-          </span>
-        </li>
-      ))}
-    </ul>
-  </PreviewPaper>
-);
 
 const STATUSES = ['all', 'ongoing', 'upcoming', 'past'];
 const SORTS = ['date-desc', 'date-asc', 'name-asc'];
@@ -159,10 +134,9 @@ const AllTrips = ({ trips, onDeleteTrip }) => {
   );
 
   return (
-    <div className="space-y-4 md:space-y-8 w-full pb-6 md:pb-10">
+    <div className={`space-y-4 md:space-y-8 w-full pb-6 md:pb-10 ${trips.length === 0 ? 'flex-1 flex flex-col' : ''}`}>
       <div className="flex items-center md:items-end justify-between gap-4">
-        <div className="space-y-1 sm:space-y-2 min-w-0">
-          <p className="hidden sm:block text-[13px] text-muted font-medium">{t('allTrips.subtitle')}</p>
+        <div className="min-w-0">
           <h1 className="text-[28px] sm:text-4xl text-primary tracking-tight font-bold truncate">{t('allTrips.title')}</h1>
         </div>
         <Link
@@ -296,19 +270,23 @@ const AllTrips = ({ trips, onDeleteTrip }) => {
       {/* Grid */}
       {trips.length === 0 ? (
         <EmptyShowcase
+          icon={Map}
+          tone="sky"
           title={t('allTrips.noTrips.title')}
           lead={t('allTrips.noTrips.description')}
           actions={<PlanFirstTripButton />}
-          preview={<TripsPreview t={t} />}
         />
       ) : filteredTrips.length === 0 ? (
-        <div className="py-14 sm:py-20 text-center glass-card rounded-[2rem] flex flex-col items-center justify-center space-y-4 shadow-none px-4">
-          <p className="text-2xl text-primary font-bold tracking-tight">{t('allTrips.empty.title')}</p>
-          <p className="text-[15px] text-muted font-medium max-w-md break-words">
-            {emptyReason} {t('allTrips.empty.hint')}
-          </p>
-          {clearButton('inline-flex items-center gap-2 rounded-2xl px-5 min-h-[44px] bg-page border border-gray-200/80 dark:border-white/10 text-[14px] font-semibold text-primary hover:bg-field active:scale-[0.97] transition-all cursor-pointer')}
-        </div>
+        <EmptyState
+          size="panel"
+          tone="gray"
+          icon={SearchX}
+          title={t('allTrips.empty.title')}
+          description={`${emptyReason} ${t('allTrips.empty.hint')}`}
+          className="py-14 sm:py-20"
+        >
+          {clearButton(emptyPrimaryButton)}
+        </EmptyState>
       ) : (
         <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 md:gap-6">
           {filteredTrips.map((trip) => (

@@ -843,7 +843,13 @@
     "moveToTrash": "Přesunout do koše",
     "planned": "{{done}}/{{total}} dní v plánu",
     "packed": "Sbaleno {{done}}/{{total}}",
-    "empty": "Zatím bez programu"
+    "empty": "Zatím bez programu",
+    "sharedWithYou": "Sdílí s vámi {{name}}",
+    "sharedByYou": "Sdílíte · {{count}}",
+    "sharedByYouLong_one": "Sdílíte s {{count}} člověkem",
+    "sharedByYouLong_few": "Sdílíte se {{count}} lidmi",
+    "sharedByYouLong_many": "Sdílíte s {{count}} lidmi",
+    "sharedByYouLong_other": "Sdílíte s {{count}} lidmi"
   },
   "shareModal": {
     "title": "Sdílet výlet",
@@ -1025,7 +1031,8 @@
     "viewerBanner": "Tento výlet si prohlížíte pouze pro čtení. Nemůžete provádět změny.",
     "roles": {
       "viewer": "Prohlížeč",
-      "editor": "Editor"
+      "editor": "Editor",
+      "owner": "Vlastník"
     },
     "exportPdf": "Exportovat PDF",
     "notebook": {
@@ -1077,7 +1084,29 @@
       "saveEdit": "Uložit",
       "cancelEdit": "Zrušit",
       "linkTitle": "Popisek odkazu",
-      "linkUrl": "Adresa odkazu"
+      "linkUrl": "Adresa odkazu",
+      "emptyStates": {
+        "packingTitle": "Co si vzít s sebou?",
+        "packingText": "Seznam si odškrtáváte, jak balíte. Začněte tím, na co se nejčastěji zapomíná.",
+        "packingViewer": "Seznam věcí zatím nikdo nezaložil.",
+        "packingSuggestions": [
+          "Pas / občanka",
+          "Nabíječka",
+          "Powerbanka",
+          "Léky",
+          "Adaptér do zásuvky",
+          "Pláštěnka"
+        ],
+        "notesTitle": "Všechno důležité na jednom místě",
+        "notesText": "Letenky, rezervace, vstupenky nebo kód od schránky. Ať to každý najde, až bude potřeba.",
+        "notesViewer": "Zatím tu nejsou žádné odkazy ani poznámky.",
+        "notesSuggestions": [
+          "Letenky",
+          "Ubytování",
+          "Vstupenky",
+          "Pojištění"
+        ]
+      }
     },
     "dates": {
       "edit": "Změnit termín",
@@ -1094,7 +1123,24 @@
       "confirmTitle": "Zkrátit výlet?",
       "confirm": "Změnit termín",
       "pickEnd": "Od {{date}}, teď vyberte poslední den"
-    }
+    },
+    "myRole": {
+      "owner": "Jste vlastník",
+      "editor": "Jste editor",
+      "viewer": "Jste prohlížeč"
+    },
+    "pdfButton": "PDF",
+    "members": {
+      "count_one": "{{count}} člověk",
+      "count_few": "{{count}} lidé",
+      "count_many": "{{count}} lidí",
+      "count_other": "{{count}} lidí",
+      "title": "Kdo jede",
+      "you": "vy",
+      "manage": "Spravovat sdílení",
+      "open": "Zobrazit, kdo jede"
+    },
+    "author": "Přidal(a) {{name}}"
   },
   "pdf": {
     "travelPlan": "Cestovní plán",
@@ -1191,7 +1237,10 @@
     "delete": {
       "title": "Smazat výlet"
     },
-    "trash": "Koš"
+    "trash": "Koš",
+    "emptyStates": {
+      "clear": "Zrušit filtry"
+    }
   },
   "map": {
     "title": "Moje mapa",
@@ -1510,6 +1559,29 @@
       "relabel": "Jen změnit měnu",
       "converted": "Výlet je teď v {{currency}}, částky jsou přepočítané",
       "changed": "Měna výletu změněna na {{currency}}"
+    },
+    "payer": {
+      "paidBy": "Platil(a) {{name}}",
+      "paidByYou": "Platili jste vy"
+    },
+    "mine": {
+      "title": "Vaše bilance",
+      "owe": "Dlužíte {{amount}}",
+      "getBack": "Dostanete zpět {{amount}}",
+      "settled": "Jste vyrovnaní",
+      "payTo": "Komu poslat",
+      "receiveFrom": "Kdo vám pošle",
+      "tripTotal": "Výlet celkem",
+      "youPaid": "Zaplatili jste",
+      "yourShare": "Váš podíl",
+      "hint": "Váš podíl je součet vašich částí ze všech společných výdajů."
+    },
+    "emptyStates": {
+      "title": "Kolik vás výlet vyjde?",
+      "text": "Zapište první útratu. Journeo ji rozdělí mezi vás a spočítá, kdo komu kolik dluží.",
+      "viewer": "Zatím tu nejsou žádné výdaje.",
+      "noResultsTitle": "Nic jsme nenašli",
+      "clear": "Zrušit filtry"
     }
   },
   "statistics": {
@@ -1886,7 +1958,11 @@
       "tripJoined": "{{name}} se připojil/a k výletu „{{trip}}“."
     },
     "deletedUser": "Smazaný uživatel",
-    "deletedTrip": "smazaný výlet"
+    "deletedTrip": "smazaný výlet",
+    "emptyStates": {
+      "text": "Až vás někdo pozve do výletu nebo vám pošle žádost, uvidíte to tady.",
+      "invite": "Pozvat přátele"
+    }
   },
   "friendProfile": {
     "loading": "Načítám profil...",
@@ -1919,6 +1995,9 @@
       "accepted": "Přátelství přijato!",
       "declined": "Žádost odmítnuta.",
       "removed": "Přítel odebrán."
+    },
+    "emptyStates": {
+      "plan": "Naplánovat výlet"
     }
   },
   "addFriendInvite": {
@@ -2708,7 +2787,10 @@
     "deletedForever": "Výlet byl trvale smazán",
     "emptied": "Koš byl vysypán",
     "loadError": "Nepodařilo se načíst koš.",
-    "error": "Něco se pokazilo."
+    "error": "Něco se pokazilo.",
+    "emptyStates": {
+      "back": "Zpět na Moje výlety"
+    }
   },
   "cookies": {
     "title": "Cookies a soukromí",

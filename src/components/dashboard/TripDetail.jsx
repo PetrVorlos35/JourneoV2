@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, Suspense, lazy } from 'react';
 import { useParams, Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
-import { ArrowLeft, Calendar, Pencil, PackageOpen, Link as LinkIcon, Share2, Eye, Heart, Wallet, FileDown, MapPinned, NotebookText, Plus, X, Check, Loader2, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Calendar, Pencil, PackageOpen, Link as LinkIcon, Share2, Eye, Heart, Wallet, FileDown, MapPinned, NotebookText, Plus, Crown, Check, Loader2, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { eachDayOfInterval, differenceInCalendarDays, parseISO, startOfDay } from 'date-fns';
 import { cs, enUS } from 'date-fns/locale';
@@ -9,6 +9,7 @@ import { useDialog } from '../ui/DialogModal';
 import CharCount from '../ui/CharCount';
 import LikeButton from '../ui/LikeButton';
 import ShareTripModal from './ShareTripModal';
+import TripMembers from './trip/TripMembers';
 import TripPdfExport from './TripPdfExport';
 import TripPdfOptionsModal from './TripPdfOptionsModal';
 import Budget from './Budget';
@@ -82,7 +83,7 @@ const TripDetail = ({ trips, onUpdateTrip, onPatchTrip, onChangeCurrency }) => {
   const { t, i18n } = useTranslation();
   const reduceMotion = useReducedMotion();
   const trip = trips.find(tr => tr.id === id);
-  const { isGuest } = useAuth();
+  const { isGuest, user } = useAuth();
   // Sdílení a pozvánky potřebují účet — host dostane nabídku registrace.
   const openShare = () => (isGuest ? openGuestUpsell('GUEST_LOCKED', 'share') : setShowShareModal(true));
 
@@ -322,6 +323,9 @@ const TripDetail = ({ trips, onUpdateTrip, onPatchTrip, onChangeCurrency }) => {
 
   const isViewer = trip.role === 'viewer';
   const isOwner = trip.role === 'owner';
+  // Vlastník + spolupracovníci; „sdílený“ = je tam někdo další kromě vlastníka.
+  const members = trip.members || [];
+  const isShared = members.length > 1;
 
   // ── Úpravy ──────────────────────────────────────────────────────────────
   const updateDay = (index, patch) => {
@@ -330,7 +334,7 @@ const TripDetail = ({ trips, onUpdateTrip, onPatchTrip, onChangeCurrency }) => {
   };
 
   const addPackingItem = (text) => {
-    setPackingList(prev => [...prev, { id: Date.now().toString(), text, checked: false }]);
+    setPackingList(prev => [...prev, { id: Date.now().toString(), text, checked: false, createdBy: user?.id ?? null }]);
     markDirty();
   };
 
@@ -352,7 +356,7 @@ const TripDetail = ({ trips, onUpdateTrip, onPatchTrip, onChangeCurrency }) => {
   };
 
   const addDocument = (title, content) => {
-    setDocuments(prev => [...prev, { id: Date.now().toString(), title, content }]);
+    setDocuments(prev => [...prev, { id: Date.now().toString(), title, content, createdBy: user?.id ?? null }]);
     markDirty();
   };
 
@@ -518,11 +522,12 @@ const TripDetail = ({ trips, onUpdateTrip, onPatchTrip, onChangeCurrency }) => {
             <button
               onClick={() => setShowPdfOptions(true)}
               disabled={!!pdfSections}
-              className={iconButton}
+              className={`${iconButton} sm:w-auto sm:px-4 gap-2 text-[14px] font-semibold`}
               title={t('tripDetail.exportPdf')}
               aria-label={t('tripDetail.exportPdf')}
             >
               <FileDown size={18} strokeWidth={2.25} />
+              <span className="hidden sm:inline">{t('tripDetail.pdfButton')}</span>
             </button>
             {isOwner && (
               <button
@@ -642,12 +647,19 @@ const TripDetail = ({ trips, onUpdateTrip, onPatchTrip, onChangeCurrency }) => {
                 {status === 'ongoing' && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />}
                 {statusLabel}
               </span>
-              {trip.role && !isOwner && (
-                <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-semibold ${
-                  isViewer ? 'bg-readonly text-readonly' : 'bg-editor text-editor'
-                }`}>
-                  {isViewer ? <Eye size={12} strokeWidth={2.5} /> : <Pencil size={12} strokeWidth={2.5} />}
-                  {t(`tripDetail.roles.${trip.role}`)}
+              {trip.role && (!isOwner || isShared) && (
+                <span className="whitespace-nowrap inline-flex items-center gap-2">
+                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-semibold ${
+                    isOwner ? 'bg-active text-active' : isViewer ? 'bg-readonly text-readonly' : 'bg-editor text-editor'
+                  }`}>
+                    {isOwner ? <Crown size={12} strokeWidth={2.5} /> : isViewer ? <Eye size={12} strokeWidth={2.5} /> : <Pencil size={12} strokeWidth={2.5} />}
+                    {t(`tripDetail.myRole.${trip.role}`)}
+                  </span>
+                </span>
+              )}
+              {members.length > 0 && (isShared || !isOwner) && (
+                <span className="whitespace-nowrap inline-flex items-center">
+                  <TripMembers members={members} currentUserId={user?.id} onManage={isOwner ? openShare : undefined} />
                 </span>
               )}
               {!isViewer && saveState !== 'idle' && (
@@ -728,23 +740,15 @@ const TripDetail = ({ trips, onUpdateTrip, onPatchTrip, onChangeCurrency }) => {
 
               {(view === 'packing' || view === 'documents' || view === 'budget') && (
                 <div>
-                  <div className="flex items-center justify-between gap-4 px-5 sm:px-10 pt-6 sm:pt-9 pb-6">
+                  <div className="px-5 sm:px-10 pt-6 sm:pt-9 pb-6">
                     <h2 className="text-[28px] sm:text-4xl font-bold tracking-tight text-primary">{activeTab.label}</h2>
-                    <button
-                      onClick={() => setView('program')}
-                      aria-label={t('tripDetail.notebook.backToProgram')}
-                      title={t('tripDetail.notebook.backToProgram')}
-                      className="hidden lg:flex w-10 h-10 items-center justify-center rounded-xl text-gray-400 hover:text-primary hover:bg-subtle transition-colors cursor-pointer"
-                    >
-                      <X size={20} strokeWidth={2.25} />
-                    </button>
                   </div>
                   <div className="px-5 sm:px-10 pb-8 sm:pb-10">
                     {view === 'packing' && (
-                      <PackingTool items={packingList} isViewer={isViewer} onAdd={addPackingItem} onToggle={togglePackingItem} onDelete={deletePackingItem} />
+                      <PackingTool items={packingList} members={members} isViewer={isViewer} onAdd={addPackingItem} onToggle={togglePackingItem} onDelete={deletePackingItem} />
                     )}
                     {view === 'documents' && (
-                      <NotesTool documents={documents} isViewer={isViewer} onAdd={addDocument} onUpdate={updateDocument} onDelete={deleteDocument} />
+                      <NotesTool documents={documents} members={members} isViewer={isViewer} onAdd={addDocument} onUpdate={updateDocument} onDelete={deleteDocument} />
                     )}
                   </div>
                 </div>

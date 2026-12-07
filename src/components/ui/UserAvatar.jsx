@@ -23,6 +23,7 @@ const UserAvatar = ({ user, size = "md", className = "" }) => {
   };
 
   const sizeClasses = {
+    xs: "w-6 h-6 text-[9px]",
     sm: "w-8 h-8 text-[11px]",
     md: "w-10 h-10 text-xs",
     lg: "w-14 h-14 text-base",
@@ -30,6 +31,7 @@ const UserAvatar = ({ user, size = "md", className = "" }) => {
   };
 
   const iconSizes = {
+    xs: 12,
     sm: 14,
     md: 18,
     lg: 24,

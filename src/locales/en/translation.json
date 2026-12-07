@@ -830,7 +830,11 @@
     "moveToTrash": "Move to trash",
     "planned": "{{done}}/{{total}} days planned",
     "packed": "Packed {{done}}/{{total}}",
-    "empty": "No plan yet"
+    "empty": "No plan yet",
+    "sharedWithYou": "Shared by {{name}}",
+    "sharedByYou": "Shared · {{count}}",
+    "sharedByYouLong_one": "Shared with {{count}} person",
+    "sharedByYouLong_other": "Shared with {{count}} people"
   },
   "shareModal": {
     "title": "Share Trip",
@@ -1012,7 +1016,8 @@
     "viewerBanner": "You're viewing this trip in read-only mode. You cannot make changes.",
     "roles": {
       "viewer": "Viewer",
-      "editor": "Editor"
+      "editor": "Editor",
+      "owner": "Owner"
     },
     "exportPdf": "Export PDF",
     "notebook": {
@@ -1060,7 +1065,29 @@
       "saveEdit": "Save",
       "cancelEdit": "Cancel",
       "linkTitle": "Link label",
-      "linkUrl": "Link address"
+      "linkUrl": "Link address",
+      "emptyStates": {
+        "packingTitle": "What to bring?",
+        "packingText": "Tick things off as you pack. Start with what people forget most.",
+        "packingViewer": "Nobody has started the packing list yet.",
+        "packingSuggestions": [
+          "Passport / ID",
+          "Charger",
+          "Power bank",
+          "Medication",
+          "Plug adapter",
+          "Rain jacket"
+        ],
+        "notesTitle": "Everything important in one place",
+        "notesText": "Tickets, bookings or the key box code. So everyone finds it when they need it.",
+        "notesViewer": "No links or notes yet.",
+        "notesSuggestions": [
+          "Flights",
+          "Accommodation",
+          "Tickets",
+          "Insurance"
+        ]
+      }
     },
     "dates": {
       "edit": "Change dates",
@@ -1075,7 +1102,22 @@
       "confirmTitle": "Shorten the trip?",
       "confirm": "Change dates",
       "pickEnd": "From {{date}}, now pick the last day"
-    }
+    },
+    "myRole": {
+      "owner": "You're the owner",
+      "editor": "You're an editor",
+      "viewer": "You're a viewer"
+    },
+    "pdfButton": "PDF",
+    "members": {
+      "count_one": "{{count}} person",
+      "count_other": "{{count}} people",
+      "title": "Who's going",
+      "you": "you",
+      "manage": "Manage sharing",
+      "open": "See who's going"
+    },
+    "author": "Added by {{name}}"
   },
   "pdf": {
     "travelPlan": "Travel plan",
@@ -1169,7 +1211,10 @@
     "delete": {
       "title": "Delete trip"
     },
-    "trash": "Trash"
+    "trash": "Trash",
+    "emptyStates": {
+      "clear": "Clear filters"
+    }
   },
   "map": {
     "title": "My map",
@@ -1482,6 +1527,29 @@
       "relabel": "Just change currency",
       "converted": "The trip is now in {{currency}}, amounts converted",
       "changed": "Trip currency changed to {{currency}}"
+    },
+    "payer": {
+      "paidBy": "Paid by {{name}}",
+      "paidByYou": "You paid"
+    },
+    "mine": {
+      "title": "Your balance",
+      "owe": "You owe {{amount}}",
+      "getBack": "You get back {{amount}}",
+      "settled": "You're settled up",
+      "payTo": "Who to pay",
+      "receiveFrom": "Who pays you",
+      "tripTotal": "Trip total",
+      "youPaid": "You paid",
+      "yourShare": "Your share",
+      "hint": "Your share is the sum of your parts of all shared expenses."
+    },
+    "emptyStates": {
+      "title": "How much will the trip cost?",
+      "text": "Add the first expense. Journeo splits it between you and works out who owes whom.",
+      "viewer": "No expenses yet.",
+      "noResultsTitle": "Nothing found",
+      "clear": "Clear filters"
     }
   },
   "statistics": {
@@ -1842,7 +1910,11 @@
       "tripJoined": "{{name}} joined your trip “{{trip}}”."
     },
     "deletedUser": "Deleted user",
-    "deletedTrip": "a deleted trip"
+    "deletedTrip": "a deleted trip",
+    "emptyStates": {
+      "text": "When someone invites you to a trip or sends a friend request, it shows up here.",
+      "invite": "Invite friends"
+    }
   },
   "friendProfile": {
     "loading": "Loading profile...",
@@ -1875,6 +1947,9 @@
       "accepted": "Friendship accepted!",
       "declined": "Request declined.",
       "removed": "Friend removed."
+    },
+    "emptyStates": {
+      "plan": "Plan a trip"
     }
   },
   "addFriendInvite": {
@@ -2657,7 +2732,10 @@
     "deletedForever": "Trip permanently deleted",
     "emptied": "Trash emptied",
     "loadError": "Failed to load trash.",
-    "error": "Something went wrong."
+    "error": "Something went wrong.",
+    "emptyStates": {
+      "back": "Back to My trips"
+    }
   },
   "cookies": {
     "title": "Cookies & privacy",

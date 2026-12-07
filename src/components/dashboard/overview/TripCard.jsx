@@ -10,6 +10,7 @@ import { formatTripRange, tripStatus, tripStatusLabel, TRIP_STATUS_CHIP, TRIP_ST
 import { normalize } from '../../../utils/fuzzy';
 import { hasCover } from '../../../utils/media';
 import CoverImage from '../../ui/CoverImage';
+import UserAvatar from '../../ui/UserAvatar';
 import { formatCurrencyShort } from '../../../utils/currency';
 
 /**
@@ -102,7 +103,11 @@ const TripCard = ({
   const statusLabel = tripStatusLabel(trip, t);
   const range = formatTripRange(trip, i18n.language);
   const days = t('allTrips.dayCount', { count: tripDayCount(trip) });
+  // Sdílený se mnou (jsem editor/divák) vs. můj výlet, který sdílím s dalšími.
   const shared = trip.role === 'editor' || trip.role === 'viewer';
+  const members = trip.members || [];
+  const owner = members.find((m) => m.role === 'owner');
+  const sharingWith = trip.role === 'owner' ? members.length - 1 : 0;
   const withCover = hasCover(trip);
   const canDelete = Boolean(onDeleteTrip) && (!trip.role || trip.role === 'owner');
 
@@ -116,7 +121,6 @@ const TripCard = ({
     plannedDays > 0 && { key: 'plan', Icon: NotebookText, text: t('tripCard.planned', { done: plannedDays, total: totalDays }) },
     packing.length > 0 && { key: 'packing', Icon: PackageOpen, text: t('tripCard.packed', { done: packed, total: packing.length }) },
     spent > 0 && { key: 'spent', Icon: Wallet, text: formatCurrencyShort(spent, trip.currency, i18n.language) },
-    shared && { key: 'shared', Icon: Users, text: t('allTrips.shared') },
     trip.role === 'owner' && trip.likes > 0 && { key: 'likes', Icon: Heart, text: String(trip.likes) },
   ].filter(Boolean);
 
@@ -160,8 +164,16 @@ const TripCard = ({
               {trip.isSample && (
                 <span className="shrink-0 px-1.5 py-0.5 rounded-md bg-active text-[11px] font-semibold text-active">{t('guest.sample.short')}</span>
               )}
-              {shared && (
-                <Users size={14} strokeWidth={2} className="shrink-0 text-gray-400 dark:text-white/40" aria-label={t('allTrips.shared')} />
+              {shared && (owner ? (
+                <span className="shrink-0 inline-flex" title={t('tripCard.sharedWithYou', { name: owner.first_name })}>
+                  <UserAvatar user={owner} size="xs" className="!w-5 !h-5 text-[8px]" />
+                  <span className="sr-only">{t('tripCard.sharedWithYou', { name: owner.first_name })}</span>
+                </span>
+              ) : (
+                <Users size={14} strokeWidth={2} className="shrink-0 text-editor" aria-label={t('allTrips.shared')} />
+              ))}
+              {sharingWith > 0 && (
+                <Users size={14} strokeWidth={2} className="shrink-0 text-gray-400 dark:text-white/40" aria-label={t('tripCard.sharedByYouLong', { count: sharingWith })} />
               )}
             </span>
             <span className="flex items-center gap-1.5 mt-0.5 text-[12px] font-medium text-muted min-w-0">
@@ -209,10 +221,24 @@ const TripCard = ({
               </span>
             </div>
           )}
-          <span className={`absolute right-4 top-4 inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full shadow-sm ${TRIP_STATUS_CHIP[status]}`}>
-            {status === 'ongoing' && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />}
-            {statusLabel}
-          </span>
+          <div className="absolute right-4 top-4 left-4 flex flex-wrap justify-end items-center gap-1.5">
+            {shared && (
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold pl-0.5 pr-2.5 py-0.5 rounded-full shadow-sm bg-editor text-editor max-w-full">
+                {owner ? <UserAvatar user={owner} size="xs" className="!w-[18px] !h-[18px] text-[7px] !border" /> : <Users size={12} strokeWidth={2.5} className="ml-2" aria-hidden="true" />}
+                <span className="truncate">{t('tripCard.sharedWithYou', { name: owner?.first_name || '' }).trim()}</span>
+              </span>
+            )}
+            {sharingWith > 0 && (
+              <span title={t('tripCard.sharedByYouLong', { count: sharingWith })} className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full shadow-sm bg-white/90 dark:bg-black/60 text-secondary">
+                <Users size={12} strokeWidth={2.5} aria-hidden="true" />
+                {t('tripCard.sharedByYou', { count: sharingWith })}
+              </span>
+            )}
+            <span className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full shadow-sm ${TRIP_STATUS_CHIP[status]}`}>
+              {status === 'ongoing' && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />}
+              {statusLabel}
+            </span>
+          </div>
         </div>
 
         <div className="flex-1 flex flex-col px-6 pt-5 pb-6">

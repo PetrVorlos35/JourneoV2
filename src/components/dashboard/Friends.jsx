@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
 import { useDialog } from '../ui/DialogModal';
+import EmptyState from '../ui/EmptyState';
 import UserAvatar from '../ui/UserAvatar';
 import { FriendsSkeleton, SuggestionSkeletonItems } from '../ui/Skeletons';
 import { useCurrency } from '../../contexts/CurrencyContext';
@@ -85,6 +86,15 @@ const CardMenu = ({ label, onRemove, busy, t }) => {
 };
 
 // ── Pasová karta přítele ──────────────────────────────────────
+// Barevné pruhy karet přátel (podle id, ať má každý svou stálou barvu).
+const BANDS = [
+  'bg-gradient-to-br from-sky-100 to-indigo-100 dark:from-sky-500/15 dark:to-indigo-500/15',
+  'bg-gradient-to-br from-rose-100 to-orange-100 dark:from-rose-500/15 dark:to-orange-500/15',
+  'bg-gradient-to-br from-emerald-100 to-teal-100 dark:from-emerald-500/15 dark:to-teal-500/15',
+  'bg-gradient-to-br from-violet-100 to-fuchsia-100 dark:from-violet-500/15 dark:to-fuchsia-500/15',
+  'bg-gradient-to-br from-amber-100 to-lime-100 dark:from-amber-500/15 dark:to-lime-500/15',
+];
+
 const FriendCard = ({ friend, balance, onRemove, busy, t, i18n, currency }) => {
   const name = displayName(friend);
   const shared = friend.shared || { trips: 0, days: 0, countries: [], nextTrip: null };
@@ -95,40 +105,45 @@ const FriendCard = ({ friend, balance, onRemove, busy, t, i18n, currency }) => {
   const nextIn = next ? daysUntil(next.startDate) : null;
   const money = (v) => formatCurrencyShort(v, currency, i18n.language);
 
+  const band = BANDS[Number(friend.id) % BANDS.length];
+
   return (
-    <article className="bg-page border border-default rounded-page shadow-page p-5 sm:p-6 flex flex-col">
-      <div className="flex items-start gap-3.5">
-        <UserAvatar user={friend} size="lg" />
-        <div className="flex-1 min-w-0 pt-1">
-          <h3 className="text-[18px] font-bold tracking-tight text-primary truncate">
-            <Link to={`/dashboard/profile/${friend.id}`} className={`hover:underline underline-offset-4 decoration-2 decoration-blue-500/40 rounded-control ${focusRing}`}>
-              {name}
-            </Link>
-          </h3>
-          <p className="text-[13px] font-medium text-muted truncate">{friend.bio || friend.email}</p>
+    <article className="bg-page border border-default rounded-page shadow-page overflow-hidden flex flex-col">
+      {/* Profilová hlavička: barevný pruh, přes něj velká profilovka */}
+      <div className={`relative h-20 ${band}`}>
+        <div className="absolute right-3 top-3">
+          <CardMenu label={t('friends.card.menu', { name })} onRemove={() => onRemove(friend.id, friend.first_name || t('friends.defaultName'))} busy={busy} t={t} />
         </div>
-        <CardMenu label={t('friends.card.menu', { name })} onRemove={() => onRemove(friend.id, friend.first_name || t('friends.defaultName'))} busy={busy} t={t} />
       </div>
+      <div className="px-5 sm:px-6 pb-5 sm:pb-6 flex-1 flex flex-col">
+        <Link to={`/dashboard/profile/${friend.id}`} tabIndex={-1} aria-hidden="true" className="-mt-10 self-start rounded-full ring-4 ring-[var(--color-bg-page)]">
+          <UserAvatar user={friend} size="xl" />
+        </Link>
+        <h3 className="mt-3 text-[20px] font-bold tracking-tight text-primary truncate">
+          <Link to={`/dashboard/profile/${friend.id}`} className={`hover:underline underline-offset-4 decoration-2 decoration-blue-500/40 rounded-control ${focusRing}`}>
+            {name}
+          </Link>
+        </h3>
+        {friend.bio && <p className="mt-0.5 text-[14px] font-medium text-secondary line-clamp-2">{friend.bio}</p>}
+        {since && <p className="mt-1 text-[12px] font-medium text-muted">{t('friends.card.since', { date: since })}</p>}
 
-      {since && <p className="mt-3 text-[12px] font-medium text-muted">{t('friends.card.since', { date: since })}</p>}
-
-      <dl className="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-dashed border-strong">
-        {[
-          ['trips', shared.trips],
-          ['countries', shared.countries.length],
-          ['days', shared.days],
-        ].map(([key, value]) => (
-          <div key={key} className="min-w-0 flex flex-col">
-            <dt className="order-last mt-1.5 text-[12px] font-medium leading-tight text-muted">{t(`friends.card.${key}`, { count: value })}</dt>
-            <dd className={`text-[30px] font-bold leading-none tracking-tight tabular-nums ${value ? 'text-primary' : 'text-placeholder'}`}>{value}</dd>
-          </div>
-        ))}
-      </dl>
-      {shared.countries.length > 0 && (
-        <p className="mt-3 text-[18px] leading-none tracking-[0.12em] truncate" aria-hidden="true">
-          {shared.countries.slice(0, 10).map(countryFlag).join('')}
-        </p>
-      )}
+        <dl className="grid grid-cols-3 mt-4 rounded-2xl bg-field divide-x divide-gray-200/70 dark:divide-white/10">
+          {[
+            ['trips', shared.trips],
+            ['countries', shared.countries.length],
+            ['days', shared.days],
+          ].map(([key, value]) => (
+            <div key={key} className="min-w-0 flex flex-col items-center text-center py-3 px-1">
+              <dt className="order-last mt-1 text-[12px] font-medium leading-tight text-muted truncate max-w-full">{t(`friends.card.${key}`, { count: value })}</dt>
+              <dd className={`text-[22px] font-bold leading-none tracking-tight tabular-nums ${value ? 'text-primary' : 'text-placeholder'}`}>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {shared.countries.length > 0 && (
+          <p className="mt-3 text-[18px] leading-none tracking-[0.12em] truncate" aria-hidden="true">
+            {shared.countries.slice(0, 10).map(countryFlag).join('')}
+          </p>
+        )}
 
       {/* Příští společný výlet — řádek oddělený linkou, ne karta v kartě */}
       <div className="mt-4 pt-4 border-t border-subtle">
@@ -178,26 +193,15 @@ const FriendCard = ({ friend, balance, onRemove, busy, t, i18n, currency }) => {
           {t('friends.card.profile')} <ArrowRight size={15} strokeWidth={2.5} aria-hidden="true" />
         </Link>
       </div>
+      </div>
     </article>
   );
 };
 
-// ── Pozvánka (poslední karta / prázdný stav) ─────────────────
-const InviteCard = ({ inviteUrl, onCopy, copied, onRegenerate, regenerating, empty, t }) => (
-  <section
-    aria-labelledby="friends-invite"
-    className={`rounded-page border-[1.5px] border-dashed border-strong bg-page/50 p-5 sm:p-6 flex flex-col justify-center ${empty ? 'md:col-span-2 xl:col-span-3 items-center text-center py-12' : ''}`}
-  >
-    <span className="w-14 h-14 rounded-full border-[1.5px] border-dashed border-strong text-icon-muted flex items-center justify-center">
-      <UserPlus size={22} strokeWidth={2} aria-hidden="true" />
-    </span>
-    <h3 id="friends-invite" className="mt-4 text-[18px] font-bold tracking-tight text-primary">
-      {empty ? t('friends.inviteCard.emptyTitle') : t('friends.inviteCard.title')}
-    </h3>
-    <p className={`mt-1.5 text-[13px] font-medium leading-relaxed text-muted ${empty ? 'max-w-[46ch]' : ''}`}>
-      {empty ? t('friends.inviteCard.emptyDescription') : t('friends.inviteCard.description')}
-    </p>
-    <div className={`mt-4 flex items-center gap-2 w-full ${empty ? 'max-w-md' : ''}`}>
+// ── Pozvánka: odkaz ke zkopírování (karta za přáteli i prázdný stav) ──
+const InviteLink = ({ inviteUrl, onCopy, copied, onRegenerate, regenerating, empty, t }) => (
+  <>
+    <div className={`flex items-center gap-2 w-full ${empty ? 'max-w-md' : ''}`}>
       <p className="flex-1 min-w-0 h-11 leading-[42px] px-3.5 rounded-control bg-page border border-default text-[13px] font-medium text-secondary truncate select-all text-left" title={inviteUrl || undefined}>
         {inviteUrl ? inviteUrl.replace(/^https?:\/\//, '') : '…'}
       </p>
@@ -215,8 +219,38 @@ const InviteCard = ({ inviteUrl, onCopy, copied, onRegenerate, regenerating, emp
       <RefreshCw size={13} strokeWidth={2.5} className={regenerating ? 'animate-spin motion-reduce:animate-none' : ''} aria-hidden="true" />
       {t('friends.invite.regenerate')}
     </button>
-  </section>
+  </>
 );
+
+const InviteCard = (props) => {
+  const { empty, t } = props;
+  if (empty) {
+    return (
+      <section aria-labelledby="friends-invite" className="w-full max-w-lg mx-auto">
+        <EmptyState
+          icon={UserPlus}
+          titleId="friends-invite"
+          title={t('friends.inviteCard.emptyTitle')}
+          description={t('friends.inviteCard.emptyDescription')}
+        >
+          <InviteLink {...props} />
+        </EmptyState>
+      </section>
+    );
+  }
+  return (
+    <section aria-labelledby="friends-invite" className="rounded-page bg-field border border-default p-5 sm:p-6 flex flex-col justify-center">
+      <span className="w-12 h-12 rounded-full bg-active text-accent flex items-center justify-center">
+        <UserPlus size={22} strokeWidth={2} aria-hidden="true" />
+      </span>
+      <h3 id="friends-invite" className="mt-5 text-[18px] font-bold tracking-tight text-primary">{t('friends.inviteCard.title')}</h3>
+      <p className="mt-1.5 text-[13px] font-medium leading-relaxed text-muted">{t('friends.inviteCard.description')}</p>
+      <div className="mt-4 flex flex-col">
+        <InviteLink {...props} />
+      </div>
+    </section>
+  );
+};
 
 // Host (zkušební režim) přátele nemá — místo stránky nabídka registrace.
 const Friends = () => {
@@ -455,7 +489,7 @@ const FriendsPage = () => {
   };
 
   return (
-    <div className="w-full pb-16">
+    <div className={`w-full pb-16 ${friends.length === 0 && !loadError ? 'flex-1 flex flex-col' : ''}`}>
       {ModalPortal}
 
       {/* Hlavička: souhrn vlevo, hledání + pozvání vpravo */}
@@ -579,8 +613,21 @@ const FriendsPage = () => {
           </button>
         </div>
       ) : (
-        <section aria-labelledby="friends-list">
+        <section aria-labelledby="friends-list" className={friends.length === 0 ? 'flex-1 flex flex-col' : ''}>
           <h2 id="friends-list" className="sr-only">{t('friends.listTitle')}</h2>
+          {friends.length === 0 ? (
+            <div className="flex-1 flex items-center justify-center py-12">
+              <InviteCard
+                inviteUrl={inviteUrl}
+                onCopy={handleCopyInvite}
+                copied={linkCopied}
+                onRegenerate={handleRegenerateInvite}
+                regenerating={isRegeneratingLink}
+                empty
+                t={t}
+              />
+            </div>
+          ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             {friends.map(friend => (
               <FriendCard
@@ -600,10 +647,10 @@ const FriendsPage = () => {
               copied={linkCopied}
               onRegenerate={handleRegenerateInvite}
               regenerating={isRegeneratingLink}
-              empty={friends.length === 0}
               t={t}
             />
           </div>
+          )}
         </section>
       )}
     </div>

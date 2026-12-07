@@ -202,10 +202,12 @@ CREATE TABLE IF NOT EXISTS trip_packing_items (
     trip_id INT UNSIGNED NOT NULL,
     text VARCHAR(255) NOT NULL,
     checked TINYINT(1) DEFAULT 0,
+    created_by INT UNSIGNED NULL DEFAULT NULL COMMENT 'Kdo položku přidal (NULL = neznámý)',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     INDEX idx_packing_trip (trip_id),
-    FOREIGN KEY (trip_id) REFERENCES trips(id) ON DELETE CASCADE
+    FOREIGN KEY (trip_id) REFERENCES trips(id) ON DELETE CASCADE,
+    CONSTRAINT fk_packing_created_by FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
@@ -215,10 +217,12 @@ CREATE TABLE IF NOT EXISTS trip_documents (
     trip_id INT UNSIGNED NOT NULL,
     title VARCHAR(255) NOT NULL,
     content TEXT NOT NULL,
+    created_by INT UNSIGNED NULL DEFAULT NULL COMMENT 'Kdo odkaz/poznámku přidal (NULL = neznámý)',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     INDEX idx_documents_trip (trip_id),
-    FOREIGN KEY (trip_id) REFERENCES trips(id) ON DELETE CASCADE
+    FOREIGN KEY (trip_id) REFERENCES trips(id) ON DELETE CASCADE,
+    CONSTRAINT fk_documents_created_by FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 

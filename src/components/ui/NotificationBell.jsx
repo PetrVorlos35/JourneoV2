@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
 import { NotificationListSkeleton } from './Skeletons';
+import EmptyState from './EmptyState';
 
 const notifIcons = {
   FRIEND_REQUEST: UserPlus,
@@ -172,10 +173,22 @@ const NotificationBell = ({ placement = 'right' }) => {
               {loading ? (
                 <NotificationListSkeleton />
               ) : notifications.length === 0 ? (
-                <div className="py-12 text-center">
-                  <Bell size={28} className="mx-auto text-gray-300 dark:text-gray-600 mb-3" />
-                  <p className="text-muted text-[14px] font-bold">{t('notifications.empty')}</p>
-                </div>
+                <EmptyState
+                  size="compact"
+                  surface="page"
+                  icon={Bell}
+                  title={t('notifications.empty')}
+                  description={t('notifications.emptyStates.text')}
+                  className="py-8 px-4"
+                >
+                  <button
+                    type="button"
+                    onClick={() => { setIsOpen(false); navigate('/dashboard/friends'); }}
+                    className="inline-flex items-center gap-1.5 min-h-10 px-4 rounded-xl bg-active text-active text-[13px] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                  >
+                    <UserPlus size={15} strokeWidth={2.5} aria-hidden="true" /> {t('notifications.emptyStates.invite')}
+                  </button>
+                </EmptyState>
               ) : (
                 notifications.map(n => {
                   const Icon = notifIcons[n.type] || Bell;

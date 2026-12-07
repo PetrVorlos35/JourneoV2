@@ -177,6 +177,7 @@ router.post('/check-email', checkEmailLimiter, async (req, res) => {
 router.post('/register', async (req, res) => {
   try {
     const { email, password, first_name, last_name } = req.body;
+    const language = req.body?.language === 'en' ? 'en' : 'cs';
 
     if (!email || !password) {
       return res.status(400).json({ error: 'E-mail a heslo jsou povinné.' });
@@ -229,8 +230,8 @@ router.post('/register', async (req, res) => {
 
       // Create default settings
       await pool.query(
-        'INSERT INTO user_settings (user_id, theme, currency) VALUES (?, ?, ?)',
-        [result.insertId, 'light', 'CZK']
+        'INSERT INTO user_settings (user_id, theme, currency, language) VALUES (?, ?, ?, ?)',
+        [result.insertId, 'light', language === 'en' ? 'EUR' : 'CZK', language]
       );
     }
 
@@ -425,6 +426,7 @@ const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE
 router.post('/google', async (req, res) => {
   try {
     const { access_token } = req.body;
+    const language = req.body?.language === 'en' ? 'en' : 'cs';
 
     if (!access_token) {
       return res.status(400).json({ error: 'Chybí access_token.' });
@@ -534,8 +536,8 @@ router.post('/google', async (req, res) => {
       isNew = true;
 
       await pool.query(
-        'INSERT INTO user_settings (user_id, theme, currency) VALUES (?, ?, ?)',
-        [userId, 'light', 'CZK']
+        'INSERT INTO user_settings (user_id, theme, currency, language) VALUES (?, ?, ?, ?)',
+        [userId, 'light', language === 'en' ? 'EUR' : 'CZK', language]
       );
 
       // Nový účet přes Google dostane rovnou svou fotku jako profilovku
