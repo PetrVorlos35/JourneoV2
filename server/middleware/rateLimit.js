@@ -221,3 +221,16 @@ export const importLimiter = rateLimit({
   keyGenerator: (req) => `u${req.userId}`,
   message: { error: 'Příliš mnoho importů. Zkuste to prosím za chvíli.' },
 });
+
+// ── Nahrávání fotek (profilovka, obálka) ────────────────────
+// Každé nahrání zpracovává sharp a zapisuje na disk, proto vlastní strop
+// na uživatele, přes DB.
+export const uploadLimiter = rateLimit({
+  ...common,
+  windowMs: 60 * 60 * 1000, // 1 hodina
+  max: 30, // max 30 nahrání / hodinu / uživatel
+  store: new DbRateStore('upload'),
+  keyGenerator: (req) => `u${req.userId}`,
+  skip: (req) => req.method !== 'POST',
+  handler: tooManyAttempts('nahrajte fotku'),
+});

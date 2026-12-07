@@ -19,7 +19,7 @@ router.get('/', async (req, res) => {
     const userId = req.userId;
 
     const [rows] = await pool.query(
-      `SELECT u.id, u.first_name, u.last_name, u.email, u.avatar_url, u.bio, f.created_at AS friendsSince
+      `SELECT u.id, u.first_name, u.last_name, u.email, u.avatar_url, u.avatar_image, u.bio, f.created_at AS friendsSince
        FROM friendships f
        JOIN users u ON (u.id = CASE WHEN f.requester_id = ? THEN f.addressee_id ELSE f.requester_id END)
        WHERE f.status = 'ACCEPTED'
@@ -109,7 +109,7 @@ router.get('/requests', async (req, res) => {
     const userId = req.userId;
 
     const [rows] = await pool.query(
-      `SELECT f.id AS friendshipId, u.id, u.first_name, u.last_name, u.email, u.avatar_url, u.bio, f.created_at
+      `SELECT f.id AS friendshipId, u.id, u.first_name, u.last_name, u.email, u.avatar_url, u.avatar_image, u.bio, f.created_at
        FROM friendships f
        JOIN users u ON u.id = f.requester_id
        WHERE f.addressee_id = ? AND f.status = 'PENDING'
@@ -351,7 +351,7 @@ router.get('/search', async (req, res) => {
     const nameMatch = `(u.first_name LIKE ? OR u.last_name LIKE ? OR CONCAT(u.first_name, ' ', u.last_name) LIKE ?)`;
 
     const [rows] = await pool.query(
-      `SELECT u.id, u.first_name, u.last_name, u.email, u.avatar_url, u.bio,
+      `SELECT u.id, u.first_name, u.last_name, u.email, u.avatar_url, u.avatar_image, u.bio,
               f.status AS raw_status, f.requester_id
        FROM users u
        LEFT JOIN friendships f ON (f.requester_id = ? AND f.addressee_id = u.id) OR (f.requester_id = u.id AND f.addressee_id = ?)
@@ -376,6 +376,7 @@ router.get('/search', async (req, res) => {
         // E-mail jen přátelům, nebo když ho hledající sám zadal celý.
         email: isEmailQuery || status === 'ACCEPTED' ? u.email : null,
         avatar_url: u.avatar_url,
+        avatar_image: u.avatar_image,
         bio: u.bio,
         friendshipStatus: status,
       };
@@ -467,7 +468,7 @@ router.get('/invite/:token', async (req, res) => {
     const { token } = req.params;
 
     const [[inviter]] = await pool.query(
-      'SELECT id, first_name, last_name, avatar_url, bio FROM users WHERE invite_token = ?',
+      'SELECT id, first_name, last_name, avatar_url, avatar_image, bio FROM users WHERE invite_token = ?',
       [token]
     );
 

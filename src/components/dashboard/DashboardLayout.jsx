@@ -15,6 +15,7 @@ import NotificationBell from '../ui/NotificationBell';
 import JourneoLogo from '../../assets/Journeo_whitelogo.png';
 import JourneoLogoDark from '../../assets/Journeo_blacklogo.png';
 import UserAvatar from '../ui/UserAvatar';
+import CoverImage from '../ui/CoverImage';
 import VersionBadge from '../ui/VersionBadge';
 import MobileTabBar from './MobileTabBar';
 import { getDashboardNavItems, MOBILE_PRIMARY_PATHS } from './navItems';
@@ -517,7 +518,8 @@ const DashboardLayout = ({ children, onOpenCreateModal, trips = [] }) => {
                 <span className="block text-[26px] font-bold leading-none tracking-tight tabular-nums text-primary">{nextTripCount.value}</span>
                 <span className="block mt-1 text-[11px] font-medium leading-tight text-muted">{nextTripCount.unit}</span>
               </span>
-              <span className="min-w-0 text-[14px] font-semibold leading-snug text-primary line-clamp-2">{nextTrip.title}</span>
+              <span className="min-w-0 flex-1 text-[14px] font-semibold leading-snug text-primary line-clamp-2">{nextTrip.title}</span>
+              <CoverImage trip={nextTrip} sizes="80px" className="shrink-0 w-10 h-10 rounded-xl" />
             </Link>
           )}
         </aside>

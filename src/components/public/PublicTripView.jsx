@@ -16,6 +16,7 @@ import JourneoLogoWhite from '../../assets/Journeo_whitelogo.png';
 import JourneoLogoBlack from '../../assets/Journeo_blacklogo.png';
 import LandingLanguageSwitcher from '../LandingLanguageSwitcher';
 import UserAvatar from '../ui/UserAvatar';
+import CoverImage from '../ui/CoverImage';
 import Skeleton from '../ui/Skeleton';
 import useForceLightTheme from '../../hooks/useForceLightTheme';
 import { track } from '../../utils/analytics';
@@ -252,6 +253,7 @@ const PublicTripView = () => {
 
           {/* ── Header ── */}
           <div className="mb-6 lg:mb-12">
+            <CoverImage trip={trip} eager sizes="(min-width: 1280px) 1216px, 100vw" className="h-[160px] sm:h-[260px] rounded-[1.75rem] mb-6 lg:mb-8" />
             {ownerName && (
               <div className="flex items-center gap-2.5 mb-4">
                 <UserAvatar user={owner} size="sm" />

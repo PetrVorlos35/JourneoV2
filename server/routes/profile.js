@@ -55,7 +55,7 @@ router.get('/:userId', async (req, res) => {
 
     // Fetch user profile
     const [users] = await pool.query(
-      'SELECT id, first_name, last_name, email, avatar_url, bio, created_at FROM users WHERE id = ?',
+      'SELECT id, first_name, last_name, email, avatar_url, avatar_image, bio, created_at FROM users WHERE id = ?',
       [targetUserId]
     );
 
@@ -66,6 +66,7 @@ router.get('/:userId', async (req, res) => {
     // Fetch user's trips (basic info only, no sub-data)
     const [trips] = await pool.query(
       `SELECT t.id, t.title, DATE_FORMAT(t.start_date, '%Y-%m-%d') AS startDate, DATE_FORMAT(t.end_date, '%Y-%m-%d') AS endDate, t.created_at AS createdAt,
+         t.cover_image AS coverImage, t.cover_focus_x AS coverFocusX, t.cover_focus_y AS coverFocusY,
               COALESCE(SUM(CASE WHEN v.value = 1 THEN 1 ELSE 0 END), 0) AS likes
        FROM trips t
        LEFT JOIN votes v ON v.trip_id = t.id
@@ -142,7 +143,7 @@ router.get('/:userId/trip/:tripId', async (req, res) => {
 
     // Verify trip belongs to the target user
     const [trips] = await pool.query(
-      "SELECT id, title, DATE_FORMAT(start_date, '%Y-%m-%d') AS startDate, DATE_FORMAT(end_date, '%Y-%m-%d') AS endDate, created_at AS createdAt FROM trips WHERE id = ? AND user_id = ? AND deleted_at IS NULL",
+      "SELECT id, title, DATE_FORMAT(start_date, '%Y-%m-%d') AS startDate, DATE_FORMAT(end_date, '%Y-%m-%d') AS endDate, created_at AS createdAt, cover_image AS coverImage, cover_focus_x AS coverFocusX, cover_focus_y AS coverFocusY FROM trips WHERE id = ? AND user_id = ? AND deleted_at IS NULL",
       [tripId, targetUserId]
     );
 
@@ -155,7 +156,7 @@ router.get('/:userId/trip/:tripId', async (req, res) => {
     const [[voteScore], [userVote], [owner]] = await Promise.all([
       pool.query('SELECT COUNT(*) AS likes FROM votes WHERE trip_id = ? AND value = 1', [tripId]),
       pool.query('SELECT value FROM votes WHERE user_id = ? AND trip_id = ?', [currentUserId, tripId]),
-      pool.query('SELECT id, first_name, last_name, avatar_url FROM users WHERE id = ?', [targetUserId]),
+      pool.query('SELECT id, first_name, last_name, avatar_url, avatar_image FROM users WHERE id = ?', [targetUserId]),
     ]);
     const meta = {
       owner: owner[0],

@@ -3,6 +3,43 @@
 All notable changes to Journeo are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.9.0] – 2026-12-07
+
+Announced in the app as v1.9 (it also announces the 1.8.1 guest trial and
+trip reminder, plus the 2026-11/12 security and UX fixes).
+
+### Added — Profile photos and trip covers
+
+- **Storage** — files on disk under `MEDIA_ROOT` (VPS `/var/lib/journeo/media`,
+  served by Caddy at `/media/*`, immutable cache; dev: Express static), random
+  22-char keys, a new key on every change. Migration `016_media.sql` (run
+  before deploy): `users.avatar_image`, `users.google_picture`,
+  `trips.cover_image`, `cover_focus_x/y`; Google URLs move out of `avatar_url`,
+  which now only holds preset ids.
+- **Processing** (`server/lib/media.js`, sharp) — EXIF rotation, all metadata
+  stripped, WebP output; avatar 512 px (+256 px JPEG for OG), cover 2400/1200
+  px + 1200×630 `-og.jpg` following the focus point. 10 MB, 40 Mpx, JPEG/PNG/
+  WebP/AVIF; HEIC rejected. Client downscales to 2560 px.
+- **API** — `POST/DELETE /api/profile/avatar`, `POST /api/profile/avatar/google`,
+  `POST/PATCH/DELETE /api/trips/:id/cover` (owner/editor). Guests blocked,
+  `uploadLimiter` 30/hour. New Google accounts get their photo imported.
+- **Cleanup** — trip copies share the cover key; files are deleted when nothing
+  references them (replace, trash purge, account deletion) and the nightly
+  purge-trash cron sweeps orphans older than 1 hour.
+- **UI** — avatar crop dialog (react-easy-crop), "Vlastní fotka" in Settings
+  with drag & drop and Google import; `TripCover` banner with Notion-style
+  reposition; covers on trip cards, hero card, sidebar next trip, public/
+  read-only/invite views, PDF title page and OG images.
+- Events `avatar_uploaded`, `avatar_removed`, `cover_added`, `cover_changed`,
+  `cover_repositioned`, `cover_removed`. Privacy policy updated (effective
+  7 December 2026). Daily backup also uploads a media tarball when it changes.
+
+### Changed
+
+- Desktop trip cards: cover or tinted band on top, planning facts (days
+  planned, packed, spent, shared, likes), delete moved to an always-visible
+  "…" menu (owner only); footer with "Otevřít" and hover trash removed.
+
 ## [1.8.1] – 2026-11-02
 
 Not announced in the app (no release notes, `APP_VERSION` stays 1.8) — it only

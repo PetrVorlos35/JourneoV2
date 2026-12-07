@@ -4,6 +4,7 @@ import { Buffer } from 'node:buffer';
 import pool from '../config/db.js';
 import { GUEST_GRACE_DAYS } from '../lib/guest.js';
 import { sendDueReminders } from '../lib/tripReminders.js';
+import { sweepOrphans } from '../lib/media.js';
 
 const router = Router();
 
@@ -57,8 +58,15 @@ router.get('/purge-trash', async (req, res) => {
           OR last_seen < NOW() - INTERVAL 90 DAY`
     );
 
+    // Fotky, na které už nic neodkazuje (smazané výlety, účty, hosté).
+    const mediaPurged = await sweepOrphans().catch((err) => {
+      console.warn('Media sweep failed:', err.message);
+      return null;
+    });
+
     res.json({
       purged: result.affectedRows,
+      mediaPurged,
       geocachePurged: geocache.affectedRows,
       eventsPurged: events.affectedRows,
       errorsPurged: errors.affectedRows,

@@ -8,6 +8,7 @@ import { sendSettlementEmail } from '../lib/mailer.js';
 import { wantsEmail } from '../lib/emailPrefs.js';
 import { getRate, getUserCurrency, isSupportedCurrency, makeConverter } from '../lib/rates.js';
 import { track } from '../lib/analytics.js';
+import { coverKeysWhere, releaseCovers } from '../lib/media.js';
 import { blockGuests, guestTripLimitReached, guestTripLimitResponse } from '../lib/guest.js';
 
 const router = Router();
@@ -126,7 +127,10 @@ router.get('/', async (req, res) => {
          t.budget_target AS budgetTarget,
          t.currency,
          t.version,
-         t.is_sample AS isSample
+         t.is_sample AS isSample,
+         t.cover_image AS coverImage,
+         t.cover_focus_x AS coverFocusX,
+         t.cover_focus_y AS coverFocusY
        FROM trips t
        WHERE t.user_id = ? AND t.deleted_at IS NULL
        UNION
@@ -140,7 +144,10 @@ router.get('/', async (req, res) => {
          t.budget_target AS budgetTarget,
          t.currency,
          t.version,
-         t.is_sample AS isSample
+         t.is_sample AS isSample,
+         t.cover_image AS coverImage,
+         t.cover_focus_x AS coverFocusX,
+         t.cover_focus_y AS coverFocusY
        FROM trips t
        JOIN trip_collaborators tc ON tc.trip_id = t.id AND tc.user_id = ?
        WHERE t.user_id != ? AND t.deleted_at IS NULL
@@ -324,7 +331,7 @@ const foreignExpenseFields = (e) => {
 // Celý výlet ve tvaru, jaký vrací GET /api/trips (pro odpověď PUT i 409).
 const fetchFullTrip = async (tripId, userId, role) => {
   const [updatedTrips] = await pool.query(
-    "SELECT id, title, DATE_FORMAT(start_date, '%Y-%m-%d') AS startDate, DATE_FORMAT(end_date, '%Y-%m-%d') AS endDate, budget_target AS budgetTarget, currency, version, is_sample AS isSample FROM trips WHERE id = ?",
+    "SELECT id, title, DATE_FORMAT(start_date, '%Y-%m-%d') AS startDate, DATE_FORMAT(end_date, '%Y-%m-%d') AS endDate, budget_target AS budgetTarget, currency, version, is_sample AS isSample, cover_image AS coverImage, cover_focus_x AS coverFocusX, cover_focus_y AS coverFocusY FROM trips WHERE id = ?",
     [tripId]
   );
   const [updatedActivities] = await pool.query(
@@ -548,10 +555,10 @@ router.get('/trash', async (req, res) => {
   try {
     const userId = req.userId;
 
-    await pool.query(
-      'DELETE FROM trips WHERE user_id = ? AND deleted_at IS NOT NULL AND deleted_at < NOW() - INTERVAL 30 DAY',
-      [userId]
-    );
+    const expiredWhere = 'user_id = ? AND deleted_at IS NOT NULL AND deleted_at < NOW() - INTERVAL 30 DAY';
+    const expiredCovers = await coverKeysWhere(expiredWhere, [userId]);
+    await pool.query(`DELETE FROM trips WHERE ${expiredWhere}`, [userId]);
+    await releaseCovers(expiredCovers);
 
     const [trips] = await pool.query(
       `SELECT id, title,
@@ -699,7 +706,7 @@ router.get('/balances-summary', async (req, res) => {
     let userById = new Map();
     if (counterpartyIds.length > 0) {
       const [users] = await pool.query(
-        'SELECT id, first_name AS firstName, last_name AS lastName, avatar_url AS avatarUrl FROM users WHERE id IN (?)',
+        'SELECT id, first_name AS firstName, last_name AS lastName, avatar_url AS avatarUrl, avatar_image AS avatarImage FROM users WHERE id IN (?)',
         [counterpartyIds]
       );
       userById = new Map(users.map((u) => [Number(u.id), u]));
@@ -714,6 +721,7 @@ router.get('/balances-summary', async (req, res) => {
           firstName: user?.firstName ?? null,
           lastName: user?.lastName ?? null,
           avatarUrl: user?.avatarUrl ?? null,
+          avatarImage: user?.avatarImage ?? null,
           amount: Math.abs(cents) / 100,
           direction: cents > 0 ? 'owedToMe' : 'iOwe',
         };
@@ -739,10 +747,12 @@ router.get('/balances-summary', async (req, res) => {
 // Must be registered before DELETE /:id so 'trash' isn't parsed as an id.
 router.delete('/trash', async (req, res) => {
   try {
+    const covers = await coverKeysWhere('user_id = ? AND deleted_at IS NOT NULL', [req.userId]);
     const [result] = await pool.query(
       'DELETE FROM trips WHERE user_id = ? AND deleted_at IS NOT NULL',
       [req.userId]
     );
+    await releaseCovers(covers);
     res.json({ message: 'Koš byl vysypán.', deleted: result.affectedRows });
   } catch (err) {
     console.error('Empty trash error:', err);
@@ -811,6 +821,7 @@ router.delete('/:id/permanent', async (req, res) => {
     const userId = req.userId;
     const tripId = parseInt(req.params.id);
 
+    const covers = await coverKeysWhere('id = ? AND user_id = ? AND deleted_at IS NOT NULL', [tripId, userId]);
     const [result] = await pool.query(
       'DELETE FROM trips WHERE id = ? AND user_id = ? AND deleted_at IS NOT NULL',
       [tripId, userId]
@@ -819,6 +830,7 @@ router.delete('/:id/permanent', async (req, res) => {
     if (result.affectedRows === 0) {
       return res.status(404).json({ error: 'Výlet v koši nenalezen.' });
     }
+    await releaseCovers(covers);
 
     res.json({ message: 'Výlet byl trvale smazán.' });
   } catch (err) {
@@ -837,7 +849,7 @@ router.get('/:id/collaborators', async (req, res) => {
     if (!role) return res.status(404).json({ error: 'Výlet nenalezen.' });
 
     const [rows] = await pool.query(
-      `SELECT u.id, u.first_name, u.last_name, u.email, u.avatar_url, tc.role
+      `SELECT u.id, u.first_name, u.last_name, u.email, u.avatar_url, u.avatar_image, tc.role
        FROM trip_collaborators tc
        JOIN users u ON u.id = tc.user_id
        WHERE tc.trip_id = ?
@@ -868,12 +880,12 @@ router.get('/:id/balances', async (req, res) => {
     // Settle Up modal can show where to send money.
     const [members] = await pool.query(
       `SELECT u.id, u.first_name AS firstName, u.last_name AS lastName,
-              u.email, u.avatar_url AS avatarUrl, u.bank_account AS bankAccount, 'owner' AS role
+              u.email, u.avatar_url AS avatarUrl, u.avatar_image AS avatarImage, u.bank_account AS bankAccount, 'owner' AS role
        FROM trips t JOIN users u ON u.id = t.user_id
        WHERE t.id = ?
        UNION
        SELECT u.id, u.first_name AS firstName, u.last_name AS lastName,
-              u.email, u.avatar_url AS avatarUrl, u.bank_account AS bankAccount, tc.role
+              u.email, u.avatar_url AS avatarUrl, u.avatar_image AS avatarImage, u.bank_account AS bankAccount, tc.role
        FROM trip_collaborators tc JOIN users u ON u.id = tc.user_id
        WHERE tc.trip_id = ?`,
       [tripId, tripId]
@@ -1221,7 +1233,7 @@ router.post('/copy/:shareToken', async (req, res) => {
     const userId = req.userId;
 
     const [[source]] = await connection.query(
-      `SELECT id, title,
+      `SELECT id, title, cover_image, cover_focus_x, cover_focus_y,
          DATE_FORMAT(start_date, '%Y-%m-%d') AS startDate,
          DATE_FORMAT(end_date, '%Y-%m-%d') AS endDate
        FROM trips WHERE share_token = ? AND deleted_at IS NULL`,
@@ -1253,8 +1265,11 @@ router.post('/copy/:shareToken', async (req, res) => {
     await connection.beginTransaction();
 
     const [result] = await connection.query(
-      'INSERT INTO trips (user_id, title, start_date, end_date, currency) VALUES (?, ?, ?, ?, ?)',
-      [userId, source.title, shiftIsoDate(source.startDate, shift), shiftIsoDate(source.endDate, shift), currency]
+      // Obálka se sdílí klíčem, ne kopií souboru (viz lib/media.js).
+      `INSERT INTO trips (user_id, title, start_date, end_date, currency, cover_image, cover_focus_x, cover_focus_y)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [userId, source.title, shiftIsoDate(source.startDate, shift), shiftIsoDate(source.endDate, shift), currency,
+        source.cover_image, source.cover_focus_x, source.cover_focus_y]
     );
     const tripId = result.insertId;
 

@@ -81,7 +81,7 @@ export const createSampleTrip = async (connection, userId) => {
   if (!sourceId) return null;
 
   const [[source]] = await connection.query(
-    `SELECT id, title, budget_target, currency,
+    `SELECT id, title, budget_target, currency, cover_image, cover_focus_x, cover_focus_y,
        DATE_FORMAT(start_date, '%Y-%m-%d') AS startDate,
        DATE_FORMAT(end_date, '%Y-%m-%d') AS endDate
      FROM trips WHERE id = ? AND deleted_at IS NULL`,
@@ -115,8 +115,12 @@ export const createSampleTrip = async (connection, userId) => {
   ]);
 
   const [result] = await connection.query(
-    'INSERT INTO trips (user_id, title, start_date, end_date, currency, budget_target, is_sample) VALUES (?, ?, ?, ?, ?, ?, 1)',
-    [userId, source.title, shiftIsoDate(source.startDate, shift), shiftIsoDate(source.endDate, shift), source.currency, source.budget_target]
+    // Obálka se nesdílí kopií souboru, jen klíčem (lib/media.js maže až
+    // soubor, na který nic neodkazuje).
+    `INSERT INTO trips (user_id, title, start_date, end_date, currency, budget_target, is_sample,
+       cover_image, cover_focus_x, cover_focus_y) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`,
+    [userId, source.title, shiftIsoDate(source.startDate, shift), shiftIsoDate(source.endDate, shift), source.currency, source.budget_target,
+      source.cover_image, source.cover_focus_x, source.cover_focus_y]
   );
   const tripId = result.insertId;
 

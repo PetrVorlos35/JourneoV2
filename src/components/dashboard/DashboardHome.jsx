@@ -243,6 +243,12 @@ const DashboardHome = () => {
   //  - Server dává výdajům při každém uložení nová ID; shodné výdaje si
   //    nechají ta dosavadní, ať se řádky znovu nepřekreslují s animací.
   //  - Když uložení selže, výdaje se vrátí na poslední potvrzený stav.
+  // Změny, které už server uložil jinou cestou (obálka výletu) — jen
+  // propsat do stavu, bez PUT a bez zvýšení verze.
+  const handlePatchTrip = (id, patch) => {
+    setTrips(prev => prev.map(trip => (trip.id === String(id) ? { ...trip, ...patch } : trip)));
+  };
+
   const handleUpdateTrip = (updatedTrip) => {
     const id = updatedTrip.id;
     const gen = conflictGenRef.current.get(id) || 0;
@@ -389,7 +395,7 @@ const DashboardHome = () => {
         />
         <Route
           path="/trip/:id"
-          element={withSuspense(<TripDetail trips={trips} onUpdateTrip={handleUpdateTrip} onChangeCurrency={handleChangeTripCurrency} />, <TripDetailSkeleton />)}
+          element={withSuspense(<TripDetail trips={trips} onUpdateTrip={handleUpdateTrip} onPatchTrip={handlePatchTrip} onChangeCurrency={handleChangeTripCurrency} />, <TripDetailSkeleton />)}
         />
         <Route
           path="/map"

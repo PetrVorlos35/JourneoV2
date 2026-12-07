@@ -16,7 +16,8 @@ router.get('/trips/:token', async (req, res) => {
       `SELECT t.id, t.title,
          DATE_FORMAT(t.start_date, '%Y-%m-%d') AS startDate,
          DATE_FORMAT(t.end_date, '%Y-%m-%d') AS endDate,
-         t.user_id AS ownerId
+         t.user_id AS ownerId,
+         t.cover_image AS coverImage, t.cover_focus_x AS coverFocusX, t.cover_focus_y AS coverFocusY
        FROM trips t
        WHERE t.share_token = ? AND t.deleted_at IS NULL`,
       [token]
@@ -25,7 +26,7 @@ router.get('/trips/:token', async (req, res) => {
     if (!trip) return res.status(404).json({ error: 'Výlet nenalezen nebo odkaz byl zrušen.' });
 
     const [[owner]] = await pool.query(
-      'SELECT first_name, last_name, avatar_url FROM users WHERE id = ?',
+      'SELECT first_name, last_name, avatar_url, avatar_image FROM users WHERE id = ?',
       [trip.ownerId]
     );
 
@@ -55,6 +56,9 @@ router.get('/trips/:token', async (req, res) => {
         title: trip.title,
         startDate: trip.startDate,
         endDate: trip.endDate,
+        coverImage: trip.coverImage,
+        coverFocusX: trip.coverFocusX,
+        coverFocusY: trip.coverFocusY,
         activities,
         packingList,
         documents,
@@ -83,7 +87,8 @@ router.get('/invite/:token', async (req, res) => {
       `SELECT t.id, t.title,
          DATE_FORMAT(t.start_date, '%Y-%m-%d') AS startDate,
          DATE_FORMAT(t.end_date, '%Y-%m-%d') AS endDate,
-         t.user_id AS ownerId
+         t.user_id AS ownerId,
+         t.cover_image AS coverImage, t.cover_focus_x AS coverFocusX, t.cover_focus_y AS coverFocusY
        FROM trips t
        WHERE t.invite_token = ? AND t.deleted_at IS NULL`,
       [token]
@@ -92,9 +97,9 @@ router.get('/invite/:token', async (req, res) => {
     if (!trip) return res.status(404).json({ error: 'Pozvánka není platná nebo ji vlastník zrušil.' });
 
     const [[[owner]], [members], [[counts]]] = await Promise.all([
-      pool.query('SELECT first_name, last_name, avatar_url FROM users WHERE id = ?', [trip.ownerId]),
+      pool.query('SELECT first_name, last_name, avatar_url, avatar_image FROM users WHERE id = ?', [trip.ownerId]),
       pool.query(
-        `SELECT u.first_name, u.avatar_url
+        `SELECT u.first_name, u.avatar_url, u.avatar_image
          FROM trip_collaborators tc JOIN users u ON u.id = tc.user_id
          WHERE tc.trip_id = ? ORDER BY tc.created_at ASC`,
         [trip.id]
@@ -114,6 +119,9 @@ router.get('/invite/:token', async (req, res) => {
         title: trip.title,
         startDate: trip.startDate,
         endDate: trip.endDate,
+        coverImage: trip.coverImage,
+        coverFocusX: trip.coverFocusX,
+        coverFocusY: trip.coverFocusY,
       },
       owner: owner || null,
       members,
@@ -141,7 +149,7 @@ router.get('/profile/:token', async (req, res) => {
     }
 
     const [[user]] = await pool.query(
-      'SELECT first_name, last_name, avatar_url, bio FROM users WHERE invite_token = ?',
+      'SELECT first_name, last_name, avatar_url, avatar_image, bio FROM users WHERE invite_token = ?',
       [token]
     );
 
@@ -151,6 +159,7 @@ router.get('/profile/:token', async (req, res) => {
       firstName: user.first_name,
       lastName: user.last_name,
       avatarUrl: user.avatar_url,
+      avatarImage: user.avatar_image,
       bio: user.bio || null,
     });
   } catch (err) {

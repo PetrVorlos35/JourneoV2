@@ -14,6 +14,7 @@ export const avatarUser = (u) => ({
   last_name: u?.lastName,
   email: u?.email,
   avatar_url: u?.avatarUrl,
+  avatar_image: u?.avatarImage,
 });
 
 export const formatDate = (value, locale) => {

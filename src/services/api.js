@@ -64,6 +64,51 @@ async function request(endpoint, options = {}) {
   return data;
 }
 
+// ── Nahrávání souborů (profilovka, obálka) ──────────────────
+// XHR místo fetch kvůli průběhu nahrávání (fetch upload progress neumí).
+// Chyby mají stejný tvar jako u request(): { message, status, code }.
+function upload(endpoint, formData, { onProgress } = {}) {
+  const token = getToken();
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_BASE}${endpoint}`);
+    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    xhr.responseType = 'json';
+    if (onProgress) {
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
+      };
+    }
+    xhr.onload = () => {
+      const data = xhr.response || {};
+      if (xhr.status === 403 && GUEST_CODES.has(data.code)) {
+        window.dispatchEvent(new CustomEvent(GUEST_UPSELL_EVENT, { detail: { reason: data.code } }));
+      }
+      if (xhr.status >= 200 && xhr.status < 300) return resolve(data);
+      const error = new Error(data.error || 'Něco se pokazilo.');
+      error.status = xhr.status;
+      error.code = data.code || (xhr.status === 413 ? 'FILE_TOO_LARGE' : undefined);
+      error.retryAfter = data.retryAfter ?? null;
+      reject(error);
+    };
+    xhr.onerror = () => {
+      const error = new Error('Nepodařilo se spojit se serverem.');
+      error.code = 'NETWORK';
+      reject(error);
+    };
+    xhr.send(formData);
+  });
+}
+
+const imageForm = (file, fields = {}) => {
+  const form = new FormData();
+  for (const [key, value] of Object.entries(fields)) {
+    if (value != null) form.append(key, String(value));
+  }
+  form.append('file', file, file.name || 'photo.jpg');
+  return form;
+};
+
 // ── Auth ────────────────────────────────────────────────────
 export const api = {
   auth: {
@@ -174,6 +219,14 @@ export const api = {
   // ── Trips ───────────────────────────────────────────────────
   trips: {
     getAll: () => request('/trips'),
+
+    // focus = { focusX, focusY } v procentech (bod zaostření obálky)
+    uploadCover: (tripId, file, focus, opts) => upload(`/trips/${tripId}/cover`, imageForm(file, focus), opts),
+
+    setCoverFocus: (tripId, focus) =>
+      request(`/trips/${tripId}/cover`, { method: 'PATCH', body: JSON.stringify(focus) }),
+
+    removeCover: (tripId) => request(`/trips/${tripId}/cover`, { method: 'DELETE' }),
 
     create: (tripData) =>
       request('/trips', {
@@ -383,6 +436,13 @@ export const api = {
   // ── Profile (guarded) ─────────────────────────────────────
   profile: {
     get: (userId) => request(`/profile/${userId}`),
+
+    // crop = { cropX, cropY, cropWidth } v procentech obrázku
+    uploadAvatar: (file, crop, opts) => upload('/profile/avatar', imageForm(file, crop), opts),
+
+    importGoogleAvatar: () => request('/profile/avatar/google', { method: 'POST' }),
+
+    removeAvatar: () => request('/profile/avatar', { method: 'DELETE' }),
 
     getTrip: (userId, tripId) => request(`/profile/${userId}/trip/${tripId}`),
   },

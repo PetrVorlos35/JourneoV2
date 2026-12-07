@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS users (
     first_name VARCHAR(100) DEFAULT NULL,
     last_name VARCHAR(100) DEFAULT NULL,
     avatar_url TEXT DEFAULT NULL,
+    avatar_image VARCHAR(40) NULL DEFAULT NULL COMMENT 'Klíč nahrané profilovky (avatars/<klíč>.webp)',
+    google_picture VARCHAR(500) NULL DEFAULT NULL COMMENT 'URL fotky z Google účtu, jen pro jednorázový import',
     bio TEXT DEFAULT NULL,
     bank_account VARCHAR(64) DEFAULT NULL COMMENT 'Číslo účtu / IBAN pro vyrovnání dluhů',
     invite_token VARCHAR(64) UNIQUE NULL DEFAULT NULL,
@@ -24,7 +26,8 @@ CREATE TABLE IF NOT EXISTS users (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
     INDEX idx_users_email (email),
-    INDEX idx_users_guest (is_guest, guest_expires_at)
+    INDEX idx_users_guest (is_guest, guest_expires_at),
+    INDEX idx_users_avatar_image (avatar_image)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
@@ -57,6 +60,9 @@ CREATE TABLE IF NOT EXISTS trips (
     invite_token CHAR(64) UNIQUE NULL DEFAULT NULL COMMENT 'Zvací odkaz /join/:token, kdo ho přijme, je editor',
     budget_target DECIMAL(12,2) NULL DEFAULT NULL,
     currency CHAR(3) NOT NULL DEFAULT 'CZK' COMMENT 'Měna výletu, v ní jsou všechny částky výletu',
+    cover_image VARCHAR(40) NULL DEFAULT NULL COMMENT 'Klíč obálky (covers/<klíč>-2400.webp, -1200.webp)',
+    cover_focus_x TINYINT UNSIGNED NOT NULL DEFAULT 50 COMMENT 'Bod zaostření obálky, vodorovně 0–100 %',
+    cover_focus_y TINYINT UNSIGNED NOT NULL DEFAULT 50 COMMENT 'Bod zaostření obálky, svisle 0–100 %',
     is_sample TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Ukázkový výlet ze zkušebního režimu',
     version INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Zvyšuje se při každém PUT /api/trips/:id (ochrana proti přepsání)',
     deleted_at DATETIME NULL DEFAULT NULL COMMENT 'Non-NULL = výlet je v koši; po 30 dnech se maže natvrdo',
@@ -65,6 +71,7 @@ CREATE TABLE IF NOT EXISTS trips (
 
     INDEX idx_trips_user (user_id),
     INDEX idx_trips_deleted (deleted_at),
+    INDEX idx_trips_cover (cover_image),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

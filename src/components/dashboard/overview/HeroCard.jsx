@@ -6,6 +6,8 @@ import { Plane, ArrowRight, MapPinned, Wallet, CalendarRange, MapPin, Plus } fro
 import { motion, useReducedMotion } from 'framer-motion';
 import { tripDayCount, currentTripDay, daysUntilStart } from '../../../utils/trip';
 import { formatTripRange, tripStatusLabel } from '../../../utils/tripFormat';
+import { hasCover } from '../../../utils/media';
+import CoverImage from '../../ui/CoverImage';
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -70,6 +72,16 @@ const HeroCard = ({ trip, state, placeCount, onCreate }) => {
     );
   }
 
+  // Obálka: na mobilu pruh nahoře, od sm fotka v pravé části karty.
+  const withCover = hasCover(trip);
+  const coverCard = withCover ? `${card} sm:pr-[calc(40%+2.5rem)]` : card;
+  const heroCover = withCover && (
+    <>
+      <CoverImage trip={trip} eager sizes="100vw" className="sm:hidden -mx-5 -mt-5 mb-5 h-32" />
+      <CoverImage trip={trip} eager sizes="(min-width: 1024px) 480px, 40vw" className="hidden sm:block absolute inset-y-0 right-0 w-[40%]" />
+    </>
+  );
+
   const dayCount = tripDayCount(trip);
   const tripHref = `/dashboard/trip/${trip.id}?from=dashboard`;
   const dateRange = formatTripRange(trip, i18n.language);
@@ -91,7 +103,8 @@ const HeroCard = ({ trip, state, placeCount, onCreate }) => {
       (trip.activities || []).find((a) => a.dayIndex === dayNumber - 1);
 
     return (
-      <motion.div {...animation} className={card}>
+      <motion.div {...animation} className={coverCard}>
+        {heroCover}
         <div className="inline-flex items-center gap-2 self-start rounded-full bg-success-wash px-3 py-1.5 mb-3 sm:mb-5">
           <span className="relative flex w-2 h-2" aria-hidden="true">
             {!shouldReduceMotion && (
@@ -152,7 +165,8 @@ const HeroCard = ({ trip, state, placeCount, onCreate }) => {
     const days = daysUntilStart(trip);
 
     return (
-      <motion.div {...animation} className={`${card} group transition-transform duration-200 hover:-translate-y-1`}>
+      <motion.div {...animation} className={`${coverCard} group transition-transform duration-200 hover:-translate-y-1`}>
+        {heroCover}
         <Link
           to={tripHref}
           className="absolute inset-0 z-20 rounded-[2rem] outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-inset"
@@ -191,7 +205,8 @@ const HeroCard = ({ trip, state, placeCount, onCreate }) => {
 
   // ── Only past trips left ─────────────────────────────────
   return (
-    <motion.div {...animation} className={card}>
+    <motion.div {...animation} className={coverCard}>
+      {heroCover}
       <p className="text-[12px] font-semibold text-gray-500 dark:text-gray-500 mb-2">
         {t('tripsOverview.hero.lastTrip')}
       </p>

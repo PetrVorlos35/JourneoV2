@@ -12,6 +12,7 @@ import api from '../../services/api';
 import JourneoLogo from '../../assets/Journeo_blacklogo.png';
 import { track } from '../../utils/analytics';
 import { formatTripRange } from '../../utils/tripFormat';
+import { coverPosition, coverSrc, hasCover } from '../../utils/media';
 
 
 const CATEGORY_COLORS = {
@@ -62,7 +63,11 @@ const TripPdfExport = ({ trip, dailyPlans, packingList, documents, sections, onD
     window.addEventListener('afterprint', handleAfterPrint);
     // Give the portal a paint and wait for webfonts so the first page is crisp.
     const timer = setTimeout(() => {
-      (document.fonts?.ready || Promise.resolve()).then(() => {
+      // Obálka musí být načtená, jinak by v PDF zůstalo prázdné místo.
+      const coverReady = hasCover(trip)
+        ? (() => { const img = new Image(); img.src = coverSrc(trip, 'large'); return img.decode().catch(() => {}); })()
+        : Promise.resolve();
+      Promise.all([document.fonts?.ready || Promise.resolve(), coverReady]).then(() => {
         track('pdf_exported');
         window.print();
       });
@@ -132,6 +137,10 @@ const TripPdfExport = ({ trip, dailyPlans, packingList, documents, sections, onD
         <span className="pp-brand-name">Journeo</span>
         <span className="pp-brand-tag">{t('pdf.travelPlan')}</span>
       </div>
+
+      {hasCover(trip) && (
+        <img src={coverSrc(trip, 'large')} alt="" className="pp-cover" style={{ objectPosition: coverPosition(trip) }} />
+      )}
 
       {/* Hero */}
       <div className="pp-hero">

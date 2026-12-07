@@ -11,6 +11,7 @@ import { api } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import useForceLightTheme from '../../hooks/useForceLightTheme';
 import UserAvatar from '../ui/UserAvatar';
+import CoverImage from '../ui/CoverImage';
 import Skeleton from '../ui/Skeleton';
 import LandingLanguageSwitcher from '../LandingLanguageSwitcher';
 import JourneoLogoBlack from '../../assets/Journeo_blacklogo.png';
@@ -135,8 +136,9 @@ const JoinTripView = () => {
       initial={reduceMotion ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: EASE }}
-      className="w-full max-w-md glass-card rounded-[2rem] p-6 sm:p-8"
+      className="w-full max-w-md glass-card rounded-[2rem] p-6 sm:p-8 overflow-hidden"
     >
+      <CoverImage trip={trip} eager sizes="448px" className="-mx-6 -mt-6 sm:-mx-8 sm:-mt-8 mb-6 h-40" />
       <div className="flex items-center gap-3 mb-5">
         <UserAvatar user={owner} size="lg" />
         <p className="text-[15px] font-semibold text-secondary">

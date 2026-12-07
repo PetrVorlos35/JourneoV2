@@ -11,6 +11,22 @@
     "current": "Current version",
     "empty": "There are no release notes yet.",
     "releases": {
+      "v1_9": {
+        "title": "Profile photos and trip covers",
+        "summary": "Upload your own profile photo and give every trip a cover photo. The cover shows up wherever you see the trip: in the list, on the overview, on the shared link and in the PDF. Plus clearer trip cards, a no-sign-up trial and a reminder before you travel.",
+        "highlights": [
+          "Your own profile photo: upload it, crop it to a circle and zoom, or use your Google account photo in one tap",
+          "Trip cover: add a photo in the trip detail and drag to choose which part shows. Owners and editors can change it",
+          "The cover appears on cards, the overview, the shared link, the invitation, the PDF and in the link preview when you send it in a chat",
+          "We strip location and other camera data from photos; only the image is stored",
+          "New cards in My trips show how your planning is going: days with a plan, what's packed and what you've spent. Move a trip to the trash from the “…” menu",
+          "Try Journeo without signing up. A sample trip is ready right away, and everything you create stays yours after you register",
+          "Three days before a trip you get an email with what's left: unpacked items, days without a plan and missing documents. Turn it off in Settings",
+          "Reset a forgotten password with a code from your email, and change your email address in Settings",
+          "Filters in My trips stay set when you come back from a trip, and empty results offer “Clear filters”",
+          "Redesigned Settings and a new home page"
+        ]
+      },
       "v1_8": {
         "title": "Journeo on your home screen",
         "summary": "You can now add Journeo to your phone's home screen and open it in one tap, full screen like an app. Plus a polished iPhone app, optional emails and smoother loading.",
@@ -809,7 +825,12 @@
     }
   },
   "tripCard": {
-    "sharedTrip": "Shared trip"
+    "sharedTrip": "Shared trip",
+    "actions": "More actions",
+    "moveToTrash": "Move to trash",
+    "planned": "{{done}}/{{total}} days planned",
+    "packed": "Packed {{done}}/{{total}}",
+    "empty": "No plan yet"
   },
   "shareModal": {
     "title": "Share Trip",
@@ -2241,7 +2262,13 @@
         "guest_upsell_shown": "Saw sign-up offer (guest)",
         "guest_upgrade_clicked": "Clicked save account (guest)",
         "email_changed": "Changed email",
-        "landing_plan_clicked": "Clicked Plan a trip on landing"
+        "landing_plan_clicked": "Clicked Plan a trip on landing",
+        "avatar_uploaded": "Uploaded a profile photo",
+        "avatar_removed": "Removed the profile photo",
+        "cover_added": "Added a trip cover",
+        "cover_changed": "Changed a trip cover",
+        "cover_repositioned": "Repositioned a trip cover",
+        "cover_removed": "Removed a trip cover"
       },
       "device": {
         "mobile": "Mobile",
@@ -2294,7 +2321,7 @@
   "privacyPolicy": {
     "back": "Back to home",
     "title": "Privacy Policy",
-    "effectiveDate": "Effective from 23 November 2026",
+    "effectiveDate": "Effective from 7 December 2026",
     "summaryTitle": "In short",
     "tocTitle": "Contents",
     "summary": [
@@ -2319,7 +2346,8 @@
         "title": "2. What data we process",
         "items": [
           "Account data: e-mail, password (we only store a cryptographic hash, never the password itself), first and last name, profile icon or photo, short bio, and your language, theme, main currency and e-mail settings.",
-          "Sign-in with Google: Google gives us your e-mail, name and a link to your profile photo. We never see your Google password.",
+          "Sign-in with Google: Google gives us your e-mail, name and a link to your profile photo. We download the photo only when you create an account with Google, or when you choose “Use my Google photo” in Settings. We never see your Google password.",
+          "Photos you upload: your profile photo and trip covers. We store them on our own server, resized and converted to WebP, and before storing them we remove all metadata (EXIF), including GPS location, capture date and camera details.",
           "Bank account number (IBAN), if you enter it. It is used only so your travel companions can pay you when settling up.",
           "Trip content: title, dates, day-by-day plan, map places (name, address, coordinates), packing list, notes and links, expenses (amount, currency, exchange rate, who paid and how it is split) and recorded settlements.",
           "Location: only when you choose to add a place at your current position on the map and your browser allows it. We do not track your location continuously.",
@@ -2353,6 +2381,7 @@
           "Friend search: other signed-in users can find you by name (they see your name, profile icon and bio) or by typing your full e-mail address exactly. Your e-mail is not shown in name search results.",
           "Friends: see your name, e-mail, profile icon, bio and a list of your trips (title and dates only). Trip content is visible only to people you explicitly share the trip with.",
           "Trip collaborators (editors and view-only members): see the whole trip including expenses, and the name, e-mail, profile icon and bank account number (if filled in, for settling up) of every trip member.",
+          "Your profile photo appears wherever your profile icon does (search, friends, trips, public and invite links). A trip cover is visible to everyone who can see the trip, and it also appears in the link preview of a trip or invite link (e.g. in Messenger or WhatsApp). Each photo file has a random address that cannot be guessed, and it gets a new one whenever you change it.",
           "Public trip link: anyone with the link, even without an account, sees the title, dates, day plan, packing list, notes and links, and your name and profile icon. Not expenses, places or collaborators. You can revoke the link at any time.",
           "Trip invite link: anyone with it sees the title, dates, the owner's name, members' first names and icons and how many items are planned. Accepting it makes them an editor. You can revoke the link at any time.",
           "Your personal friend invite link shows your name, icon and bio. You can regenerate it at any time, which invalidates the old one."
@@ -2390,6 +2419,7 @@
         "items": [
           "Account and trip content: for as long as the account exists. A deleted trip stays in the trash for 30 days and is then permanently deleted.",
           "Account deletion: we delete your personal data immediately. Trips with an editor are transferred to that editor; expenses you paid in other people's trips stay without a link to you so your companions' balances still add up.",
+          "Photos: when you replace or remove a photo, we delete it immediately. When a trip or account is permanently deleted, its photos are deleted too, by the next day at the latest. A copy of a trip (made from a public link) shares the cover with the original until one of them changes it.",
           "Trial mode without registration: 3 days of trial and 1 day read-only, then everything is deleted unless you register.",
           "Verification codes: 15 minutes. Temporary abuse-prevention counters containing IP addresses: at most 1 day after the limit window ends.",
           "Usage data: 13 months; detached from the account when the account is deleted.",
@@ -2943,6 +2973,58 @@
       "short": "Sample",
       "eyebrow": "Just want to look around first?",
       "cta": "See the sample: {{title}}"
+    }
+  },
+  "media": {
+    "saving": "Saving…",
+    "uploading": "Uploading… {{progress}}%",
+    "dropHere": "Drop the photo here",
+    "errors": {
+      "FILE_MISSING": "Please choose a photo.",
+      "FILE_TOO_LARGE": "That photo is too large. The limit is 10 MB.",
+      "HEIC_UNSUPPORTED": "We can’t read HEIC yet. Save the photo as JPEG, or pick it through the Photos app.",
+      "UNSUPPORTED_FORMAT": "We can’t read that format. Upload a JPEG, PNG, WebP or AVIF.",
+      "INVALID_IMAGE": "That file isn’t a valid image.",
+      "TOO_MANY_PIXELS": "That photo’s resolution is too high. Please keep it under 40 MP.",
+      "TOO_SMALL": "That photo is too small. Please pick a larger one.",
+      "RATE_LIMITED": "You’ve uploaded a lot of photos at once. Please try again in a bit.",
+      "NETWORK": "Couldn’t reach the server. Check your connection and try again.",
+      "GOOGLE_PICTURE_MISSING": "There’s no Google photo linked to your account.",
+      "GOOGLE_PICTURE_FAILED": "Couldn’t download your Google photo. Please try again later.",
+      "generic": "Couldn’t save the photo. Please try again."
+    },
+    "avatar": {
+      "pick": "Upload a photo, pick an image, or keep your initials.",
+      "photoLabel": "Your photo",
+      "upload": "Upload a photo",
+      "change": "Upload a different photo",
+      "useGoogle": "Use my Google photo",
+      "uploadHint": "JPEG, PNG, WebP or AVIF up to 10 MB. You can also drop a photo here.",
+      "replaceHint": "Pick an image or your initials and save to remove the photo.",
+      "cropTitle": "Adjust your photo",
+      "cropHint": "Drag and zoom so the important part sits inside the circle.",
+      "cropAria": "Photo crop area. Move it with the arrow keys.",
+      "zoom": "Zoom",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "save": "Save photo",
+      "saved": "Your photo is saved."
+    },
+    "cover": {
+      "add": "Add a cover",
+      "edit": "Edit cover",
+      "change": "Change photo",
+      "reposition": "Reposition",
+      "remove": "Remove cover",
+      "removeTitle": "Remove the cover?",
+      "removeMessage": "The photo disappears from the trip for everyone you share it with. You can upload another one any time.",
+      "dragHint": "Drag the photo",
+      "savePosition": "Save position",
+      "repositionAria": "Cover crop. Move it with the arrow keys, Enter saves, Escape cancels.",
+      "added": "Cover added.",
+      "changed": "Cover changed.",
+      "removed": "Cover removed.",
+      "repositioned": "Cover position saved."
     }
   }
 }

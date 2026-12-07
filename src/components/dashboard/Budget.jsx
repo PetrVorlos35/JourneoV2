@@ -50,6 +50,7 @@ const toAvatarUser = (m) => ({
   last_name: m?.lastName,
   email: m?.email,
   avatar_url: m?.avatarUrl,
+  avatar_image: m?.avatarImage,
 });
 
 // Display label: "You" for the current user, otherwise the member's name.

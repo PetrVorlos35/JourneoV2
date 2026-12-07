@@ -11,6 +11,13 @@
 // E-maily na .test se v dev režimu neposílají, vypíšou se do konzole API
 // i s ověřovacím kódem (server/lib/mailer.js).
 //
+// FOTKY (ukládají se do server/media): vlastní profilovku mají petr, jana,
+// tomas, eva, english, google a dedic; martin a plny ikonku; ostatní iniciály.
+// Fotografickou obálku mají Lisabon, Vysoké Tatry, Island, Asie a Rozlučka,
+// kreslenou Japonsko, Chorvatsko, Vídeň, London, Praha a ukázka pro hosty;
+// Kodaň, Brno a další jsou bez obálky. google@ má navíc neexistující Google
+// fotku (stav chyby importu).
+//
 // ÚČTY (vše @journeo.test):
 //   petr          Hlavní účet, admin. Výlety ve všech stavech, přátelé,
 //                 dluhy, sdílení, koš, notifikace, místa, statistiky.
@@ -45,6 +52,8 @@ import crypto from 'crypto';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+import fs from 'node:fs/promises';
+import { Buffer } from 'node:buffer';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: join(__dirname, '..', '..', '.env') });
@@ -56,6 +65,12 @@ if (!dbName.endsWith('_dev')) {
   console.error(`❌ DB_NAME="${dbName}" nekončí na _dev. Seed běží jen nad vývojovou databází.`);
   process.exit(1);
 }
+
+// Až po dotenv: lib/media.js přes config/db.js čte .env při importu.
+const { saveAvatar, saveCover, MEDIA_ROOT } = await import('../lib/media.js');
+const { default: sharp } = await import('sharp');
+// Upload SVG nepřijímá, generované obrázky proto nejdřív převedeme na PNG.
+const png = (svg) => sharp(svg).png().toBuffer();
 
 const db = await mysql.createConnection({
   host: process.env.DB_HOST,
@@ -125,32 +140,37 @@ async function user(key, {
   return id;
 }
 
-const avatar = (seedName) => `https://api.dicebear.com/9.x/notionists/svg?seed=${seedName}`;
+// avatar_url je jen id přednastavené ikonky; vlastní fotky (avatar_image)
+// a obálky výletů se generují níž (sekce „Fotky“).
+const avatar = (preset) => preset;
 
 // ukazka první, ať má zdrojový ukázkový výlet id 1 (SAMPLE_TRIP_ID=1).
 await user('ukazka', { first: 'Journeo', last: 'Ukázka', createdDaysAgo: 400 });
 await user('petr', {
   first: 'Petr', last: 'Vývojář', role: 'admin', createdDaysAgo: 365,
   bio: 'Cestuju hlavně po horách a městech. Rád plánuju, nerad počítám, kdo komu co dluží.',
-  bank: 'CZ65 0800 0000 1920 0014 5399', avatar: avatar('petr'),
+  bank: 'CZ65 0800 0000 1920 0014 5399',
 });
-await user('jana', { first: 'Jana', last: 'Nováková', avatar: avatar('jana'), bank: '123456789/0800', bio: 'Moře, jídlo a dobrá káva.' });
-await user('tomas', { first: 'Tomáš', last: 'Svoboda', avatar: avatar('tomas') });
+await user('jana', { first: 'Jana', last: 'Nováková', bank: '123456789/0800', bio: 'Moře, jídlo a dobrá káva.' });
+await user('tomas', { first: 'Tomáš', last: 'Svoboda', avatar: avatar('mountain') });
 await user('eva', { first: 'Eva', last: 'Malá' });
-await user('martin', { first: 'Martin', last: 'Dvořák', avatar: avatar('martin') });
+await user('martin', { first: 'Martin', last: 'Dvořák', avatar: avatar('travel') });
 await user('lucie', { first: 'Lucie', last: 'Černá' });
 await user('karel', { first: 'Karel', last: 'Procházka' });
 await user('novy', { first: 'Nový', last: 'Uživatel', createdDaysAgo: 0 });
 await user('neovereny', { first: 'Neověřený', last: 'Účet', verified: 0, createdDaysAgo: 0 });
-await user('google', { first: 'Gabriela', last: 'Googlová', hasPassword: 0, avatar: avatar('google') });
+await user('google', { first: 'Gabriela', last: 'Googlová', hasPassword: 0 });
+// Neexistující Google fotka: tlačítko „Použít fotku z Google účtu“ se ukáže
+// a import skončí chybovou hláškou (stav chyby).
+await q("UPDATE users SET google_picture = 'https://lh3.googleusercontent.com/a/journeo-dev-seed=s96-c' WHERE id = ?", [U.google]);
 await user('english', {
-  first: 'Emily', last: 'Walker', avatar: avatar('emily'),
+  first: 'Emily', last: 'Walker',
   settings: { theme: 'dark', language: 'en', currency: 'EUR', emails: 0 },
 });
 await user('zmena', { first: 'Zdeněk', last: 'Změna' });
 await user('reset', { first: 'Radka', last: 'Resetová' });
 await user('dedic', { first: 'David', last: 'Dědic' });
-await user('plny', { first: 'Pavla', last: 'Plná', avatar: avatar('pavla'), createdDaysAgo: 700 });
+await user('plny', { first: 'Pavla', last: 'Plná', avatar: avatar('beach'), createdDaysAgo: 700 });
 await user('host', { first: null, last: null, guestHours: 48, createdDaysAgo: 1 });
 await user('host-konci', { first: null, last: null, guestHours: 50 / 60, createdDaysAgo: 3 });
 await user('host-vyprsel', { first: null, last: null, guestHours: -6, createdDaysAgo: 3 });
@@ -503,6 +523,68 @@ for (const [source, message, path, method, count, affected, lastDaysAgo, resolve
            VALUES (?, 'production', ?, ?, ?, ?, ?, ?, ?, ?, 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)', ?, ?, ?)`,
     [crypto.createHash('sha1').update(message).digest('hex'), source, message, `${message}\n    at Example (app.js:1:1)`, path, method, count, affected, U.jana, ago(lastDaysAgo + 5), ago(lastDaysAgo), resolved]);
 }
+
+// ── Fotky: profilovky a obálky výletů ────────────────────────
+// Generované obrázky (SVG → sharp → stejná cesta jako upload), ať jsou
+// vidět všechny stavy: fotka / ikonka / iniciály, výlet s obálkou i bez.
+await fs.rm(join(MEDIA_ROOT, 'avatars'), { recursive: true, force: true });
+await fs.rm(join(MEDIA_ROOT, 'covers'), { recursive: true, force: true });
+
+const avatarSvg = (initials, [a, b]) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+  <rect width="600" height="600" fill="url(#g)"/>
+  <circle cx="300" cy="235" r="110" fill="rgba(255,255,255,0.85)"/>
+  <ellipse cx="300" cy="560" rx="210" ry="170" fill="rgba(255,255,255,0.85)"/>
+  <text x="300" y="262" font-family="Helvetica, Arial" font-size="84" font-weight="700" text-anchor="middle" fill="${b}">${initials}</text>
+</svg>`);
+const coverSvg = ([sky1, sky2, far, near]) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1200">
+  <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky1}"/><stop offset="1" stop-color="${sky2}"/></linearGradient></defs>
+  <rect width="2400" height="1200" fill="url(#s)"/>
+  <circle cx="1750" cy="360" r="120" fill="rgba(255,255,255,0.75)"/>
+  <path d="M0 760 L380 420 L700 700 L1100 330 L1500 720 L1850 480 L2400 800 L2400 1200 L0 1200 Z" fill="${far}"/>
+  <path d="M0 950 L500 700 L900 900 L1400 640 L1900 920 L2400 760 L2400 1200 L0 1200 Z" fill="${near}"/>
+</svg>`);
+
+const setAvatarPhoto = async (userId, initials, colors) => {
+  const key = await saveAvatar(await png(avatarSvg(initials, colors)));
+  await q('UPDATE users SET avatar_image = ? WHERE id = ?', [key, userId]);
+};
+const setCover = async (tripId, palette, focusY = 50) => {
+  const key = await saveCover(await png(coverSvg(palette)));
+  await q('UPDATE trips SET cover_image = ?, cover_focus_y = ? WHERE id = ?', [key, focusY, tripId]);
+  return key;
+};
+
+await setAvatarPhoto(U.petr, 'PV', ['#60a5fa', '#1d4ed8']);
+await setAvatarPhoto(U.jana, 'JN', ['#f9a8d4', '#be185d']);
+await setAvatarPhoto(U.tomas, 'TS', ['#86efac', '#15803d']);
+await setAvatarPhoto(U.eva, 'EM', ['#c4b5fd', '#6d28d9']);
+await setAvatarPhoto(U.english, 'EW', ['#fcd34d', '#b45309']);
+await setAvatarPhoto(U.google, 'GG', ['#fdba74', '#c2410c']);
+await setAvatarPhoto(U.dedic, 'DD', ['#a5f3fc', '#0e7490']);
+
+// Fotografické obálky: výřezy z jediné fotky v repu (src/assets/hero_travel.webp,
+// 2880×1922), ať je vidět, jak vypadá skutečná fotka; ostatní jsou kreslené.
+const HERO = join(__dirname, '..', '..', 'src', 'assets', 'hero_travel.webp');
+const setPhotoCover = async (tripId, [left, top, width, height], focusY = 50) => {
+  const buffer = await sharp(HERO).extract({ left, top, width, height }).jpeg({ quality: 90 }).toBuffer();
+  const key = await saveCover(buffer);
+  await q('UPDATE trips SET cover_image = ?, cover_focus_y = ? WHERE id = ?', [key, focusY, tripId]);
+};
+
+await setPhotoCover(lisbon, [1100, 700, 1700, 1000], 55);   // serpentiny
+await setPhotoCover(tatry, [0, 250, 1900, 1000], 45);       // mlha v údolí
+await setPhotoCover(iceland, [1200, 0, 1680, 1000], 60);    // hřebeny při západu
+await setPhotoCover(asia, [0, 0, 2880, 1300], 30);          // celá krajina
+await setPhotoCover(stag, [500, 900, 1800, 1000], 50);      // les a silnice
+await setCover(japan, ['#fecdd3', '#fb7185', '#9f1239', '#4c0519']);
+await setCover(croatia, ['#cffafe', '#22d3ee', '#0e7490', '#164e63'], 70);
+await setCover(vieden, ['#fef3c7', '#fcd34d', '#a16207', '#422006'], 60);
+await setCover(london, ['#e5e7eb', '#9ca3af', '#4b5563', '#111827']);
+await setCover(prague, ['#fee2e2', '#f87171', '#991b1b', '#450a0a'], 65);
+// Ukázkový výlet pro hosty: kopie sdílí klíč obálky (lib/media.js).
+const sampleCover = await setCover(sample, ['#ddd6fe', '#a78bfa', '#5b21b6', '#2e1065']);
+await q('UPDATE trips SET cover_image = ? WHERE is_sample = 1', [sampleCover]);
 
 await db.end();
 const total = Object.keys(U).length;

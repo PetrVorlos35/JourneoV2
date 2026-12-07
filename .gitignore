@@ -35,3 +35,6 @@ ds-bundle/
 .design-sync/node_modules
 .vercel
 .env*
+
+# Nahrané fotky z lokálního vývoje (server/lib/media.js)
+server/media

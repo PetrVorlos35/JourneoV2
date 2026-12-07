@@ -164,11 +164,14 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
+  // Profilovka se nahrává mimo updateProfile (multipart), stav jen doplníme.
+  const setAvatarImage = (key) => setUser((prev) => (prev ? { ...prev, avatar_image: key } : prev));
+
   const isAdmin = user?.role === 'admin';
   const isGuest = Boolean(user?.is_guest);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, checkEmail, verify, resendOtp, forgotPassword, verifyResetCode, resetPassword, changePassword, loginWithGoogle, logout, deleteAccount, updateProfile, confirmEmailChange, isAdmin, isGuest, startGuest }}>
+    <AuthContext.Provider value={{ user, loading, login, register, checkEmail, verify, resendOtp, forgotPassword, verifyResetCode, resetPassword, changePassword, loginWithGoogle, logout, deleteAccount, updateProfile, setAvatarImage, confirmEmailChange, isAdmin, isGuest, startGuest }}>
       {children}
     </AuthContext.Provider>
   );

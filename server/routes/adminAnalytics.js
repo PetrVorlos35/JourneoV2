@@ -225,7 +225,7 @@ const shapeEvent = (r) => ({
   referrer: r.referrer_host,
   props: typeof r.props === 'string' ? JSON.parse(r.props) : r.props,
   user: r.user_id
-    ? { id: r.user_id, email: r.email, firstName: r.first_name, lastName: r.last_name, avatarUrl: r.avatar_url }
+    ? { id: r.user_id, email: r.email, firstName: r.first_name, lastName: r.last_name, avatarUrl: r.avatar_url, avatarImage: r.avatar_image }
     : null,
 });
 
@@ -235,7 +235,7 @@ router.get('/analytics/live', async (req, res) => {
   const { env } = parseRange(req);
   try {
     const [rows] = await pool.query(
-      `SELECT e.*, u.email, u.first_name, u.last_name, u.avatar_url
+      `SELECT e.*, u.email, u.first_name, u.last_name, u.avatar_url, u.avatar_image
        FROM analytics_events e
        LEFT JOIN users u ON u.id = e.user_id
        WHERE e.env = ? AND ${NOT_ADMIN}
@@ -256,7 +256,7 @@ router.get('/users/:id/activity', async (req, res) => {
   try {
     const [[rows], [[stats]]] = await Promise.all([
       pool.query(
-        `SELECT e.*, NULL AS email, NULL AS first_name, NULL AS last_name, NULL AS avatar_url
+        `SELECT e.*, NULL AS email, NULL AS first_name, NULL AS last_name, NULL AS avatar_url, NULL AS avatar_image
          FROM analytics_events e WHERE e.user_id = ? ORDER BY e.created_at DESC, e.id DESC LIMIT 60`,
         [userId]
       ),

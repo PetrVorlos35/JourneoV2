@@ -8,6 +8,7 @@ import api from '../../services/api';
 import toast from 'react-hot-toast';
 import LikeButton from '../ui/LikeButton';
 import UserAvatar from '../ui/UserAvatar';
+import CoverImage from '../ui/CoverImage';
 import { TripViewSkeleton } from '../ui/Skeletons';
 import { formatTripRange } from '../../utils/tripFormat';
 
@@ -126,6 +127,8 @@ const ReadOnlyTripView = () => {
           >
             <ArrowLeft size={16} className="mr-2 shrink-0" strokeWidth={2.5} /> {t('readOnlyTrip.backToProfile')} {ownerName}
           </Link>
+
+          <CoverImage trip={trip} eager sizes="(min-width: 1024px) 1100px, 100vw" className="h-[150px] sm:h-[230px] rounded-[1.75rem] mb-6" />
 
           <div className="flex items-center flex-wrap gap-3 sm:gap-4 mb-3">
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-primary leading-tight tracking-tight min-w-0 break-words">

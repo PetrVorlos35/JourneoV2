@@ -11,6 +11,22 @@
     "current": "Aktuální verze",
     "empty": "Zatím tu nejsou žádné novinky.",
     "releases": {
+      "v1_9": {
+        "title": "Vlastní profilovka a obálky výletů",
+        "summary": "Nahrajte si vlastní profilovku a dejte každému výletu fotku na obálku. Obálka se ukáže všude, kde výlet uvidíte: v seznamu, na přehledu, ve sdíleném odkazu i v PDF. K tomu přehlednější karty výletů, zkouška bez registrace a připomínka před cestou.",
+        "highlights": [
+          "Vlastní profilovka: nahrajete fotku, oříznete ji do kruhu a přiblížíte, nebo jedním klepnutím použijete fotku z Google účtu",
+          "Obálka výletu: přidáte fotku v detailu výletu a tažením zvolíte, která část bude vidět. Měnit ji může vlastník i editor",
+          "Obálka je vidět na kartách, na přehledu, ve sdíleném odkazu, na pozvánce, v PDF i v náhledu odkazu, když ho pošlete v chatu",
+          "Z fotek mažeme polohu a další údaje z fotoaparátu, ukládá se jen obrázek",
+          "Nové karty v Moje výlety ukazují, jak jste s přípravou: kolik dní má program, co je sbalené a kolik jste utratili. Do koše výlet přesunete přes menu „…“",
+          "Journeo vyzkoušíte bez registrace. Ukázkový výlet je hned připravený a po registraci si všechno, co jste vytvořili, necháte",
+          "Tři dny před cestou vám přijde e-mail s tím, co ještě zbývá: nesbalené věci, dny bez programu a chybějící doklady. Vypnete ho v Nastavení",
+          "Zapomenuté heslo obnovíte kódem z e-mailu a e-mailovou adresu si změníte v Nastavení",
+          "Filtry v Moje výlety zůstanou nastavené i po návratu z detailu, prázdné výsledky nabídnou „Zrušit filtry“",
+          "Přepracované Nastavení a nová úvodní stránka"
+        ]
+      },
       "v1_8": {
         "title": "Journeo na ploše",
         "summary": "Journeo si teď přidáte na plochu telefonu a otevřete jedním klepnutím, celé přes obrazovku jako aplikaci. K tomu vyladěná aplikace na iPhonu, volitelné e-maily a plynulejší načítání.",
@@ -822,7 +838,12 @@
     }
   },
   "tripCard": {
-    "sharedTrip": "Sdílený výlet"
+    "sharedTrip": "Sdílený výlet",
+    "actions": "Další akce",
+    "moveToTrash": "Přesunout do koše",
+    "planned": "{{done}}/{{total}} dní v plánu",
+    "packed": "Sbaleno {{done}}/{{total}}",
+    "empty": "Zatím bez programu"
   },
   "shareModal": {
     "title": "Sdílet výlet",
@@ -2287,7 +2308,13 @@
         "guest_upsell_shown": "Viděl nabídku registrace (host)",
         "guest_upgrade_clicked": "Klikl na uložení účtu (host)",
         "email_changed": "Změnil e-mail",
-        "landing_plan_clicked": "Klikl na Naplánovat výlet na úvodní stránce"
+        "landing_plan_clicked": "Klikl na Naplánovat výlet na úvodní stránce",
+        "avatar_uploaded": "Nahrál profilovku",
+        "avatar_removed": "Odebral profilovku",
+        "cover_added": "Přidal obálku výletu",
+        "cover_changed": "Změnil obálku výletu",
+        "cover_repositioned": "Posunul výřez obálky",
+        "cover_removed": "Odebral obálku výletu"
       },
       "device": {
         "mobile": "Mobil",
@@ -2343,7 +2370,7 @@
   "privacyPolicy": {
     "back": "Zpět na hlavní stránku",
     "title": "Zásady ochrany osobních údajů",
-    "effectiveDate": "Platné a účinné od 23. listopadu 2026",
+    "effectiveDate": "Platné a účinné od 7. prosince 2026",
     "summaryTitle": "Ve zkratce",
     "tocTitle": "Obsah",
     "summary": [
@@ -2368,7 +2395,8 @@
         "title": "2. Jaké údaje zpracováváme",
         "items": [
           "Údaje o účtu: e-mail, heslo (ukládáme jen jeho kryptografický otisk, samotné heslo neznáme), jméno a příjmení, profilová ikona nebo fotka, krátké bio a jazyk, motiv, hlavní měna a nastavení e-mailů.",
-          "Přihlášení přes Google: od Googlu dostaneme e-mail, jméno a odkaz na profilovou fotku. Heslo k Google účtu nikdy nevidíme.",
+          "Přihlášení přes Google: od Googlu dostaneme e-mail, jméno a odkaz na profilovou fotku. Fotku si k sobě stáhneme jen při založení účtu přes Google, nebo když v Nastavení zvolíte „Použít fotku z Google účtu“. Heslo k Google účtu nikdy nevidíme.",
+          "Fotky, které nahrajete: profilovka a obálka výletu. Ukládáme je na našem serveru zmenšené a převedené do formátu WebP a před uložením z nich mažeme všechna metadata (EXIF), včetně polohy GPS, data pořízení a údajů o fotoaparátu.",
           "Číslo bankovního účtu (IBAN), pokud ho vyplníte. Slouží jen k tomu, aby vám spolucestující mohli poslat peníze při vyrovnání.",
           "Obsah výletů: název, termín, program po dnech, místa na mapě (název, adresa, souřadnice), balicí seznam, poznámky a odkazy, výdaje (částka, měna, kurz, kdo platil a jak se dělí) a zaznamenaná vyrovnání.",
           "Poloha: jen když v mapě sami zvolíte přidání místa podle aktuální polohy a prohlížeč vám to povolí. Polohu průběžně nesledujeme.",
@@ -2402,6 +2430,7 @@
           "Vyhledávání přátel: ostatní přihlášení uživatelé vás najdou podle jména (uvidí jméno, profilovou ikonu a bio), nebo když zadají přesně celý váš e-mail. Váš e-mail se ve výsledcích hledání podle jména nezobrazuje.",
           "Přátelé: vidí vaše jméno, e-mail, profilovou ikonu, bio a seznam vašich výletů v podobě názvu a termínu. Obsah výletu vidí jen ti, se kterými ho výslovně sdílíte.",
           "Spolupracovníci na výletu (editor i jen prohlížení): vidí celý obsah výletu včetně výdajů a u všech členů výletu jméno, e-mail, profilovou ikonu a vyplněné číslo účtu (kvůli vyrovnání).",
+          "Profilová fotka se ukazuje všude, kde se ukazuje profilová ikona (vyhledávání, přátelé, výlety, veřejné a zvací odkazy). Obálku výletu vidí každý, kdo vidí výlet, a ukazuje se i v náhledu odkazu na výlet nebo pozvánky (např. v Messengeru či WhatsAppu). Soubor fotky má náhodnou adresu, kterou nejde uhodnout; při každé změně dostane novou.",
           "Veřejný odkaz na výlet: kdokoli, kdo odkaz má, i bez účtu, uvidí název, termín, program, balicí seznam, poznámky a odkazy a vaše jméno s profilovou ikonou. Výdaje, místa ani spolupracovníky ne. Odkaz můžete kdykoli zrušit.",
           "Zvací odkaz na výlet: kdo ho má, uvidí název, termín, jméno vlastníka, křestní jména a ikony členů a počty naplánovaných položek. Po přijetí se z něj stane editor výletu. Odkaz můžete kdykoli zrušit.",
           "Osobní zvací odkaz do přátel ukazuje vaše jméno, ikonu a bio. Můžete si ho kdykoli vygenerovat znovu, čímž starý přestane platit."
@@ -2439,6 +2468,7 @@
         "items": [
           "Účet a obsah výletů: po dobu existence účtu. Smazaný výlet leží 30 dní v koši, pak se nevratně smaže.",
           "Smazání účtu: osobní údaje smažeme hned. Výlety, ve kterých máte editora, přejdou na něj; výdaje, které jste platili v cizích výletech, zůstanou bez vazby na vás, aby spolucestujícím nesedělo vyrovnání.",
+          "Fotky: když fotku vyměníte nebo odeberete, smažeme ji hned. Při trvalém smazání výletu nebo účtu se smažou také, nejpozději do druhého dne. Kopie výletu (z veřejného odkazu) sdílí obálku s originálem, dokud ji jeden z nich nezmění.",
           "Zkušební režim bez registrace: 3 dny zkoušky a 1 den jen pro čtení, pak se vše smaže, pokud se nezaregistrujete.",
           "Ověřovací kódy: 15 minut. Dočasná počítadla proti zneužití s IP adresou: nejdéle 1 den po skončení limitu.",
           "Údaje o používání: 13 měsíců; při smazání účtu se od něj oddělí.",
@@ -3008,6 +3038,58 @@
       "short": "Ukázka",
       "eyebrow": "Nejdřív se jen rozhlédnout?",
       "cta": "Prohlédnout si ukázku: {{title}}"
+    }
+  },
+  "media": {
+    "saving": "Ukládám…",
+    "uploading": "Nahrávám… {{progress}} %",
+    "dropHere": "Pusťte fotku sem",
+    "errors": {
+      "FILE_MISSING": "Vyberte prosím fotku.",
+      "FILE_TOO_LARGE": "Fotka je moc velká. Maximum je 10 MB.",
+      "HEIC_UNSUPPORTED": "Formát HEIC zatím neumíme. Uložte fotku jako JPEG, nebo ji vyberte přes aplikaci Fotky.",
+      "UNSUPPORTED_FORMAT": "Tenhle formát neumíme. Nahrajte JPEG, PNG, WebP nebo AVIF.",
+      "INVALID_IMAGE": "Soubor není platný obrázek.",
+      "TOO_MANY_PIXELS": "Fotka má moc vysoké rozlišení. Zmenšete ji prosím pod 40 Mpx.",
+      "TOO_SMALL": "Fotka je moc malá. Vyberte prosím větší.",
+      "RATE_LIMITED": "Nahráli jste hodně fotek najednou. Zkuste to prosím za chvíli.",
+      "NETWORK": "Nepodařilo se spojit se serverem. Zkontrolujte připojení a zkuste to znovu.",
+      "GOOGLE_PICTURE_MISSING": "K účtu není připojená fotka z Googlu.",
+      "GOOGLE_PICTURE_FAILED": "Fotku z Googlu se nepodařilo stáhnout. Zkuste to prosím později.",
+      "generic": "Fotku se nepodařilo uložit. Zkuste to prosím znovu."
+    },
+    "avatar": {
+      "pick": "Nahrajte fotku, vyberte obrázek, nebo nechte iniciály.",
+      "photoLabel": "Vlastní fotka",
+      "upload": "Nahrát fotku",
+      "change": "Nahrát jinou fotku",
+      "useGoogle": "Použít fotku z Google účtu",
+      "uploadHint": "JPEG, PNG, WebP nebo AVIF do 10 MB. Fotku můžete i přetáhnout sem.",
+      "replaceHint": "Když vyberete obrázek nebo iniciály a uložíte, fotka se odebere.",
+      "cropTitle": "Upravte profilovku",
+      "cropHint": "Posuňte fotku a přibližte ji, ať je v kruhu to podstatné.",
+      "cropAria": "Výřez profilovky. Posouvejte šipkami.",
+      "zoom": "Přiblížení",
+      "zoomIn": "Přiblížit",
+      "zoomOut": "Oddálit",
+      "save": "Uložit profilovku",
+      "saved": "Profilovka je uložená."
+    },
+    "cover": {
+      "add": "Přidat obálku",
+      "edit": "Upravit obálku",
+      "change": "Změnit fotku",
+      "reposition": "Posunout výřez",
+      "remove": "Odebrat obálku",
+      "removeTitle": "Odebrat obálku?",
+      "removeMessage": "Fotka zmizí z výletu u všech, se kterými ho sdílíte. Kdykoli můžete nahrát jinou.",
+      "dragHint": "Táhněte fotkou",
+      "savePosition": "Uložit výřez",
+      "repositionAria": "Výřez obálky. Posouvejte šipkami, Enter uloží, Escape zruší.",
+      "added": "Obálka je přidaná.",
+      "changed": "Obálka je změněná.",
+      "removed": "Obálka je odebraná.",
+      "repositioned": "Výřez obálky je uložený."
     }
   }
 }

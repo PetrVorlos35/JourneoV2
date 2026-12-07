@@ -74,7 +74,7 @@ router.get('/dashboard', async (req, res) => {
       pool.query(`SELECT COUNT(*) AS count FROM users WHERE ${REAL_USER} AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)`),
       // 10 most recent users
       pool.query(`
-        SELECT u.id, u.email, u.first_name, u.last_name, u.avatar_url, u.role, u.created_at,
+        SELECT u.id, u.email, u.first_name, u.last_name, u.avatar_url, u.avatar_image, u.role, u.created_at,
           (SELECT COUNT(*) FROM trips t WHERE t.user_id = u.id AND t.is_sample = 0) AS trip_count
         FROM users u
         WHERE u.is_guest = 0
@@ -83,7 +83,7 @@ router.get('/dashboard', async (req, res) => {
       `),
       // Top 5 users by trip count
       pool.query(`
-        SELECT u.id, u.email, u.first_name, u.last_name, u.avatar_url,
+        SELECT u.id, u.email, u.first_name, u.last_name, u.avatar_url, u.avatar_image,
           COUNT(t.id) AS trip_count
         FROM users u
         LEFT JOIN trips t ON t.user_id = u.id AND t.is_sample = 0
@@ -169,6 +169,7 @@ router.get('/dashboard', async (req, res) => {
           firstName: u.first_name,
           lastName: u.last_name,
           avatarUrl: u.avatar_url,
+          avatarImage: u.avatar_image,
           role: u.role,
           createdAt: u.created_at,
           tripCount: parseInt(u.trip_count),
@@ -179,6 +180,7 @@ router.get('/dashboard', async (req, res) => {
           firstName: u.first_name,
           lastName: u.last_name,
           avatarUrl: u.avatar_url,
+          avatarImage: u.avatar_image,
           tripCount: parseInt(u.trip_count),
         })),
         tripsPerMonth: tripsPerMonthRows.map(r => ({
@@ -223,7 +225,7 @@ router.get('/users', async (req, res) => {
 
     // Get users with stats
     const [users] = await pool.query(
-      `SELECT u.id, u.email, u.first_name, u.last_name, u.avatar_url, u.bio, u.role, u.created_at, u.is_verified,
+      `SELECT u.id, u.email, u.first_name, u.last_name, u.avatar_url, u.avatar_image, u.bio, u.role, u.created_at, u.is_verified,
         (SELECT COUNT(*) FROM trips t WHERE t.user_id = u.id) AS trip_count,
         (SELECT COUNT(*) FROM friendships f WHERE (f.requester_id = u.id OR f.addressee_id = u.id) AND f.status = 'ACCEPTED') AS friend_count
       FROM users u
@@ -240,6 +242,7 @@ router.get('/users', async (req, res) => {
         firstName: u.first_name,
         lastName: u.last_name,
         avatarUrl: u.avatar_url,
+        avatarImage: u.avatar_image,
         bio: u.bio,
         role: u.role || 'user',
         createdAt: u.created_at,
@@ -268,7 +271,7 @@ router.get('/users/:id', async (req, res) => {
     const userId = parseInt(req.params.id);
 
     const [users] = await pool.query(
-      'SELECT id, email, first_name, last_name, avatar_url, bio, role, created_at, is_verified FROM users WHERE id = ?',
+      'SELECT id, email, first_name, last_name, avatar_url, avatar_image, bio, role, created_at, is_verified FROM users WHERE id = ?',
       [userId]
     );
 
@@ -291,7 +294,7 @@ router.get('/users/:id', async (req, res) => {
 
     // Get user's friends
     const [friends] = await pool.query(
-      `SELECT u.id, u.email, u.first_name, u.last_name, u.avatar_url
+      `SELECT u.id, u.email, u.first_name, u.last_name, u.avatar_url, u.avatar_image
       FROM friendships f
       JOIN users u ON (u.id = CASE WHEN f.requester_id = ? THEN f.addressee_id ELSE f.requester_id END)
       WHERE (f.requester_id = ? OR f.addressee_id = ?) AND f.status = 'ACCEPTED'`,
@@ -305,6 +308,7 @@ router.get('/users/:id', async (req, res) => {
         firstName: user.first_name,
         lastName: user.last_name,
         avatarUrl: user.avatar_url,
+        avatarImage: user.avatar_image,
         bio: user.bio,
         role: user.role || 'user',
         createdAt: user.created_at,
@@ -326,6 +330,7 @@ router.get('/users/:id', async (req, res) => {
           firstName: f.first_name,
           lastName: f.last_name,
           avatarUrl: f.avatar_url,
+          avatarImage: f.avatar_image,
         })),
       }
     });
@@ -435,7 +440,7 @@ router.get('/trips', async (req, res) => {
         DATE_FORMAT(t.start_date, '%Y-%m-%d') AS startDate,
         DATE_FORMAT(t.end_date, '%Y-%m-%d') AS endDate,
         t.created_at, t.deleted_at, t.currency,
-        u.id AS userId, u.email AS userEmail, u.first_name AS userFirstName, u.last_name AS userLastName, u.avatar_url AS userAvatar,
+        u.id AS userId, u.email AS userEmail, u.first_name AS userFirstName, u.last_name AS userLastName, u.avatar_url AS userAvatar, u.avatar_image AS userAvatarImage,
         (SELECT COUNT(*) FROM trip_activities a WHERE a.trip_id = t.id) AS activityCount,
         COALESCE((SELECT SUM(e.amount) FROM trip_expenses e WHERE e.trip_id = t.id), 0) AS totalExpenses,
         (SELECT COUNT(*) FROM votes v WHERE v.trip_id = t.id AND v.value = 1) AS likes,
@@ -461,6 +466,7 @@ router.get('/trips', async (req, res) => {
           firstName: t.userFirstName,
           lastName: t.userLastName,
           avatarUrl: t.userAvatar,
+          avatarImage: t.userAvatarImage,
         },
         activityCount: parseInt(t.activityCount),
         totalExpenses: parseFloat(t.totalExpenses),
@@ -516,7 +522,7 @@ router.get('/trips/:id', async (req, res) => {
         DATE_FORMAT(t.end_date, '%Y-%m-%d') AS endDate,
         t.created_at, t.deleted_at, t.currency,
         u.id AS userId, u.email AS userEmail, u.first_name AS userFirstName, 
-        u.last_name AS userLastName, u.avatar_url AS userAvatar,
+        u.last_name AS userLastName, u.avatar_url AS userAvatar, u.avatar_image AS userAvatarImage,
         DATEDIFF(t.end_date, t.start_date) AS durationDays
       FROM trips t
       JOIN users u ON u.id = t.user_id
@@ -580,6 +586,7 @@ router.get('/trips/:id', async (req, res) => {
           firstName: trip.userFirstName,
           lastName: trip.userLastName,
           avatarUrl: trip.userAvatar,
+          avatarImage: trip.userAvatarImage,
         },
         activities: activities.map(a => ({
           id: a.id.toString(),

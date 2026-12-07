@@ -15,6 +15,10 @@ import {
 } from '../lib/guest.js';
 import { getCodeCooldownRemaining, CODE_COOLDOWN_SECONDS } from '../lib/otpThrottle.js';
 import { waitUntil } from '@vercel/functions';
+import { saveAvatar, fetchGooglePicture, isGooglePictureUrl, releaseAvatar, releaseCovers, coverKeysWhere } from '../lib/media.js';
+
+// Id přednastavených profilovek (src/components/ui/avatarPresets.js).
+const AVATAR_PRESETS = new Set(['mountain', 'beach', 'city', 'forest', 'travel', 'photography']);
 
 const router = Router();
 
@@ -90,7 +94,7 @@ router.post('/guest', guestLimiter, async (req, res) => {
     await connection.commit();
 
     const [[user]] = await connection.query(
-      `SELECT id, email, first_name, last_name, avatar_url, bio, bank_account, role, created_at, ${GUEST_COLUMNS}
+      `SELECT id, email, first_name, last_name, avatar_url, avatar_image, bio, bank_account, role, created_at, ${GUEST_COLUMNS}
        FROM users WHERE id = ?`,
       [userId]
     );
@@ -288,7 +292,7 @@ router.post('/verify', otpAttemptLimiter('REGISTER'), async (req, res) => {
     // (zadal ho o krok dřív), takže ho rovnou přihlásíme a onboarding
     // pokračuje bez dalšího zadávání hesla.
     const [users] = await pool.query(
-      'SELECT id, email, first_name, last_name, avatar_url, bio, bank_account, role, token_version FROM users WHERE email = ?',
+      'SELECT id, email, first_name, last_name, avatar_url, avatar_image, bio, bank_account, role, token_version FROM users WHERE email = ?',
       [email]
     );
     const { token_version, ...user } = users[0];
@@ -373,7 +377,7 @@ router.post('/login', async (req, res) => {
 
     // Find user
     const [users] = await pool.query(
-      'SELECT id, email, password_hash, first_name, last_name, avatar_url, bio, bank_account, role, is_verified, token_version FROM users WHERE email = ?',
+      'SELECT id, email, password_hash, first_name, last_name, avatar_url, avatar_image, bio, bank_account, role, is_verified, token_version FROM users WHERE email = ?',
       [email]
     );
     // Jedna společná hláška pro neexistující účet i špatné heslo, ať
@@ -401,6 +405,7 @@ router.post('/login', async (req, res) => {
         first_name: user.first_name,
         last_name: user.last_name,
         avatar_url: user.avatar_url,
+        avatar_image: user.avatar_image,
         bio: user.bio,
         bank_account: user.bank_account,
         role: user.role || 'user'
@@ -460,7 +465,9 @@ router.post('/google', async (req, res) => {
     const email = googleUser.email;
     const firstName = googleUser.given_name || null;
     const lastName = googleUser.family_name || null;
-    const avatarUrl = googleUser.picture || null;
+    // Fotku z Googlu si jen pamatujeme pro „Použít fotku z Google účtu“;
+    // nikde se na ni neodkazuje (viz lib/media.js).
+    const googlePicture = isGooglePictureUrl(googleUser.picture) ? googleUser.picture.slice(0, 500) : null;
 
     if (!email) {
       return res.status(400).json({ error: 'Z Google se nepodařilo získat e-mail.' });
@@ -479,7 +486,7 @@ router.post('/google', async (req, res) => {
 
     // Check if user already exists
     const [users] = await pool.query(
-      'SELECT id, email, first_name, last_name, avatar_url, bio, role, token_version, is_verified FROM users WHERE email = ?',
+      'SELECT id, email, first_name, last_name, avatar_url, avatar_image, bio, role, token_version, is_verified FROM users WHERE email = ?',
       [email]
     );
 
@@ -507,11 +514,10 @@ router.post('/google', async (req, res) => {
         tokenVersion += 1;
       }
 
-      // Optionally update their avatar if they didn't have one
-      if (!user.avatar_url && avatarUrl) {
-        await pool.query('UPDATE users SET avatar_url = ? WHERE id = ?', [avatarUrl, userId]);
-        finalUser.avatar_url = avatarUrl;
+      if (googlePicture) {
+        await pool.query('UPDATE users SET google_picture = ? WHERE id = ?', [googlePicture, userId]);
       }
+      finalUser.has_google_picture = Boolean(googlePicture);
     } else {
       // User doesn't exist, create account
       // We still need a password hash field due to schema, we'll generate a random string as password hash 
@@ -521,8 +527,8 @@ router.post('/google', async (req, res) => {
       const passwordHash = await bcrypt.hash(randomPassword, salt);
 
       const [result] = await pool.query(
-        'INSERT INTO users (email, password_hash, has_password, first_name, last_name, avatar_url, is_verified) VALUES (?, ?, 0, ?, ?, ?, 1)',
-        [email, passwordHash, firstName, lastName, avatarUrl]
+        'INSERT INTO users (email, password_hash, has_password, first_name, last_name, google_picture, is_verified) VALUES (?, ?, 0, ?, ?, ?, 1)',
+        [email, passwordHash, firstName, lastName, googlePicture]
       );
       userId = result.insertId;
       isNew = true;
@@ -532,12 +538,28 @@ router.post('/google', async (req, res) => {
         [userId, 'light', 'CZK']
       );
 
+      // Nový účet přes Google dostane rovnou svou fotku jako profilovku
+      // (stažená k nám a zpracovaná jako každý upload). Když se to nepovede,
+      // přihlášení pokračuje a zůstanou iniciály.
+      let avatarImage = null;
+      if (googlePicture) {
+        try {
+          avatarImage = await saveAvatar(await fetchGooglePicture(googlePicture));
+          await pool.query('UPDATE users SET avatar_image = ? WHERE id = ?', [avatarImage, userId]);
+        } catch (err) {
+          console.warn('Google picture import failed:', err.code || err.message);
+          avatarImage = null;
+        }
+      }
+
       finalUser = {
         id: userId,
         email,
         first_name: firstName,
         last_name: lastName,
-        avatar_url: avatarUrl,
+        avatar_url: null,
+        avatar_image: avatarImage,
+        has_google_picture: Boolean(googlePicture),
         bio: null,
         role: 'user'
       };
@@ -562,7 +584,8 @@ router.post('/google', async (req, res) => {
 router.get('/me', auth, async (req, res) => {
   try {
     const [users] = await pool.query(
-      `SELECT id, email, first_name, last_name, avatar_url, bio, bank_account, role, created_at, ${GUEST_COLUMNS}
+      `SELECT id, email, first_name, last_name, avatar_url, avatar_image, bio, bank_account, role, created_at,
+         google_picture LIKE 'https://%googleusercontent.com/%' AS has_google_picture, ${GUEST_COLUMNS}
        FROM users WHERE id = ?`,
       [req.userId]
     );
@@ -571,7 +594,7 @@ router.get('/me', auth, async (req, res) => {
     }
 
     const { is_guest: _g, guest_seconds_left: _s, ...user } = users[0];
-    res.json({ user: { ...user, ...guestFields(users[0]) } });
+    res.json({ user: { ...user, has_google_picture: Boolean(user.has_google_picture), ...guestFields(users[0]) } });
   } catch (err) {
     console.error('Me error:', err);
     res.status(500).json({ error: 'Chyba serveru.' });
@@ -581,17 +604,22 @@ router.get('/me', auth, async (req, res) => {
 // ── PUT /api/auth/profile ────────────────────────────────────
 router.put('/profile', auth, async (req, res) => {
   try {
-    const { first_name, last_name, avatar_url, bio, bank_account } = req.body;
+    const { first_name, last_name, bio, bank_account } = req.body;
+    // Starší data (a starý kód při přihlášení přes Google) mohou mít v avatar_url
+    // odkaz místo ikonky — ten tiše zahodíme, ať jde profil vůbec uložit.
+    const avatar_url = typeof req.body.avatar_url === 'string' && /^https?:/i.test(req.body.avatar_url)
+      ? null
+      : req.body.avatar_url;
 
-    // Délky podle formuláře v Nastavení. Profilovka je buď id přednastavené
-    // ikony, nebo https odkaz (Google) — nic jiného (javascript:, data:…).
+    // Délky podle formuláře v Nastavení. avatar_url je jen id přednastavené
+    // ikony (nebo prázdné = iniciály). Cizí URL se neukládají: profilovku
+    // by pak načítal každý, kdo uživatele vidí (sledování, cizí obsah).
+    // Vlastní fotka jde přes /api/profile/avatar.
     const tooLong = (value, max) => value != null && (typeof value !== 'string' || value.length > max);
     if (tooLong(first_name, 100) || tooLong(last_name, 100) || tooLong(bio, 300) || tooLong(bank_account, 64)) {
       return res.status(400).json({ error: 'Některé údaje jsou příliš dlouhé.' });
     }
-    if (avatar_url != null && avatar_url !== '' &&
-        (typeof avatar_url !== 'string' || avatar_url.length > 1000 ||
-          !(/^[a-z]{1,32}$/.test(avatar_url) || /^https:\/\/[^\s"'<>]+$/i.test(avatar_url)))) {
+    if (avatar_url != null && avatar_url !== '' && !AVATAR_PRESETS.has(avatar_url)) {
       return res.status(400).json({ error: 'Neplatná profilová fotka.' });
     }
 
@@ -603,7 +631,7 @@ router.put('/profile', auth, async (req, res) => {
     );
 
     const [users] = await pool.query(
-      'SELECT id, email, first_name, last_name, avatar_url, bio, bank_account, role, created_at FROM users WHERE id = ?',
+      'SELECT id, email, first_name, last_name, avatar_url, avatar_image, bio, bank_account, role, created_at FROM users WHERE id = ?',
       [req.userId]
     );
 
@@ -836,10 +864,18 @@ router.delete('/account', auth, async (req, res) => {
       [req.userId, req.userId]
     );
 
+    // Fotky smažeme až po commitu (soubory nejsou v transakci). Obálky
+    // výletů, které přešly na dědice, mu zůstanou — release kontroluje odkazy.
+    const [[{ avatar_image: avatarKey }]] = await connection.query('SELECT avatar_image FROM users WHERE id = ?', [req.userId]);
+    const coverKeys = await coverKeysWhere('user_id = ?', [req.userId], connection);
+
     await connection.query('DELETE FROM verification_tokens WHERE email = ?', [email]);
     await connection.query('DELETE FROM users WHERE id = ?', [req.userId]);
 
     await connection.commit();
+
+    await Promise.all([releaseAvatar(avatarKey), releaseCovers(coverKeys)]).catch((err) =>
+      console.warn('Account media cleanup failed:', err.message));
 
     // Oznámení novým vlastníkům až po commitu — jejich selhání nesmí
     // zablokovat smazání účtu (fire-and-forget, jako settlement e-maily).
@@ -1102,7 +1138,7 @@ router.post('/email-change/confirm', auth, blockGuests, emailChangeAttemptLimite
     await connection.commit();
 
     const [[updated]] = await pool.query(
-      `SELECT id, email, first_name, last_name, avatar_url, bio, bank_account, role, created_at, token_version
+      `SELECT id, email, first_name, last_name, avatar_url, avatar_image, bio, bank_account, role, created_at, token_version
          FROM users WHERE id = ?`,
       [req.userId]
     );

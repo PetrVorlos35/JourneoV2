@@ -25,6 +25,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { openGuestUpsell } from '../guest/guestUi';
 import { formatTripRange, tripStatus, tripStatusLabel, TRIP_STATUS_TEXT } from '../../utils/tripFormat';
 import { allTripsBackSearch } from '../../utils/allTripsReturn';
+import TripCover from './trip/TripCover';
 
 // Mapa se stahuje až při otevření záložky — Leaflet a jeho CSS tak
 // nezatěžují detail výletu, který se otevírá mnohem častěji.
@@ -72,7 +73,7 @@ const SaveStatus = ({ state, onRetry, t }) => {
   );
 };
 
-const TripDetail = ({ trips, onUpdateTrip, onChangeCurrency }) => {
+const TripDetail = ({ trips, onUpdateTrip, onPatchTrip, onChangeCurrency }) => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -568,7 +569,17 @@ const TripDetail = ({ trips, onUpdateTrip, onChangeCurrency }) => {
           <div className="flex sm:hidden items-center gap-2">{headerActions}</div>
         </div>
 
-        <div className="mt-3 sm:mt-5 flex items-start justify-between gap-3 sm:gap-4">
+        {/* Obálka výletu: ukládá se hned (vlastní endpoint), mimo autosave výletu */}
+        <div className="mt-4 sm:mt-6">
+          <TripCover
+            trip={shownTrip}
+            canEdit={!isViewer}
+            confirm={confirmDialog}
+            onChange={(patch) => onPatchTrip?.(trip.id, patch)}
+          />
+        </div>
+
+        <div className="flex items-start justify-between gap-3 sm:gap-4">
           <div className="relative min-w-0 flex-1">
             {!isViewer && editingTitle ? (
               <div>

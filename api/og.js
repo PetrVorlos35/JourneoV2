@@ -93,6 +93,34 @@ function shell(children, ctaText) {
   );
 }
 
+// Obálka výletu jako pozadí karty (JPEG -og.jpg, Satori WebP neumí).
+// Ověříme, že soubor existuje — chybějící obrázek by shodil celé vykreslení.
+const MEDIA_KEY_RE = /^[A-Za-z0-9_-]{22}$/;
+async function coverLayer(origin, trip) {
+  if (!MEDIA_KEY_RE.test(trip?.coverImage || '')) return [];
+  const src = `${origin}/media/covers/${trip.coverImage}-og.jpg`;
+  try {
+    const res = await fetch(src, { method: 'HEAD' });
+    if (!res.ok) return [];
+  } catch {
+    return [];
+  }
+  return [
+    h('img', {
+      src,
+      width: 1200,
+      height: 630,
+      style: { position: 'absolute', top: 0, left: 0, width: '1200px', height: '630px', objectFit: 'cover' },
+    }),
+    h('div', {
+      style: {
+        position: 'absolute', top: 0, left: 0, width: '1200px', height: '630px',
+        backgroundImage: 'linear-gradient(to top, rgba(12,10,9,0.94) 0%, rgba(12,10,9,0.62) 42%, rgba(12,10,9,0.18) 100%)',
+      },
+    }),
+  ];
+}
+
 function brandRow(origin, size = 44) {
   return h(
     'div',
@@ -124,14 +152,16 @@ export default async function handler(request) {
       if (trip) {
         titleText = trip.title || titleText;
         const range = formatDateRange(trip.startDate, trip.endDate, lang);
+        const cover = await coverLayer(origin, trip);
         body = shell([
+          ...cover,
           brandRow(origin),
           h(
             'div',
             { style: { display: 'flex', flexDirection: 'column', marginTop: 'auto', gap: '24px' } },
             h(
               'div',
-              { style: { fontSize: 26, fontWeight: 600, color: ACCENT, letterSpacing: '0.06em', textTransform: 'uppercase' } },
+              { style: { fontSize: 26, fontWeight: 600, color: cover.length ? '#93C5FD' : ACCENT, letterSpacing: '0.06em', textTransform: 'uppercase' } },
               lang.startsWith('en') ? 'Trip' : 'Výlet'
             ),
             h(
@@ -154,14 +184,16 @@ export default async function handler(request) {
         const ownerName = data.owner?.first_name || '';
         extraGlyphs = ownerName;
         const range = formatDateRange(trip.startDate, trip.endDate, lang);
+        const cover = await coverLayer(origin, trip);
         body = shell([
+          ...cover,
           brandRow(origin),
           h(
             'div',
             { style: { display: 'flex', flexDirection: 'column', marginTop: 'auto', gap: '24px' } },
             h(
               'div',
-              { style: { fontSize: 26, fontWeight: 600, color: ACCENT, letterSpacing: '0.06em', textTransform: 'uppercase' } },
+              { style: { fontSize: 26, fontWeight: 600, color: cover.length ? '#93C5FD' : ACCENT, letterSpacing: '0.06em', textTransform: 'uppercase' } },
               ownerName
                 ? (en ? `${ownerName} invites you` : `${ownerName} tě zve`)
                 : (en ? 'Trip invite' : 'Pozvánka na výlet')
@@ -182,10 +214,11 @@ export default async function handler(request) {
       if (user && (user.firstName || user.lastName)) {
         const name = `${user.firstName || ''} ${user.lastName || ''}`.trim();
         titleText = name;
-        const isImage = typeof user.avatarUrl === 'string' && /^https?:\/\//.test(user.avatarUrl);
+        // Jen nahraná profilovka z našeho úložiště (JPEG kvůli Satori).
+        const isImage = MEDIA_KEY_RE.test(user.avatarImage || '');
         const avatar = isImage
           ? h('img', {
-              src: user.avatarUrl,
+              src: `${origin}/media/avatars/${user.avatarImage}.jpg`,
               width: 180,
               height: 180,
               style: { borderRadius: '90px', objectFit: 'cover', border: '4px solid rgba(255,255,255,0.12)' },

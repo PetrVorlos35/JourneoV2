@@ -9,6 +9,11 @@
 //   3. Add the matching `changelog.releases.<key>` block to both locale files.
 export const CHANGELOG = [
   {
+    version: '1.9',
+    date: '2026-12-07',
+    key: 'v1_9',
+  },
+  {
     version: '1.8',
     date: '2026-11-01',
     key: 'v1_8',

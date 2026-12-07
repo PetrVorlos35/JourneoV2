@@ -1,4 +1,4 @@
-import { Sun, Moon, Monitor, Eye, EyeOff, Check, Circle, AlertCircle, Loader2 } from 'lucide-react';
+import { Sun, Moon, Monitor, Eye, EyeOff, Check, Circle, AlertCircle, Loader2, ImagePlus } from 'lucide-react';
 import { useState, useEffect, useRef, useId } from 'react';
 import { useNavigate } from 'react-router-dom';
 // eslint-disable-next-line no-unused-vars -- motion.div v JSX
@@ -18,6 +18,8 @@ import usePwaInstall from '../../hooks/usePwaInstall';
 import { startInstall } from '../../utils/pwaInstall';
 import { useGuestClock, useStartUpgrade, formatRemaining } from '../guest/guestUi';
 import EmailChangeDialog from './EmailChangeDialog';
+import AvatarCropDialog from '../ui/AvatarCropDialog';
+import { ACCEPT_IMAGES, avatarSrc, getAvatarImage, mediaErrorKey, prepareImage } from '../../utils/media';
 
 // Nastavení podle patternu Profil: nahoře účet, pod ním přehled údajů.
 // Každá skupina (jméno, o mně, obrázek, číslo účtu) se upravuje zvlášť
@@ -29,6 +31,8 @@ const profileFromUser = (user) => ({
   first_name: user?.first_name || '',
   last_name: user?.last_name || '',
   avatar_url: user?.avatar_url || '',
+  // Jen pro editor: 'photo' = nahraná fotka, jinak ikonka/iniciály.
+  avatar_source: getAvatarImage(user) ? 'photo' : 'preset',
   bio: user?.bio || '',
   bank_account: user?.bank_account || '',
 });
@@ -37,7 +41,7 @@ const profileFromUser = (user) => ({
 const GROUP_FIELDS = {
   name: ['first_name', 'last_name'],
   bio: ['bio'],
-  avatar: ['avatar_url'],
+  avatar: ['avatar_url', 'avatar_source'],
   bank: ['bank_account'],
 };
 
@@ -252,7 +256,7 @@ const GroupEditor = ({ onSubmit, onCancel, saving, canSave, error, errorId, t, c
 const Settings = () => {
   const { currency, setCurrency } = useCurrency();
   const { theme, setTheme } = useTheme();
-  const { user, updateProfile, changePassword, deleteAccount, logout, isGuest } = useAuth();
+  const { user, updateProfile, setAvatarImage, changePassword, deleteAccount, logout, isGuest } = useAuth();
   const { setHasUnsavedChanges } = useUnsavedChanges();
   const guestClock = useGuestClock();
   const startUpgrade = useStartUpgrade();
@@ -327,14 +331,21 @@ const Settings = () => {
     if (!group) return;
     const patch = {};
     GROUP_FIELDS[group].forEach((f) => {
-      patch[f] = f === 'avatar_url' ? draft[f] : String(draft[f] ?? '').trim();
+      patch[f] = f === 'avatar_url' || f === 'avatar_source' ? draft[f] : String(draft[f] ?? '').trim();
     });
     setSavingGroup(true);
     setGroupError('');
     try {
+      // Výběr ikonky nebo iniciál místo nahrané fotky = fotku odebrat.
+      if (group === 'avatar' && saved.avatar_source === 'photo' && patch.avatar_source !== 'photo') {
+        await api.profile.removeAvatar();
+        setAvatarImage(null);
+      }
       // PUT /auth/profile přepisuje jméno, obrázek i „o mně“ najednou —
       // posíláme proto celý uložený profil se změnami jen v téhle skupině.
-      await updateProfile({ ...saved, ...patch });
+      // eslint-disable-next-line no-unused-vars -- avatar_source zná jen editor
+      const { avatar_source, ...profile } = { ...saved, ...patch };
+      await updateProfile(profile);
       toast.success(t(`settings.profile.saved.${group}`), { id: 'settings-profile-save' });
       finishEdit(group);
     } catch (err) {
@@ -344,10 +355,24 @@ const Settings = () => {
     }
   };
 
+  // ── Profilovka: nahraná fotka (pokud je) + ikonky + iniciály ──
+  const photoKey = getAvatarImage(user);
   const avatarOptions = [
+    ...(photoKey ? [{ id: '__photo', photo: true }] : []),
     { id: '', Icon: null },
     ...Object.entries(avatarPresets).map(([id, Icon]) => ({ id, Icon })),
   ];
+  const isAvatarChecked = (option) => (option.photo
+    ? draft.avatar_source === 'photo'
+    : draft.avatar_source !== 'photo' && (draft.avatar_url ?? '') === option.id);
+  const pickAvatarOption = (option) => {
+    if (option.photo) {
+      setDraftField('avatar_source', 'photo');
+    } else {
+      setDraft((prev) => ({ ...prev, avatar_source: 'preset', avatar_url: option.id }));
+      if (groupError) setGroupError('');
+    }
+  };
   const avatarRefs = useRef([]);
   const handleAvatarKeyDown = (e, index) => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
@@ -355,7 +380,68 @@ const Settings = () => {
     e.preventDefault();
     const nextIndex = (index + step + avatarOptions.length) % avatarOptions.length;
     avatarRefs.current[nextIndex]?.focus();
-    setDraftField('avatar_url', avatarOptions[nextIndex].id);
+    pickAvatarOption(avatarOptions[nextIndex]);
+  };
+
+  // Nahrání: výběr souboru (nebo přetažení) → příprava → ořez v dialogu,
+  // který nahrává sám. Uložení je okamžité, nečeká na „Uložit“ skupiny.
+  const fileInputRef = useRef(null);
+  const [cropFile, setCropFile] = useState(null);
+  const [preparing, setPreparing] = useState(false);
+  const [importingGoogle, setImportingGoogle] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
+
+  const openPhoto = async (file) => {
+    if (!file) return;
+    setGroupError('');
+    setPreparing(true);
+    try {
+      const prepared = await prepareImage(file);
+      setCropFile(prepared.file);
+    } catch (err) {
+      setGroupError(t(mediaErrorKey(err)));
+    } finally {
+      setPreparing(false);
+    }
+  };
+
+  const handleAvatarUploaded = (key) => {
+    setCropFile(null);
+    setAvatarImage(key);
+    toast.success(t('media.avatar.saved'), { id: 'settings-profile-save' });
+    finishEdit('avatar');
+  };
+
+  const importGoogleAvatar = async () => {
+    setImportingGoogle(true);
+    setGroupError('');
+    try {
+      const data = await api.profile.importGoogleAvatar();
+      setAvatarImage(data.avatar_image);
+      toast.success(t('media.avatar.saved'), { id: 'settings-profile-save' });
+      finishEdit('avatar');
+    } catch (err) {
+      setGroupError(t(mediaErrorKey(err)));
+    } finally {
+      setImportingGoogle(false);
+    }
+  };
+
+  const dropHandlers = {
+    onDragOver: (e) => {
+      if (!Array.from(e.dataTransfer?.types || []).includes('Files')) return;
+      e.preventDefault();
+      setDragOver(true);
+    },
+    onDragLeave: (e) => {
+      if (!e.currentTarget.contains(e.relatedTarget)) setDragOver(false);
+    },
+    onDrop: (e) => {
+      if (!e.dataTransfer?.files?.length) return;
+      e.preventDefault();
+      setDragOver(false);
+      openPhoto(e.dataTransfer.files[0]);
+    },
   };
   const initials = (() => {
     const first = saved.first_name.trim();
@@ -366,8 +452,16 @@ const Settings = () => {
   })();
 
   const fullName = [saved.first_name, saved.last_name].map((s) => s.trim()).filter(Boolean).join(' ');
-  const avatarLabel = t(`settings.profile.avatars.${avatarPresets[saved.avatar_url] ? saved.avatar_url : 'none'}`);
-  const previewUser = { ...user, ...saved, ...(editing === 'avatar' ? { avatar_url: draft.avatar_url } : {}) };
+  const avatarLabel = photoKey
+    ? t('media.avatar.photoLabel')
+    : t(`settings.profile.avatars.${avatarPresets[saved.avatar_url] ? saved.avatar_url : 'none'}`);
+  const previewUser = {
+    ...user,
+    ...saved,
+    ...(editing === 'avatar'
+      ? { avatar_url: draft.avatar_url, avatar_image: draft.avatar_source === 'photo' ? photoKey : null }
+      : {}),
+  };
 
   // ── Souhrn účtu: počet výletů (jen kontext, chyba nevadí) ─────
   const [tripCount, setTripCount] = useState(null); // null = načítá se, -1 = nepovedlo se
@@ -705,45 +799,102 @@ const Settings = () => {
                 errorId={ids.groupError}
                 t={t}
               >
-                <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+                <div
+                  {...dropHandlers}
+                  className={`relative flex flex-col sm:flex-row sm:items-start gap-5 rounded-2xl transition-colors ${dragOver ? 'bg-active/60 ring-2 ring-blue-500/40 ring-offset-4 ring-offset-page' : ''}`}
+                >
                   {/* Náhled: jak vás uvidí ostatní */}
                   <div className="flex items-center gap-3">
                     <UserAvatar user={previewUser} size="xl" />
                     <p className="text-[13px] font-medium text-muted sm:hidden">{t('settings.profile.avatarPreview')}</p>
                   </div>
                   <div className="min-w-0">
-                    <p id={ids.avatar} className="mb-2.5 text-[13px] font-medium text-muted">{t('settings.profile.avatarPick')}</p>
+                    <p id={ids.avatar} className="mb-2.5 text-[13px] font-medium text-muted">{t('media.avatar.pick')}</p>
                     <div role="radiogroup" aria-labelledby={ids.avatar} className="flex flex-wrap gap-2.5">
-                      {avatarOptions.map(({ id, Icon }, index) => {
-                        const checked = (draft.avatar_url ?? '') === id;
+                      {avatarOptions.map((option, index) => {
+                        const { id, Icon, photo } = option;
+                        const checked = isAvatarChecked(option);
+                        const label = photo ? t('media.avatar.photoLabel') : t(`settings.profile.avatars.${id || 'none'}`);
                         return (
                           <button
-                            key={id || 'initials'}
+                            key={photo ? 'photo' : id || 'initials'}
                             ref={(el) => { avatarRefs.current[index] = el; }}
                             type="button"
                             role="radio"
                             aria-checked={checked}
-                            aria-label={t(`settings.profile.avatars.${id || 'none'}`)}
-                            title={t(`settings.profile.avatars.${id || 'none'}`)}
+                            aria-label={label}
+                            title={label}
                             tabIndex={checked ? 0 : -1}
                             autoFocus={checked}
-                            onClick={() => setDraftField('avatar_url', id)}
+                            onClick={() => pickAvatarOption(option)}
                             onKeyDown={(e) => handleAvatarKeyDown(e, index)}
-                            className={`w-11 h-11 rounded-full border-2 flex items-center justify-center transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2 ${
+                            className={`w-11 h-11 rounded-full border-2 flex items-center justify-center overflow-hidden transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2 ${
                               checked
                                 ? 'border-focus bg-active text-active'
                                 : 'border-default bg-page text-secondary hover:text-primary hover:border-strong'
                             }`}
                           >
-                            {Icon
-                              ? <Icon size={19} strokeWidth={2} aria-hidden="true" />
-                              : <span className="text-[13px] font-bold" aria-hidden="true">{initials}</span>}
+                            {photo
+                              ? <img src={avatarSrc(photoKey)} alt="" className="w-full h-full object-cover" draggable={false} />
+                              : Icon
+                                ? <Icon size={19} strokeWidth={2} aria-hidden="true" />
+                                : <span className="text-[13px] font-bold" aria-hidden="true">{initials}</span>}
                           </button>
                         );
                       })}
                     </div>
+
+                    {/* Vlastní fotka: nahrání (i přetažením) a import z Google účtu */}
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept={ACCEPT_IMAGES}
+                        className="sr-only"
+                        tabIndex={-1}
+                        aria-hidden="true"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          openPhoto(file);
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={preparing || importingGoogle}
+                        aria-busy={preparing}
+                        className="h-11 px-4 inline-flex items-center gap-2 rounded-2xl text-[14px] font-semibold text-primary bg-field hover:bg-subtle border border-default transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-default"
+                      >
+                        {preparing
+                          ? <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                          : <ImagePlus size={16} strokeWidth={2.25} aria-hidden="true" />}
+                        {photoKey ? t('media.avatar.change') : t('media.avatar.upload')}
+                      </button>
+                      {user?.has_google_picture && (
+                        <button
+                          type="button"
+                          onClick={importGoogleAvatar}
+                          disabled={preparing || importingGoogle}
+                          aria-busy={importingGoogle}
+                          className="h-11 px-4 inline-flex items-center gap-2 rounded-2xl text-[14px] font-semibold text-secondary hover:text-primary hover:bg-field transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-default"
+                        >
+                          {importingGoogle && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+                          {t('media.avatar.useGoogle')}
+                        </button>
+                      )}
+                    </div>
+                    <p className="mt-2 text-[12px] font-medium text-muted">
+                      {photoKey ? t('media.avatar.replaceHint') : t('media.avatar.uploadHint')}
+                    </p>
                   </div>
+                  {dragOver && (
+                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-2xl" aria-hidden="true">
+                      <span className="rounded-full bg-page px-4 py-2 text-[13px] font-semibold text-active shadow-md">{t('media.dropHere')}</span>
+                    </div>
+                  )}
                 </div>
+                <AvatarCropDialog file={cropFile} onClose={() => setCropFile(null)} onUploaded={handleAvatarUploaded} />
               </GroupEditor>
             </EditableRow>
 

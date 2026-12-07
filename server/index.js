@@ -29,11 +29,13 @@ import adminAuth from './middleware/adminAuth.js';
 import publicRoutes from './routes/public.js';
 import cronRoutes from './routes/cron.js';
 import collectRoutes from './routes/collect.js';
+import { avatarRoutes, coverRoutes } from './routes/media.js';
+import { MEDIA_ROOT, ensureMediaDirs } from './lib/media.js';
 import { requestContext } from './lib/requestContext.js';
 import { installServerErrorTracking } from './lib/errorTracking.js';
 
 installServerErrorTracking();
-import { globalLimiter, authLimiter, geoLimiter } from './middleware/rateLimit.js';
+import { globalLimiter, authLimiter, geoLimiter, uploadLimiter } from './middleware/rateLimit.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -77,6 +79,18 @@ app.use(cors({
 // položka výletu je INSERT) a nic legitimního tolik neposílá.
 app.use(express.json({ limit: '1mb' }));
 
+// Nahrané fotky (profilovky, obálky). Na VPS je servíruje Caddy přímo
+// z MEDIA_ROOT a sem se nedostanou; tohle je pro lokální vývoj.
+// Klíč souboru se při každé změně mění, takže cache může být napořád.
+app.use('/media', express.static(MEDIA_ROOT, {
+  index: false,
+  dotfiles: 'ignore',
+  immutable: true,
+  maxAge: '365d',
+  setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff'),
+}));
+app.use('/media', (req, res) => res.status(404).end());
+
 // Globální rate limit na všechny API cally.
 app.use('/api', globalLimiter);
 app.use(requestContext);
@@ -87,6 +101,7 @@ app.use('/api/cron', cronRoutes);
 app.use('/api/collect', collectRoutes);
 // Přísnější limit na citlivé auth endpointy (login, register, reset…).
 app.use('/api/auth', authLimiter, authRoutes);
+app.use('/api/trips/:id/cover', auth, blockGuests, uploadLimiter, coverRoutes);
 app.use('/api/trips', auth, tripRoutes);
 app.use('/api/places', auth, placeRoutes);
 // Geokódování jde přes nás (cache + dodržení Nominatim policy), proto
@@ -95,6 +110,7 @@ app.use('/api/geo', auth, geoLimiter, geoRoutes);
 app.use('/api/settings', auth, settingsRoutes);
 // Přátelé potřebují identitu — host je odemkne registrací.
 app.use('/api/friends', auth, blockGuests, friendRoutes);
+app.use('/api/profile/avatar', auth, blockGuests, uploadLimiter, avatarRoutes);
 app.use('/api/profile', auth, profileRoutes);
 app.use('/api/votes', auth, voteRoutes);
 app.use('/api/notifications', auth, notificationRoutes);
@@ -119,6 +135,7 @@ app.use((err, req, res, next) => {
 async function start() {
   console.log('Volám testConnection()...');
   await testConnection();
+  await ensureMediaDirs();
   console.log('testConnection() dokončeno.');
   app.listen(PORT, () => {
     console.log(`🚀 Journeo API server běží na http://localhost:${PORT}`);
