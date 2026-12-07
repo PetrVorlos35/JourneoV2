@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import {
-  ArrowRight, Home, Map, BarChart2, Users, Wallet, Plane, Plus, Mail,
+  ArrowRight, Map, Wallet, Plane, Plus, Mail, Share2, Smartphone, NotebookText, PackageOpen,
+  MapPinned, Signal, Wifi, BatteryFull, ChevronLeft,
   CalendarDays, CheckSquare, FileText, Link2, MapPin, Check, ChevronDown, Sun,
 } from 'lucide-react';
 // eslint-disable-next-line no-unused-vars
@@ -10,6 +11,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Navbar from './Navbar';
 import VersionBadge from './ui/VersionBadge';
+import ChangelogModal from './ui/ChangelogModal';
 import useForceLightTheme from '../hooks/useForceLightTheme';
 import { CHANGELOG } from '../config/changelog';
 import { openCookieSettings, MARKETING_ENABLED } from '../utils/consent';
@@ -465,129 +467,437 @@ const DestinationMarquee = () => {
   );
 };
 
-// Counts up from 0 to `to` once on mount; freezes at the target value when
-// the user prefers reduced motion.
-const CountUp = ({ to, duration = 1.4 }) => {
-  const reduce = useReducedMotion();
-  const [value, setValue] = React.useState(reduce ? to : 0);
+// ── Ukázka skutečného detailu výletu (notebook) pod hero ─────────────────────
+// Kopíruje rozložení TripDetail: hlavička, pás dnů, stránka dne na linkách
+// a záložky přilepené k pravému okraji. Data jsou ukázková, ne z API.
+const MOCK_START = Date.UTC(2026, 11, 12);
+const mockDate = (offset) => new Date(MOCK_START + offset * 86400000);
 
-  React.useEffect(() => {
-    if (reduce) return;
-    let raf;
-    const start = performance.now();
-    const tick = (now) => {
-      const progress = Math.min((now - start) / (duration * 1000), 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setValue(Math.round(eased * to));
-      if (progress < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [to, duration, reduce]);
+const MOCK_PEOPLE = [
+  { initials: 'PV', bg: 'bg-blue-500' },
+  { initials: 'JN', bg: 'bg-emerald-500' },
+  { initials: 'TS', bg: 'bg-violet-500' },
+  { initials: 'EM', bg: 'bg-amber-500' },
+];
 
-  return value;
+const formatEur = (value, lng) =>
+  new Intl.NumberFormat(lng, { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(value);
+
+const AvatarStack = ({ size = 'w-8 h-8', ring = 'ring-white' }) => (
+  <div className="flex -space-x-2">
+    {MOCK_PEOPLE.map((p) => (
+      <span
+        key={p.initials}
+        className={`${size} rounded-full ${p.bg} ring-2 ${ring} flex items-center justify-center text-white text-[10px] font-bold`}
+      >
+        {p.initials}
+      </span>
+    ))}
+  </div>
+);
+
+const MockDayChip = ({ offset, place, selected, lng, compact = false }) => {
+  const date = mockDate(offset);
+  const weekday = date.toLocaleDateString(lng, { weekday: 'short', timeZone: 'UTC' });
+  return (
+    <div
+      className={`rounded-2xl border ${compact ? 'px-2.5 pt-2 pb-2.5' : 'px-3 pt-2.5 pb-3'} ${
+        selected
+          ? 'bg-accent border-accent text-white shadow-[0_6px_16px_-8px_rgba(37,99,235,0.7)]'
+          : 'bg-white border-gray-200/80 text-gray-900'
+      }`}
+    >
+      <p className={`text-[11px] font-medium ${selected ? 'text-blue-100' : 'text-gray-500'}`}>{weekday}</p>
+      <p className={`${compact ? 'text-xl' : 'text-2xl'} font-bold tracking-tight leading-none mt-1 tabular-nums`}>
+        {date.getUTCDate()}.
+      </p>
+      <p className={`text-[11px] font-medium mt-1.5 truncate ${selected ? 'text-white' : 'text-gray-500'}`}>{place}</p>
+    </div>
+  );
 };
 
-// ── Light dashboard replica shown in the hero ────────────────────────────────
-const DashboardMock = () => {
-  const { t } = useTranslation();
-
-  const trips = [
-    {
-      dest: t('landing.solution.destination'),
-      dates: t('landing.solution.dates'),
-      chip: 'bg-blue-100 text-blue-600',
-    },
-    {
-      dest: t('landing.solution.trip2'),
-      dates: t('landing.solution.trip2dates'),
-      chip: 'bg-emerald-100 text-emerald-600',
-    },
+const TripNotebookMock = () => {
+  const { t, i18n } = useTranslation();
+  const lng = i18n.language;
+  const places = t('landing.mock.chipPlaces', { returnObjects: true });
+  const plan = t('landing.mock.plan', { returnObjects: true });
+  // Česky jako v appce „12.–18. 12. 2026“; formatRange by vrátil celé dva datumy.
+  const range = lng.startsWith('cs')
+    ? `${mockDate(0).getUTCDate()}.–${mockDate(6).getUTCDate()}. ${mockDate(0).getUTCMonth() + 1}. ${mockDate(0).getUTCFullYear()}`
+    : new Intl.DateTimeFormat(lng, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+      .formatRange(mockDate(0), mockDate(6));
+  const longDate = mockDate(0).toLocaleDateString(lng, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const tabs = [
+    { Icon: NotebookText, label: t('tripDetail.notebook.program'), status: t('tripDetail.notebook.programStatus', { n: 1, total: 7 }), active: true },
+    { Icon: PackageOpen, label: t('tripDetail.notebook.packing'), status: '3/8' },
+    { Icon: Link2, label: t('tripDetail.tools.documents'), status: '2' },
+    { Icon: MapPinned, label: t('tripDetail.tools.map'), status: t('tripDetail.notebook.mapStatus') },
+    { Icon: Wallet, label: t('tripDetail.tools.budget'), status: formatEur(1091.2, lng) },
   ];
 
-  const sideIcons = [Home, Map, BarChart2, Users, Wallet];
-
   return (
-    <div className="rounded-[2rem] border border-gray-200/70 bg-white/80 backdrop-blur-xl overflow-hidden shadow-[0_24px_80px_-24px_rgba(37,99,235,0.25),0_8px_32px_rgba(0,0,0,0.06)]">
-      {/* App header */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-        <div className="flex items-center gap-2.5">
-          <div className="w-6 h-6 rounded-lg bg-accent flex items-center justify-center shadow-sm shadow-blue-600/30">
-            <span className="text-white text-[10px] font-black">J</span>
-          </div>
-          <span className="text-gray-900 text-sm font-semibold">{t('tripsOverview.title')}</span>
+    <div className="rounded-[2rem] border border-gray-200/70 bg-[#fbfbfd] overflow-hidden text-left p-5 sm:p-8 shadow-[0_32px_80px_-32px_rgba(37,99,235,0.3),0_8px_32px_rgba(17,24,39,0.06)]">
+      {/* Hlavička výletu */}
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-2xl sm:text-4xl font-bold tracking-tight leading-tight truncate">{t('landing.mock.trip')}</p>
+          <p className="mt-2 flex items-center gap-2 text-[12px] sm:text-[13px] font-semibold text-gray-700">
+            <CalendarDays size={14} strokeWidth={2.25} className="text-gray-500" aria-hidden="true" />
+            <span className="tabular-nums">{range}</span>
+            <span className="text-gray-300" aria-hidden="true">·</span>
+            <span className="font-medium text-gray-500">{t('landing.mock.days')}</span>
+          </p>
         </div>
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-white bg-accent rounded-full px-3 py-1.5 shadow-sm shadow-blue-600/30">
-          <Plus size={12} strokeWidth={3} />
-          <span className="hidden sm:inline">{t('tripsOverview.actions.newTrip')}</span>
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="hidden sm:flex items-center gap-2">
+            <AvatarStack ring="ring-[#fbfbfd]" />
+            <span className="text-[12px] font-semibold text-gray-600">{t('landing.mock.people')}</span>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-[13px] font-semibold text-gray-800">
+            <Share2 size={14} strokeWidth={2.25} aria-hidden="true" />
+            <span className="hidden sm:inline">{t('landing.mock.share')}</span>
+          </span>
         </div>
       </div>
 
-      <div className="flex">
-        {/* Sidebar */}
-        <div className="hidden sm:flex w-16 border-r border-gray-100 flex-col items-center py-5 gap-2 flex-shrink-0">
-          {sideIcons.map((Icon, i) => (
+      {/* Pás dnů */}
+      <div className="mt-6 grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-2.5">
+        {Array.isArray(places) && places.map((place, i) => (
+          <div key={i} className={i >= 3 ? 'hidden sm:block' : ''}>
+            <MockDayChip offset={i} place={place} selected={i === 0} lng={lng} />
+          </div>
+        ))}
+      </div>
+
+      {/* Stránka dne + záložky */}
+      <div className="mt-5 flex items-start">
+        <div className="relative z-10 flex-1 min-w-0 rounded-[1.75rem] bg-white border border-gray-200/80 p-5 sm:p-8 shadow-[0_1px_2px_rgba(17,24,39,0.04),0_12px_32px_-16px_rgba(17,24,39,0.12)]">
+          <p className="text-xl sm:text-3xl font-bold tracking-tight">{t('landing.mock.dayTitle')}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 text-[12px] sm:text-[13px] text-gray-500">
+            <span>{t('landing.mock.dayMeta')}</span>
+            <span className="text-gray-300" aria-hidden="true">·</span>
+            <span>{longDate}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-gray-50 px-2.5 py-1 font-semibold text-gray-900">
+              <MapPin size={13} strokeWidth={2.5} className="text-accent" aria-hidden="true" />
+              {t('landing.mock.place')}
+            </span>
+          </div>
+          <div className="mt-5">
+            {Array.isArray(plan) && plan.map((line, i) => (
+              <p key={i} className="border-b border-gray-100 py-[7px] text-[14px] sm:text-[15px] text-gray-800 truncate">
+                {line}
+              </p>
+            ))}
+            <div className="h-9 border-b border-gray-100" />
+            <div className="h-9 border-b border-gray-100 hidden sm:block" />
+          </div>
+        </div>
+
+        <div className="hidden lg:flex flex-col w-44 shrink-0 pt-5">
+          {/* eslint-disable-next-line no-unused-vars */}
+          {tabs.map(({ Icon, label, status, active }) => (
             <div
-              key={i}
-              className={`p-2.5 rounded-xl ${i === 0 ? 'bg-accent text-white shadow-md shadow-blue-600/25' : 'text-gray-400'}`}
+              key={label}
+              className={`-ml-px mb-1.5 rounded-r-xl px-3.5 py-2.5 flex items-start gap-2.5 ${
+                active ? 'bg-white shadow-[6px_4px_14px_-8px_rgba(17,24,39,0.16)]' : 'bg-[#f1f1f4]'
+              }`}
             >
-              <Icon size={15} strokeWidth={2.25} />
+              <Icon size={15} strokeWidth={2.25} className={`mt-0.5 shrink-0 ${active ? 'text-accent' : 'text-gray-500'}`} aria-hidden="true" />
+              <div className="min-w-0">
+                <p className={`text-[13px] font-semibold leading-snug ${active ? 'text-gray-900' : 'text-gray-700'}`}>{label}</p>
+                <p className="text-[11px] text-gray-500 mt-0.5 truncate tabular-nums">{status}</p>
+              </div>
+            </div>
+          ))}
+          <span className="mt-2 ml-1 inline-flex items-center justify-center gap-1.5 h-11 rounded-xl bg-accent text-white text-[13px] font-semibold shadow-[0_6px_16px_-8px_rgba(37,99,235,0.7)]">
+            <Plus size={15} strokeWidth={2.5} aria-hidden="true" />
+            {t('landing.mock.addExpense')}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ── Fotky z výletů — polaroidy místo pásu destinací ──────────────────────────
+// Stačí nahrát fotky do src/assets/landing/photos (třeba 01-lisabon.webp);
+// popisek se vezme z názvu souboru. Pod tři fotky zůstává pás destinací.
+const PHOTO_FILES = import.meta.glob('../assets/landing/photos/*.{jpg,jpeg,png,webp,avif}', { eager: true, import: 'default' });
+const PHOTOS = Object.entries(PHOTO_FILES)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .slice(0, 6)
+  .map(([path, src]) => ({
+    src,
+    caption: path.split('/').pop().replace(/\.[^.]+$/, '').replace(/^\d+[-_ ]*/, '').replace(/[-_]+/g, ' '),
+  }));
+const PHOTO_TILT = [-5, 3, -2, 4, -3, 2];
+
+const PhotoStrip = () => {
+  const { t } = useTranslation();
+  return (
+    <section className="relative pb-20 sm:pb-28">
+      <p
+        className="text-center text-blue-600 text-xl sm:text-2xl rotate-[-2deg] mb-6 select-none"
+        style={{ fontFamily: "'Caveat', cursive" }}
+      >
+        {t('landing.photos.note')} ↴
+      </p>
+      <div className="flex gap-4 sm:gap-0 sm:justify-center overflow-x-auto sm:overflow-visible snap-x snap-mandatory px-6 pb-6 sm:pb-0 [scrollbar-width:none]">
+        {PHOTOS.map((photo, i) => (
+          <figure
+            key={photo.src}
+            className="group shrink-0 snap-center sm:-mx-3 bg-white p-2.5 pb-11 rounded-[4px] border border-gray-100 shadow-[0_18px_40px_-20px_rgba(17,24,39,0.4)] w-[200px] sm:w-[210px] lg:w-[230px] transition-transform duration-500 motion-reduce:transition-none xl:hover:!rotate-0 xl:hover:-translate-y-2 relative hover:z-10"
+            style={{ transform: `rotate(${PHOTO_TILT[i % PHOTO_TILT.length]}deg)` }}
+          >
+            <img
+              src={photo.src}
+              alt={photo.caption}
+              loading="lazy"
+              decoding="async"
+              className="w-full aspect-[4/5] object-cover rounded-[2px] bg-gray-100"
+            />
+            <figcaption
+              className="absolute inset-x-0 bottom-2.5 text-center text-[22px] text-gray-700 capitalize truncate px-3"
+              style={{ fontFamily: "'Caveat', cursive" }}
+            >
+              {photo.caption}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+// ── Vyrovnání — jediná tmavá sekce na stránce, nejsilnější funkce ─────────────
+const SettleAvatar = ({ initials }) => (
+  <span className="w-8 h-8 shrink-0 rounded-full bg-blue-50 ring-1 ring-blue-200 text-blue-700 flex items-center justify-center text-[10px] font-bold">
+    {initials}
+  </span>
+);
+
+const SettleCard = () => {
+  const { t, i18n } = useTranslation();
+  const lng = i18n.language;
+  const c = (key) => t(`landing.settle.card.${key}`);
+  const balances = [
+    { initials: 'PV', name: c('you'), sub: c('youBack'), amount: formatEur(68.6, lng), tone: 'text-emerald-700' },
+    { initials: 'JN', name: c('people.jana'), sub: c('back'), amount: formatEur(171.4, lng), tone: 'text-emerald-700' },
+    { initials: 'TS', name: c('people.tomas'), sub: c('owes'), amount: formatEur(240, lng), tone: 'text-red-600' },
+    { initials: 'EM', name: c('people.eva'), sub: c('settled'), amount: '—', tone: 'text-gray-400' },
+  ];
+  const payments = [
+    { from: 'TS', fromName: c('people.tomas'), to: 'JN', toName: c('people.jana'), amount: formatEur(171.4, lng) },
+    { from: 'TS', fromName: c('people.tomas'), to: 'PV', toName: c('you'), amount: formatEur(68.6, lng) },
+  ];
+
+  return (
+    <div className="relative">
+      {/* Právě přidaný výdaj — odkud se čísla vzala */}
+      <div className="hidden sm:flex absolute -top-9 -left-6 z-10 items-center gap-3 rounded-2xl bg-white border border-gray-200 px-4 py-3 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.45)] rotate-[-3deg]">
+        <span className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <Wallet size={16} strokeWidth={2.25} aria-hidden="true" />
+        </span>
+        <div>
+          <p className="text-[13px] font-semibold text-gray-900">
+            {c('expense')} <span className="tabular-nums">· {formatEur(86, lng)}</span>
+          </p>
+          <p className="text-[11px] text-gray-500">{c('paidBy')}</p>
+        </div>
+      </div>
+
+      <div className="rounded-[1.75rem] bg-white text-gray-900 p-6 sm:p-8 shadow-[0_40px_80px_-32px_rgba(0,0,0,0.6)]">
+        <p className="text-xl font-bold tracking-tight">{c('title')}</p>
+        <p className="text-[13px] text-gray-500 mt-0.5">{c('subtitle')}</p>
+        <div className="mt-4 grid sm:grid-cols-2 gap-x-8">
+          {balances.map((b) => (
+            <div key={b.initials} className="flex items-center gap-3 py-3 border-b border-gray-100">
+              <SettleAvatar initials={b.initials} />
+              <div className="min-w-0">
+                <p className="text-[14px] font-semibold leading-tight truncate">{b.name}</p>
+                <p className="text-[12px] text-gray-500">{b.sub}</p>
+              </div>
+              <span className={`ml-auto text-[14px] font-semibold tabular-nums ${b.tone}`}>{b.amount}</span>
             </div>
           ))}
         </div>
-
-        {/* Main content */}
-        <div className="flex-1 p-4 sm:p-6 space-y-3 min-w-0">
-          {/* Countdown */}
-          <div className="rounded-2xl bg-blue-50 border border-blue-100 px-4 sm:px-5 py-4">
-            <p className="text-blue-700 text-[10px] uppercase tracking-widest mb-1.5 font-bold">
-              {t('tripsOverview.countdown.label')}
-            </p>
-            <div className="flex items-baseline gap-2 flex-wrap">
-              <span className="text-gray-900 font-bold text-4xl sm:text-5xl leading-none tracking-tighter">
-                <CountUp to={121} />
-              </span>
-              <span className="text-gray-500 text-xs uppercase tracking-widest font-semibold">
-                {t('tripsOverview.countdown.days')}
-              </span>
-              <span className="text-gray-500 text-sm truncate">· {t('landing.solution.destination')}</span>
-            </div>
-          </div>
-
-          {/* Stats */}
-          <div className="grid grid-cols-3 gap-2.5">
-            {[
-              { num: '8', label: t('tripsOverview.stats.trips') },
-              { num: '156', label: t('tripsOverview.countdown.days') },
-              { num: '24', label: t('tripsOverview.stats.places') },
-            ].map((stat, i) => (
-              <div key={i} className="rounded-xl bg-gray-50/80 border border-gray-100 px-2 sm:px-3 py-3 text-center">
-                <p className="text-gray-900 font-bold text-lg sm:text-2xl tracking-tight">{stat.num}</p>
-                <p className="text-gray-500 text-[9px] uppercase tracking-wider mt-0.5 font-semibold">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Trip rows */}
-          {trips.map((trip, i) => (
-            <div key={i} className="rounded-xl bg-gray-50/80 border border-gray-100 px-4 py-3 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className={`w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center ${trip.chip}`}>
-                  <Plane size={13} strokeWidth={2.25} />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-gray-900 text-xs font-semibold truncate">{trip.dest}</p>
-                  <p className="text-gray-500 text-[10px] truncate">{trip.dates}</p>
-                </div>
-              </div>
-              <span className="flex-shrink-0 text-[10px] font-semibold text-blue-600 bg-blue-50 border border-blue-100 rounded-lg px-2.5 py-1">
-                {t('tripsOverview.open')}
-              </span>
+        <p className="mt-6 text-[13px] font-semibold text-gray-500">{c('suggested')}</p>
+        <div className="mt-1">
+          {payments.map((p, i) => (
+            <div key={i} className="flex items-center gap-2.5 py-3 border-b border-gray-100 last:border-b-0">
+              <SettleAvatar initials={p.from} />
+              <span className="text-[13px] font-semibold text-gray-800">{p.fromName}</span>
+              <ArrowRight size={14} strokeWidth={2.25} className="text-gray-400 shrink-0" aria-hidden="true" />
+              <SettleAvatar initials={p.to} />
+              <span className="text-[13px] font-semibold text-gray-800 truncate">{p.toName}</span>
+              <span className="ml-auto text-[15px] font-bold tabular-nums">{p.amount}</span>
             </div>
           ))}
         </div>
       </div>
     </div>
+  );
+};
+
+const SettleSection = () => {
+  const { t } = useTranslation();
+  const points = t('landing.settle.points', { returnObjects: true });
+  return (
+    <section className="relative overflow-hidden bg-[#0b1020] text-white px-6 py-24 sm:py-32">
+      <div
+        className="absolute -top-40 right-[-10%] w-[640px] h-[640px] rounded-full bg-blue-600/25 blur-[140px] pointer-events-none"
+        aria-hidden="true"
+      />
+      <div className="relative max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.05fr] gap-16 lg:gap-20 items-center">
+        <Reveal>
+          <h2
+            className="font-bold tracking-tight leading-[1.05]"
+            style={{ fontSize: 'clamp(2.25rem, 4.6vw, 3.75rem)', textWrap: 'balance' }}
+          >
+            {t('landing.settle.title')}
+          </h2>
+          <p className="mt-6 text-gray-300 leading-relaxed text-base sm:text-lg max-w-lg" style={{ textWrap: 'pretty' }}>
+            {t('landing.settle.body')}
+          </p>
+          {Array.isArray(points) && (
+            <ul className="mt-8 space-y-3.5">
+              {points.map((point, i) => (
+                <li key={i} className="flex items-start gap-3 text-[15px] text-gray-100">
+                  <span className="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-white/10 text-blue-300 flex items-center justify-center">
+                    <Check size={12} strokeWidth={3} aria-hidden="true" />
+                  </span>
+                  {point}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-8 text-[13px] text-gray-400">{t('landing.settle.note')}</p>
+        </Reveal>
+        <Reveal delay={0.15} className="pt-6 sm:pt-10 lg:pt-0">
+          <SettleCard />
+        </Reveal>
+      </div>
+    </section>
+  );
+};
+
+// ── Telefon — Journeo na cestě ────────────────────────────────────────────────
+const PhoneMock = () => {
+  const { t, i18n } = useTranslation();
+  const lng = i18n.language;
+  const places = t('landing.mock.chipPlaces', { returnObjects: true });
+  const plan = t('landing.mock.mobilePlan', { returnObjects: true });
+  const longDate = mockDate(1).toLocaleDateString(lng, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const slots = [
+    { Icon: NotebookText, label: t('tripDetail.notebook.program'), active: true },
+    { Icon: PackageOpen, label: t('tripDetail.notebook.packing') },
+    null,
+    { Icon: Link2, label: t('tripDetail.mobile.links') },
+    { Icon: Wallet, label: t('tripDetail.mobile.budget') },
+  ];
+
+  return (
+    <div className="relative mx-auto w-[292px] sm:w-[310px] rounded-[3.1rem] bg-gray-900 p-[10px] shadow-[0_50px_90px_-36px_rgba(17,24,39,0.55)]">
+      <div className="relative h-[610px] rounded-[2.6rem] bg-[#fbfbfd] overflow-hidden flex flex-col">
+        {/* Stavový řádek */}
+        <div className="relative flex items-center justify-between px-7 pt-3.5 text-[12px] font-semibold text-gray-900">
+          <span className="tabular-nums">9:41</span>
+          <span className="absolute left-1/2 top-2.5 -translate-x-1/2 w-[92px] h-[26px] rounded-full bg-gray-900" />
+          <span className="flex items-center gap-1">
+            <Signal size={13} strokeWidth={2.5} aria-hidden="true" />
+            <Wifi size={13} strokeWidth={2.5} aria-hidden="true" />
+            <BatteryFull size={16} strokeWidth={2} aria-hidden="true" />
+          </span>
+        </div>
+
+        <div className="px-5 pt-6">
+          <p className="flex items-center gap-1 text-[12px] font-semibold text-gray-500">
+            <ChevronLeft size={14} strokeWidth={2.5} aria-hidden="true" />
+            {t('landing.mock.trip')}
+          </p>
+        </div>
+        <div className="mt-3 flex gap-2 px-4">
+          {Array.isArray(places) && places.slice(0, 4).map((place, i) => (
+            <div key={i} className="w-[64px] shrink-0">
+              <MockDayChip offset={i} place={place} selected={i === 1} lng={lng} compact />
+            </div>
+          ))}
+        </div>
+
+        <div className="mx-3 mt-3 flex-1 rounded-t-[1.5rem] bg-white border border-b-0 border-gray-200/80 px-5 pt-5 shadow-[0_1px_2px_rgba(17,24,39,0.04),0_12px_32px_-16px_rgba(17,24,39,0.12)]">
+          <p className="text-[24px] font-bold tracking-tight leading-tight">{t('landing.mock.mobileDayTitle')}</p>
+          <p className="mt-1.5 text-[12px] text-gray-500">
+            {t('landing.mock.mobileDayMeta')} · {longDate}
+          </p>
+          <div className="mt-4">
+            {Array.isArray(plan) && plan.map((line, i) => (
+              <p key={i} className="border-b border-gray-100 py-[7px] text-[14px] text-gray-800 truncate">{line}</p>
+            ))}
+            <div className="h-8 border-b border-gray-100" />
+          </div>
+        </div>
+
+        {/* Spodní lišta jako v appce: Program · Balení · [+ Výdaj] · Odkazy · Rozpočet */}
+        <div className="absolute inset-x-0 bottom-0 bg-white/95 border-t border-gray-200/80 pb-6 pt-1.5 px-1.5 grid grid-cols-5 items-end">
+          {slots.map((slot, i) => (slot ? (
+            <span key={i} className={`flex flex-col items-center gap-1 py-1.5 ${slot.active ? 'text-accent' : 'text-gray-600'}`}>
+              <slot.Icon size={20} strokeWidth={slot.active ? 2.5 : 2} aria-hidden="true" />
+              <span className="text-[10px] font-semibold truncate max-w-full">{slot.label}</span>
+            </span>
+          ) : (
+            <span key={i} className="flex flex-col items-center gap-1 pb-1.5">
+              <span className="-mt-5 w-12 h-12 rounded-2xl bg-accent text-white flex items-center justify-center shadow-[0_8px_20px_-8px_rgba(37,99,235,0.7)]">
+                <Plus size={22} strokeWidth={2.5} aria-hidden="true" />
+              </span>
+              <span className="text-[10px] font-semibold text-blue-700">{t('landing.mock.addExpense')}</span>
+            </span>
+          )))}
+        </div>
+        <span className="absolute bottom-2 left-1/2 -translate-x-1/2 w-28 h-1 rounded-full bg-gray-900" aria-hidden="true" />
+      </div>
+    </div>
+  );
+};
+
+const MobileSection = () => {
+  const { t } = useTranslation();
+  const points = t('landing.mobile.points', { returnObjects: true });
+  const icons = [Smartphone, Map, FileText];
+  return (
+    <section className="relative px-6 py-24 sm:py-32">
+      <Doodle name="plane" className="right-[6%] top-24 w-[96px] rotate-[6deg]" />
+      <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-14 lg:gap-24 items-center">
+        <Reveal className="order-2 lg:order-1">
+          <PhoneMock />
+        </Reveal>
+        <Reveal delay={0.1} className="order-1 lg:order-2">
+          <h2
+            className="font-bold tracking-tight leading-[1.05]"
+            style={{ fontSize: 'clamp(2.25rem, 4.6vw, 3.75rem)', textWrap: 'balance' }}
+          >
+            {t('landing.mobile.title')}
+          </h2>
+          <p className="mt-6 text-gray-600 leading-relaxed text-base sm:text-lg max-w-lg" style={{ textWrap: 'pretty' }}>
+            {t('landing.mobile.body')}
+          </p>
+          {Array.isArray(points) && (
+            <ul className="mt-8 space-y-4">
+              {points.map((point, i) => {
+                const Icon = icons[i] || Check;
+                return (
+                  <li key={i} className="flex items-start gap-3.5 text-[15px] text-gray-800">
+                    <span className="w-9 h-9 shrink-0 rounded-xl bg-white border border-gray-200/80 text-accent flex items-center justify-center">
+                      <Icon size={16} strokeWidth={2.25} aria-hidden="true" />
+                    </span>
+                    <span className="pt-1.5">{point}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Reveal>
+      </div>
+    </section>
   );
 };
 
@@ -735,49 +1045,6 @@ const CommunityVignette = () => {
   );
 };
 
-const BudgetVignette = () => {
-  const { t } = useTranslation();
-  const cats = t('landing.features.budget.vignette.cats', { returnObjects: true });
-  const dots = ['bg-blue-500', 'bg-emerald-500', 'bg-amber-500'];
-  const widths = ['27%', '23%', '12%'];
-  return (
-    <div className="rounded-2xl bg-gray-50/80 border border-gray-100 p-4 sm:p-5">
-      <p className="text-[10px] uppercase tracking-widest font-bold text-gray-500">
-        {t('landing.features.budget.vignette.label')}
-      </p>
-      <div className="flex items-baseline gap-2 mt-1 mb-3">
-        <span className="text-2xl font-bold tracking-tight text-gray-900">
-          {t('landing.features.budget.vignette.total')}
-        </span>
-        <span className="text-[11px] font-medium text-gray-500">
-          {t('landing.features.budget.vignette.limit')}
-        </span>
-      </div>
-      <div className="h-2 rounded-full bg-gray-200 overflow-hidden flex">
-        {widths.map((w, i) => (
-          <div key={i} className={`h-full ${dots[i]}`} style={{ width: w }} />
-        ))}
-      </div>
-      <div className="mt-4 space-y-2">
-        {Array.isArray(cats) && cats.map((cat, i) => (
-          <div key={i} className="flex items-center gap-2.5 text-[12px]">
-            <span className={`w-2 h-2 rounded-full flex-shrink-0 ${dots[i]}`} />
-            <span className="text-gray-700 font-medium">{cat.name}</span>
-            <span className="ml-auto font-semibold text-gray-900 tabular-nums">{cat.amount}</span>
-          </div>
-        ))}
-      </div>
-      <div className="mt-4 pt-3 border-t border-gray-200/80 flex items-center gap-2.5 text-[12px]">
-        <span className="text-[10px] uppercase tracking-widest font-bold text-gray-500">
-          {t('landing.features.budget.vignette.settleLabel')}
-        </span>
-        <span className="text-gray-700 font-medium truncate">{t('landing.features.budget.vignette.settle')}</span>
-        <span className="ml-auto font-semibold text-emerald-600 tabular-nums">{t('landing.features.budget.vignette.settleAmount')}</span>
-      </div>
-    </div>
-  );
-};
-
 const MapVignette = () => {
   // Stylizovaná mini-mapa: jemná uliční mřížka, přerušovaná trasa a tři
   // špendlíky v barvách kategorií — evokuje mapu míst, ne reálný Leaflet.
@@ -835,83 +1102,34 @@ const formatReleaseDate = (iso, lng) => {
 
 const ChangelogSection = () => {
   const { t, i18n } = useTranslation();
-  const [latest, ...older] = CHANGELOG;
-  const latestBase = `changelog.releases.${latest.key}`;
-  const latestHighlights = t(`${latestBase}.highlights`, { returnObjects: true });
-
+  const [open, setOpen] = useState(false);
+  const latest = CHANGELOG[0];
   return (
-    <section id="changelog" className="relative px-6 pb-24 sm:pb-32 scroll-mt-24">
-      <div className="max-w-6xl mx-auto lg:grid lg:grid-cols-[1fr_1.6fr] gap-10 lg:gap-20 items-start">
-        <Reveal className="mb-12 lg:mb-0 lg:sticky lg:top-28">
-          <h2
-            className="font-bold tracking-tight leading-[1.08]"
-            style={{ fontSize: 'clamp(1.9rem, 3.5vw, 2.75rem)', textWrap: 'balance' }}
-          >
-            {t('landing.changelog.title')}
-          </h2>
-          <p className="mt-4 text-gray-600 leading-relaxed text-base sm:text-lg max-w-md" style={{ textWrap: 'pretty' }}>
-            {t('landing.changelog.subtitle')}
-          </p>
-          <Doodle name="stars" inline className="w-[76px] mt-10 -rotate-3" />
-        </Reveal>
-
-        <div>
-          {/* Latest release — full card */}
-          <Reveal>
-            <article className="rounded-[2rem] border border-gray-200/70 bg-white/70 backdrop-blur-sm p-7 sm:p-9">
-              <div className="flex items-center gap-2.5 flex-wrap mb-4">
-                <span className="text-[12px] font-bold tracking-wide px-2.5 py-1 rounded-lg bg-accent text-white shadow-sm shadow-blue-600/25">
-                  v{latest.version}
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-md bg-emerald-50 text-emerald-600">
-                  {t('changelog.current')}
-                </span>
-                <span className="text-gray-500 text-[13px] font-medium ml-auto">
-                  {formatReleaseDate(latest.date, i18n.language)}
-                </span>
-              </div>
-              <h3 className="text-xl font-bold tracking-tight mb-2">{t(`${latestBase}.title`)}</h3>
-              <p className="text-gray-600 leading-relaxed text-[15px] mb-6">{t(`${latestBase}.summary`)}</p>
-              {Array.isArray(latestHighlights) && (
-                <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-2.5">
-                  {latestHighlights.slice(0, 4).map((item, i) => (
-                    <li key={i} className="flex items-start gap-2.5">
-                      <span className="mt-0.5 w-4 h-4 shrink-0 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center">
-                        <Check size={10} strokeWidth={3} />
-                      </span>
-                      <span className="text-gray-700 text-[13px] leading-relaxed">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </article>
-          </Reveal>
-
-          {/* Older releases — compact rows */}
-          <Reveal delay={0.1}>
-            <div className="mt-2 divide-y divide-gray-100 px-2 sm:px-4">
-              {older.map((release) => (
-                <div key={release.version} className="py-5 flex items-baseline gap-3 sm:gap-4">
-                  <span className="text-[12px] font-bold tracking-wide px-2.5 py-1 rounded-lg bg-gray-100 text-gray-600 shrink-0">
-                    v{release.version}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-gray-900 font-semibold text-[15px]">
-                      {t(`changelog.releases.${release.key}.title`)}
-                    </p>
-                    <p className="text-gray-600 text-[13px] leading-relaxed mt-0.5 line-clamp-2">
-                      {t(`changelog.releases.${release.key}.summary`)}
-                    </p>
-                  </div>
-                  <span className="text-gray-500 text-[12px] font-medium ml-auto shrink-0 hidden sm:block">
-                    {formatReleaseDate(release.date, i18n.language)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        </div>
-      </div>
+    <section id="changelog" className="relative px-6 pb-20 sm:pb-24 scroll-mt-28">
+      <Reveal className="max-w-3xl mx-auto">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="group w-full flex items-center gap-3 sm:gap-4 rounded-2xl border border-gray-200/80 bg-white/80 px-4 sm:px-5 py-3.5 text-left transition-colors hover:border-gray-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+        >
+          <span className="shrink-0 rounded-lg bg-accent text-white text-[12px] font-bold tracking-wide px-2.5 py-1 tabular-nums">
+            v{latest.version}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[14px] font-semibold text-gray-900 truncate">
+              {t(`changelog.releases.${latest.key}.title`)}
+            </span>
+            <span className="block text-[12px] text-gray-500">
+              {t('landing.changelog.compactLabel')} · {formatReleaseDate(latest.date, i18n.language)}
+            </span>
+          </span>
+          <span className="hidden sm:inline shrink-0 text-[13px] font-semibold text-gray-600 group-hover:text-gray-900 transition-colors">
+            {t('landing.changelog.viewFull')}
+          </span>
+          <ArrowRight size={16} strokeWidth={2.25} className="shrink-0 text-gray-400 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-gray-900 motion-reduce:transition-none" aria-hidden="true" />
+        </button>
+      </Reveal>
+      <ChangelogModal isOpen={open} onClose={() => setOpen(false)} />
     </section>
   );
 };
@@ -1136,12 +1354,12 @@ const LandingPage = () => {
             >
               {t('landing.hero.note')} ↴
             </div>
-            <DashboardMock />
+            <TripNotebookMock />
           </motion.div>
         </section>
 
-        {/* ── Destination marquee ── */}
-        <DestinationMarquee />
+        {/* ── Fotky z výletů, dokud nejsou, pás destinací ── */}
+        {PHOTOS.length >= 3 ? <PhotoStrip /> : <DestinationMarquee />}
 
         {/* ── Problem ── */}
         <section className="relative px-6 py-20 sm:py-28 bg-white border-y border-gray-100">
@@ -1222,19 +1440,8 @@ const LandingPage = () => {
                 </div>
               </Reveal>
 
-              {/* Budget — wide */}
+              {/* Map — wide */}
               <Reveal delay={0.1} className="lg:col-span-2">
-                <div className="h-full rounded-[2rem] border border-gray-200/70 bg-white/70 backdrop-blur-sm p-7 sm:p-9 transition-all duration-300 xl:hover:-translate-y-1 xl:hover:border-gray-300/80 xl:hover:shadow-[0_20px_48px_-24px_rgba(37,99,235,0.25)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 grid sm:grid-cols-2 gap-8 items-center">
-                  <div>
-                    <h3 className="text-xl font-bold tracking-tight mb-2.5">{t('landing.features.budget.title')}</h3>
-                    <p className="text-gray-600 leading-relaxed text-[15px]">{t('landing.features.budget.description')}</p>
-                  </div>
-                  <BudgetVignette />
-                </div>
-              </Reveal>
-
-              {/* Map — full-width feature banner */}
-              <Reveal delay={0.1} className="lg:col-span-3">
                 <div className="h-full rounded-[2rem] border border-gray-200/70 bg-white/70 backdrop-blur-sm p-7 sm:p-9 transition-all duration-300 xl:hover:-translate-y-1 xl:hover:border-gray-300/80 xl:hover:shadow-[0_20px_48px_-24px_rgba(37,99,235,0.25)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 grid sm:grid-cols-2 gap-8 lg:gap-12 items-center">
                   <div>
                     <h3 className="text-xl font-bold tracking-tight mb-2.5">{t('landing.features.map.title')}</h3>
@@ -1254,6 +1461,12 @@ const LandingPage = () => {
             </Reveal>
           </div>
         </section>
+
+        {/* ── Vyrovnání ── */}
+        <SettleSection />
+
+        {/* ── Na cestě v telefonu ── */}
+        <MobileSection />
 
         {/* ── What's new ── */}
         <ChangelogSection />

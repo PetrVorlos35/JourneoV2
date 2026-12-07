@@ -275,7 +275,14 @@
       "days": "Days",
       "activities": "Activities:",
       "open": "Open",
-      "tripDates": "Apr 1 — Apr 15, 2026"
+      "tripDates": "Apr 1 — Apr 15, 2026",
+      "title": "In your pocket on the road.",
+      "body": "Your phone has the day’s plan, the map and the packing list. Log an expense right at the till, so nobody has to type up receipts in the evening.",
+      "points": [
+        "Add it to your home screen and open it like an app",
+        "Plan, map and budget one tap away in the bottom bar",
+        "Download the whole trip as a PDF for when there’s no signal"
+      ]
     },
     "features": {
       "title": "Everything a group trip needs.",
@@ -358,7 +365,8 @@
     "changelog": {
       "title": "Journeo keeps getting better.",
       "subtitle": "New features land regularly — here's what shipped in the latest releases.",
-      "viewFull": "Full release notes"
+      "viewFull": "Full release notes",
+      "compactLabel": "New"
     },
     "faq": {
       "title": "Good to know.",
@@ -386,7 +394,68 @@
         }
       ]
     },
-    "planTrip": "Plan a trip"
+    "planTrip": "Plan a trip",
+    "mock": {
+      "trip": "Lisbon with the crew",
+      "days": "7 days",
+      "people": "4 people",
+      "share": "Share",
+      "dayTitle": "Arrival, Alfama",
+      "dayMeta": "Day 1 of 7",
+      "place": "Alfama",
+      "chipPlaces": [
+        "Alfama",
+        "Belém",
+        "Sintra",
+        "Cascais",
+        "—"
+      ],
+      "plan": [
+        "13:20 land at LIS",
+        "15:00 check in, Alfama",
+        "18:00 Miradouro da Graça viewpoint",
+        "20:30 dinner and fado in Mouraria"
+      ],
+      "addExpense": "Expense",
+      "mobileDayTitle": "Belém",
+      "mobileDayMeta": "Day 2 of 7",
+      "mobilePlan": [
+        "9:30 Jerónimos Monastery",
+        "12:00 pastéis de Belém",
+        "15:00 Belém Tower",
+        "19:00 dinner at LX Factory"
+      ]
+    },
+    "photos": {
+      "note": "from our trips"
+    },
+    "settle": {
+      "title": "Who owes whom? Sorted.",
+      "body": "Everyone logs what they paid and picks who the expense is split between. Journeo keeps every balance up to date and, at the end, suggests who sends what to whom.",
+      "points": [
+        "Expenses in 30 currencies, converted at the ECB rate for that day",
+        "Split between everyone, or just some of you",
+        "Bank details at hand, and a debt ticked off with one tap"
+      ],
+      "note": "Journeo doesn’t move any money, it just does the maths.",
+      "card": {
+        "title": "Settle up",
+        "subtitle": "Who owes whom",
+        "suggested": "Suggested payments",
+        "back": "gets back",
+        "owes": "owes",
+        "settled": "Settled",
+        "you": "You",
+        "youBack": "you get back",
+        "people": {
+          "jana": "Jana",
+          "tomas": "Tom",
+          "eva": "Eva"
+        },
+        "expense": "Dinner in Alfama",
+        "paidBy": "Jana paid · split 4 ways"
+      }
+    }
   },
   "carousel": {
     "card1": {

@@ -275,7 +275,14 @@
       "days": "Dní",
       "activities": "Aktivit:",
       "open": "Otevřít",
-      "tripDates": "1. 4. — 15. 4. 2026"
+      "tripDates": "1. 4. — 15. 4. 2026",
+      "title": "Na cestě v kapse.",
+      "body": "V telefonu máte program dne, mapu i balicí seznam. Výdaj zapíšete hned u pokladny a nikdo nemusí nic přepisovat večer z účtenek.",
+      "points": [
+        "Přidáte si ho na plochu a otevřete jako aplikaci",
+        "Program, mapa i rozpočet jsou na jedno klepnutí ve spodní liště",
+        "Celý výlet stáhnete do PDF, i na cestu bez signálu"
+      ]
     },
     "features": {
       "title": "Všechno, co společný výlet potřebuje.",
@@ -358,7 +365,8 @@
     "changelog": {
       "title": "Journeo se pořád zlepšuje.",
       "subtitle": "Nové funkce přibývají pravidelně — tady je, co přinesly poslední verze.",
-      "viewFull": "Kompletní přehled novinek"
+      "viewFull": "Kompletní přehled novinek",
+      "compactLabel": "Novinka"
     },
     "faq": {
       "title": "Dobré vědět.",
@@ -386,7 +394,68 @@
         }
       ]
     },
-    "planTrip": "Naplánovat výlet"
+    "planTrip": "Naplánovat výlet",
+    "mock": {
+      "trip": "Lisabon s partou",
+      "days": "7 dní",
+      "people": "4 lidi",
+      "share": "Sdílet",
+      "dayTitle": "Přílet, Alfama",
+      "dayMeta": "Den 1 z 7",
+      "place": "Alfama",
+      "chipPlaces": [
+        "Alfama",
+        "Belém",
+        "Sintra",
+        "Cascais",
+        "—"
+      ],
+      "plan": [
+        "13:20 přílet LIS",
+        "15:00 check-in v Alfamě",
+        "18:00 vyhlídka Miradouro da Graça",
+        "20:30 večeře, fado v Mourarii"
+      ],
+      "addExpense": "Výdaj",
+      "mobileDayTitle": "Belém",
+      "mobileDayMeta": "Den 2 z 7",
+      "mobilePlan": [
+        "9:30 Mosteiro dos Jerónimos",
+        "12:00 pastéis de Belém",
+        "15:00 Torre de Belém",
+        "19:00 večeře v LX Factory"
+      ]
+    },
+    "photos": {
+      "note": "z našich výletů"
+    },
+    "settle": {
+      "title": "Kdo komu kolik dluží? Spočítáno.",
+      "body": "Každý zapíše, co zaplatil, a vybere, mezi koho se výdaj dělí. Journeo průběžně hlídá zůstatky a na konci navrhne, kdo komu kolik pošle.",
+      "points": [
+        "Výdaje ve 30 měnách, převod kurzem ECB ke dni výdaje",
+        "Dělení mezi všechny, nebo jen mezi některé",
+        "Číslo účtu po ruce a dluh odškrtnete jedním klepnutím"
+      ],
+      "note": "Peníze přes Journeo neposíláme, jen za vás počítáme.",
+      "card": {
+        "title": "Vyrovnání",
+        "subtitle": "Kdo komu dluží",
+        "suggested": "Navrhované vyrovnání",
+        "back": "dostane zpět",
+        "owes": "dluží",
+        "settled": "Vyrovnáno",
+        "you": "Vy",
+        "youBack": "dostanete zpět",
+        "people": {
+          "jana": "Jana",
+          "tomas": "Tomáš",
+          "eva": "Eva"
+        },
+        "expense": "Večeře v Alfamě",
+        "paidBy": "platila Jana · dělí se na 4"
+      }
+    }
   },
   "carousel": {
     "card1": {
