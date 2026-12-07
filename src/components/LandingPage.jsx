@@ -619,56 +619,6 @@ const TripNotebookMock = () => {
   );
 };
 
-// ── Fotky z výletů — polaroidy místo pásu destinací ──────────────────────────
-// Stačí nahrát fotky do src/assets/landing/photos (třeba 01-lisabon.webp);
-// popisek se vezme z názvu souboru. Pod tři fotky zůstává pás destinací.
-const PHOTO_FILES = import.meta.glob('../assets/landing/photos/*.{jpg,jpeg,png,webp,avif}', { eager: true, import: 'default' });
-const PHOTOS = Object.entries(PHOTO_FILES)
-  .sort(([a], [b]) => a.localeCompare(b))
-  .slice(0, 6)
-  .map(([path, src]) => ({
-    src,
-    caption: path.split('/').pop().replace(/\.[^.]+$/, '').replace(/^\d+[-_ ]*/, '').replace(/[-_]+/g, ' '),
-  }));
-const PHOTO_TILT = [-5, 3, -2, 4, -3, 2];
-
-const PhotoStrip = () => {
-  const { t } = useTranslation();
-  return (
-    <section className="relative pb-20 sm:pb-28">
-      <p
-        className="text-center text-blue-600 text-xl sm:text-2xl rotate-[-2deg] mb-6 select-none"
-        style={{ fontFamily: "'Caveat', cursive" }}
-      >
-        {t('landing.photos.note')} ↴
-      </p>
-      <div className="flex gap-4 sm:gap-0 sm:justify-center overflow-x-auto sm:overflow-visible snap-x snap-mandatory px-6 pb-6 sm:pb-0 [scrollbar-width:none]">
-        {PHOTOS.map((photo, i) => (
-          <figure
-            key={photo.src}
-            className="group shrink-0 snap-center sm:-mx-3 bg-white p-2.5 pb-11 rounded-[4px] border border-gray-100 shadow-[0_18px_40px_-20px_rgba(17,24,39,0.4)] w-[200px] sm:w-[210px] lg:w-[230px] transition-transform duration-500 motion-reduce:transition-none xl:hover:!rotate-0 xl:hover:-translate-y-2 relative hover:z-10"
-            style={{ transform: `rotate(${PHOTO_TILT[i % PHOTO_TILT.length]}deg)` }}
-          >
-            <img
-              src={photo.src}
-              alt={photo.caption}
-              loading="lazy"
-              decoding="async"
-              className="w-full aspect-[4/5] object-cover rounded-[2px] bg-gray-100"
-            />
-            <figcaption
-              className="absolute inset-x-0 bottom-2.5 text-center text-[22px] text-gray-700 capitalize truncate px-3"
-              style={{ fontFamily: "'Caveat', cursive" }}
-            >
-              {photo.caption}
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-    </section>
-  );
-};
-
 // ── Vyrovnání — jediná tmavá sekce na stránce, nejsilnější funkce ─────────────
 const SettleAvatar = ({ initials }) => (
   <span className="w-8 h-8 shrink-0 rounded-full bg-blue-50 ring-1 ring-blue-200 text-blue-700 flex items-center justify-center text-[10px] font-bold">
@@ -1358,8 +1308,8 @@ const LandingPage = () => {
           </motion.div>
         </section>
 
-        {/* ── Fotky z výletů, dokud nejsou, pás destinací ── */}
-        {PHOTOS.length >= 3 ? <PhotoStrip /> : <DestinationMarquee />}
+        {/* ── Destination marquee ── */}
+        <DestinationMarquee />
 
         {/* ── Problem ── */}
         <section className="relative px-6 py-20 sm:py-28 bg-white border-y border-gray-100">
