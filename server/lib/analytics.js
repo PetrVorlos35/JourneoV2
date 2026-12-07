@@ -7,7 +7,9 @@ import pool from '../config/db.js';
 // jednoho dne podle hashe IP + prohlížeče + data + tajného klíče. Přihlášené
 // uživatele vedeme podle user_id. Viz migrace 012.
 
-export const ANALYTICS_ENV = process.env.VERCEL_ENV || 'development';
+// Prostředí, pod kterým se ukládají události a chyby (admin ukazuje 'production').
+// Na VPS se nastavuje ANALYTICS_ENV=production, VERCEL_ENV zůstává jen jako záloha pro Vercel.
+export const ANALYTICS_ENV = process.env.ANALYTICS_ENV || process.env.VERCEL_ENV || 'development';
 
 const SALT = `journeo-analytics:${process.env.JWT_SECRET || ''}`;
 const BOT_RE = /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|headless|lighthouse|pingdom|uptime|curl|wget|python-requests|axios|node-fetch/i;

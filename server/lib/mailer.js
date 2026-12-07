@@ -25,6 +25,21 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+// Vývoj: e-maily na testovací domény (.test, .invalid) se neposílají přes
+// Seznam (vracely by se jako nedoručitelné a kazily reputaci domény), jen
+// se vypíšou do konzole API i s ověřovacím kódem, ať jde projít registrace,
+// reset hesla a změna e-mailu na dev účtech.
+const sendForReal = transporter.sendMail.bind(transporter);
+transporter.sendMail = async (options) => {
+  const to = String(options?.to || '');
+  if (process.env.NODE_ENV !== 'production' && /\.(test|invalid)>?$/i.test(to.trim())) {
+    const code = String(options.html || options.text || '').match(/(?<![#\w])\d{6}(?!\w)/)?.[0];
+    console.log(`📧 [dev, neodesláno] ${to} · ${options.subject}${code ? ` · kód ${code}` : ''}`);
+    return { messageId: 'dev-not-sent' };
+  }
+  return sendForReal(options);
+};
+
 /**
  * Sends a verification code email for registration or password reset.
  * 
