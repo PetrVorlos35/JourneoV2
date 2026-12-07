@@ -16,7 +16,7 @@
         "summary": "Nahrajte si vlastní profilovku a dejte každému výletu fotku na obálku. Obálka se ukáže všude, kde výlet uvidíte: v seznamu, na přehledu, ve sdíleném odkazu i v PDF. K tomu přehlednější karty výletů, zkouška bez registrace a připomínka před cestou.",
         "highlights": [
           "Vlastní profilovka: nahrajete fotku, oříznete ji do kruhu a přiblížíte, nebo jedním klepnutím použijete fotku z Google účtu",
-          "Obálka výletu: přidáte fotku v detailu výletu a tažením zvolíte, která část bude vidět. Měnit ji může vlastník i editor",
+          "Obálka výletu: nahrajete vlastní fotku, nebo vyberete jednu z 12 ilustrací (hory, moře, město, polární záře…). Tažením zvolíte, která část bude vidět. Měnit ji může vlastník i editor",
           "Obálka je vidět na kartách, na přehledu, ve sdíleném odkazu, na pozvánce, v PDF i v náhledu odkazu, když ho pošlete v chatu",
           "Z fotek mažeme polohu a další údaje z fotoaparátu, ukládá se jen obrázek",
           "Nové karty v Moje výlety ukazují, jak jste s přípravou: kolik dní má program, co je sbalené a kolik jste utratili. Do koše výlet přesunete přes menu „…“",
@@ -2314,7 +2314,8 @@
         "cover_added": "Přidal obálku výletu",
         "cover_changed": "Změnil obálku výletu",
         "cover_repositioned": "Posunul výřez obálky",
-        "cover_removed": "Odebral obálku výletu"
+        "cover_removed": "Odebral obálku výletu",
+        "cover_preset_chosen": "Vybral ilustraci na obálku"
       },
       "device": {
         "mobile": "Mobil",
@@ -3056,7 +3057,8 @@
       "NETWORK": "Nepodařilo se spojit se serverem. Zkontrolujte připojení a zkuste to znovu.",
       "GOOGLE_PICTURE_MISSING": "K účtu není připojená fotka z Googlu.",
       "GOOGLE_PICTURE_FAILED": "Fotku z Googlu se nepodařilo stáhnout. Zkuste to prosím později.",
-      "generic": "Fotku se nepodařilo uložit. Zkuste to prosím znovu."
+      "generic": "Fotku se nepodařilo uložit. Zkuste to prosím znovu.",
+      "INVALID_PRESET": "Tuhle obálku neznáme. Vyberte jinou."
     },
     "avatar": {
       "pick": "Nahrajte fotku, vyberte obrázek, nebo nechte iniciály.",
@@ -3078,18 +3080,38 @@
     "cover": {
       "add": "Přidat obálku",
       "edit": "Upravit obálku",
-      "change": "Změnit fotku",
+      "change": "Změnit obálku",
       "reposition": "Posunout výřez",
       "remove": "Odebrat obálku",
       "removeTitle": "Odebrat obálku?",
-      "removeMessage": "Fotka zmizí z výletu u všech, se kterými ho sdílíte. Kdykoli můžete nahrát jinou.",
+      "removeMessage": "Obálka zmizí z výletu u všech, se kterými ho sdílíte. Kdykoli můžete vybrat jinou.",
       "dragHint": "Táhněte fotkou",
       "savePosition": "Uložit výřez",
       "repositionAria": "Výřez obálky. Posouvejte šipkami, Enter uloží, Escape zruší.",
       "added": "Obálka je přidaná.",
       "changed": "Obálka je změněná.",
       "removed": "Obálka je odebraná.",
-      "repositioned": "Výřez obálky je uložený."
+      "repositioned": "Výřez obálky je uložený.",
+      "pickerTitle": "Obálka výletu",
+      "pickerHint": "Nahrajte vlastní fotku, nebo vyberte ilustraci.",
+      "uploadOwn": "Nahrát vlastní fotku",
+      "uploadHint": "JPG, PNG nebo WebP do 10 MB. Můžete ji sem i přetáhnout.",
+      "uploadGuest": "Vlastní fotku nahrajete po registraci",
+      "illustrations": "Ilustrace",
+      "presets": {
+        "mountains": "Hory",
+        "sea": "Moře",
+        "city": "Město",
+        "forest": "Les",
+        "lake": "Jezero",
+        "desert": "Poušť",
+        "snow": "Zima",
+        "aurora": "Polární záře",
+        "tropic": "Tropy",
+        "countryside": "Krajina",
+        "road": "Na cestě",
+        "sunset": "Západ slunce"
+      }
     }
   }
 }

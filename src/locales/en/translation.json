@@ -16,7 +16,7 @@
         "summary": "Upload your own profile photo and give every trip a cover photo. The cover shows up wherever you see the trip: in the list, on the overview, on the shared link and in the PDF. Plus clearer trip cards, a no-sign-up trial and a reminder before you travel.",
         "highlights": [
           "Your own profile photo: upload it, crop it to a circle and zoom, or use your Google account photo in one tap",
-          "Trip cover: add a photo in the trip detail and drag to choose which part shows. Owners and editors can change it",
+          "Trip cover: upload your own photo or pick one of 12 illustrations (mountains, sea, city, northern lights…). Drag to choose which part shows. Owners and editors can change it",
           "The cover appears on cards, the overview, the shared link, the invitation, the PDF and in the link preview when you send it in a chat",
           "We strip location and other camera data from photos; only the image is stored",
           "New cards in My trips show how your planning is going: days with a plan, what's packed and what you've spent. Move a trip to the trash from the “…” menu",
@@ -2268,7 +2268,8 @@
         "cover_added": "Added a trip cover",
         "cover_changed": "Changed a trip cover",
         "cover_repositioned": "Repositioned a trip cover",
-        "cover_removed": "Removed a trip cover"
+        "cover_removed": "Removed a trip cover",
+        "cover_preset_chosen": "Picked a cover illustration"
       },
       "device": {
         "mobile": "Mobile",
@@ -2991,7 +2992,8 @@
       "NETWORK": "Couldn’t reach the server. Check your connection and try again.",
       "GOOGLE_PICTURE_MISSING": "There’s no Google photo linked to your account.",
       "GOOGLE_PICTURE_FAILED": "Couldn’t download your Google photo. Please try again later.",
-      "generic": "Couldn’t save the photo. Please try again."
+      "generic": "Couldn’t save the photo. Please try again.",
+      "INVALID_PRESET": "We don't know this cover. Pick another one."
     },
     "avatar": {
       "pick": "Upload a photo, pick an image, or keep your initials.",
@@ -3013,18 +3015,38 @@
     "cover": {
       "add": "Add a cover",
       "edit": "Edit cover",
-      "change": "Change photo",
+      "change": "Change cover",
       "reposition": "Reposition",
       "remove": "Remove cover",
       "removeTitle": "Remove the cover?",
-      "removeMessage": "The photo disappears from the trip for everyone you share it with. You can upload another one any time.",
+      "removeMessage": "The cover disappears from the trip for everyone you share it with. You can pick another one anytime.",
       "dragHint": "Drag the photo",
       "savePosition": "Save position",
       "repositionAria": "Cover crop. Move it with the arrow keys, Enter saves, Escape cancels.",
       "added": "Cover added.",
       "changed": "Cover changed.",
       "removed": "Cover removed.",
-      "repositioned": "Cover position saved."
+      "repositioned": "Cover position saved.",
+      "pickerTitle": "Trip cover",
+      "pickerHint": "Upload your own photo or pick an illustration.",
+      "uploadOwn": "Upload your own photo",
+      "uploadHint": "JPG, PNG or WebP up to 10 MB. You can also drop it here.",
+      "uploadGuest": "Upload your own photo after you sign up",
+      "illustrations": "Illustrations",
+      "presets": {
+        "mountains": "Mountains",
+        "sea": "Sea",
+        "city": "City",
+        "forest": "Forest",
+        "lake": "Lake",
+        "desert": "Desert",
+        "snow": "Winter",
+        "aurora": "Northern lights",
+        "tropic": "Tropics",
+        "countryside": "Countryside",
+        "road": "On the road",
+        "sunset": "Sunset"
+      }
     }
   }
 }

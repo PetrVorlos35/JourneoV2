@@ -97,8 +97,11 @@ function shell(children, ctaText) {
 // Ověříme, že soubor existuje — chybějící obrázek by shodil celé vykreslení.
 const MEDIA_KEY_RE = /^[A-Za-z0-9_-]{22}$/;
 async function coverLayer(origin, trip) {
-  if (!MEDIA_KEY_RE.test(trip?.coverImage || '')) return [];
-  const src = `${origin}/media/covers/${trip.coverImage}-og.jpg`;
+  const key = trip?.coverImage || '';
+  const preset = /^preset:([a-z]+)$/.exec(key);
+  if (!preset && !MEDIA_KEY_RE.test(key)) return [];
+  // Ilustrace leží ve statických souborech webu, nahrané fotky v /media.
+  const src = preset ? `${origin}/covers/${preset[1]}-og.jpg` : `${origin}/media/covers/${key}-og.jpg`;
   try {
     const res = await fetch(src, { method: 'HEAD' });
     if (!res.ok) return [];

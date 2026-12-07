@@ -37,6 +37,16 @@ const ORPHAN_GRACE_MS = 60 * 60 * 1000;
 
 const KEY_RE = /^[A-Za-z0-9_-]{22}$/;
 export const isMediaKey = (key) => typeof key === 'string' && KEY_RE.test(key);
+
+// Předpřipravené obálky (ilustrace v public/covers, generuje je
+// scripts/gen-cover-presets.mjs). V trips.cover_image jako „preset:<id>“ —
+// dvojtečka v náhodném klíči nikdy není, takže se nepletou s nahranými
+// a úklid (release*, sweepOrphans) je přeskočí.
+export const COVER_PRESETS = [
+  'mountains', 'sea', 'city', 'forest', 'lake', 'desert',
+  'snow', 'aurora', 'tropic', 'countryside', 'road', 'sunset',
+];
+export const presetCoverKey = (id) => (COVER_PRESETS.includes(id) ? `preset:${id}` : null);
 const newKey = () => crypto.randomBytes(16).toString('base64url');
 
 sharp.cache(false);

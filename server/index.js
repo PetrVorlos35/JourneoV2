@@ -101,7 +101,7 @@ app.use('/api/cron', cronRoutes);
 app.use('/api/collect', collectRoutes);
 // Přísnější limit na citlivé auth endpointy (login, register, reset…).
 app.use('/api/auth', authLimiter, authRoutes);
-app.use('/api/trips/:id/cover', auth, blockGuests, uploadLimiter, coverRoutes);
+app.use('/api/trips/:id/cover', auth, uploadLimiter, coverRoutes);
 app.use('/api/trips', auth, tripRoutes);
 app.use('/api/places', auth, placeRoutes);
 // Geokódování jde přes nás (cache + dodržení Nominatim policy), proto

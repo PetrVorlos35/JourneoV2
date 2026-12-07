@@ -226,6 +226,8 @@ export const api = {
     setCoverFocus: (tripId, focus) =>
       request(`/trips/${tripId}/cover`, { method: 'PATCH', body: JSON.stringify(focus) }),
 
+    setCoverPreset: (tripId, preset) =>
+      request(`/trips/${tripId}/cover/preset`, { method: 'PUT', body: JSON.stringify({ preset }) }),
     removeCover: (tripId) => request(`/trips/${tripId}/cover`, { method: 'DELETE' }),
 
     create: (tripData) =>

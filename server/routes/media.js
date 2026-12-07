@@ -2,13 +2,14 @@ import { Router } from 'express';
 import pool from '../config/db.js';
 import { getTripRole } from '../lib/tripAccess.js';
 import { track } from '../lib/analytics.js';
+import { blockGuests } from '../lib/guest.js';
 import {
   receiveImage, saveAvatar, saveCover, releaseAvatar, releaseCover, renderCoverOg,
-  fetchGooglePicture, sendMediaError, MediaError,
+  fetchGooglePicture, sendMediaError, MediaError, presetCoverKey,
 } from '../lib/media.js';
 
-// Montuje se v index.js za auth + blockGuests (hosté nenahrávají nic)
-// a uploadLimiter na POST.
+// Montuje se v index.js za auth a uploadLimiter (jen POST). Profilovku
+// hosté nemění vůbec, u obálky nesmí jen nahrávat — ilustraci si vyberou.
 
 const focusValue = (value, fallback = 50) => {
   const n = Math.round(Number(value));
@@ -90,7 +91,7 @@ const coverResponse = (row) => ({
 });
 
 // POST (multipart: file + focusX, focusY)
-coverRoutes.post('/', receiveImage, async (req, res) => {
+coverRoutes.post('/', blockGuests, receiveImage, async (req, res) => {
   try {
     const tripId = await requireEditor(req, res);
     if (tripId == null) return;
@@ -106,6 +107,26 @@ coverRoutes.post('/', receiveImage, async (req, res) => {
     if (current?.cover_image) await releaseCover(current.cover_image);
     track(req, current?.cover_image ? 'cover_changed' : 'cover_added');
     res.json(coverResponse({ cover_image: key, cover_focus_x: focusX, cover_focus_y: focusY }));
+  } catch (err) {
+    sendMediaError(res, err, 'Obálku se nepodařilo uložit.');
+  }
+});
+
+// PUT /preset { preset } — předpřipravená ilustrace místo fotky.
+coverRoutes.put('/preset', async (req, res) => {
+  try {
+    const tripId = await requireEditor(req, res);
+    if (tripId == null) return;
+    const key = presetCoverKey(req.body?.preset);
+    if (!key) return res.status(400).json({ error: 'Neznámá obálka.', code: 'INVALID_PRESET' });
+    const [[current]] = await pool.query('SELECT cover_image FROM trips WHERE id = ?', [tripId]);
+    await pool.query(
+      'UPDATE trips SET cover_image = ?, cover_focus_x = 50, cover_focus_y = 50 WHERE id = ?',
+      [key, tripId]
+    );
+    if (current?.cover_image && current.cover_image !== key) await releaseCover(current.cover_image);
+    track(req, 'cover_preset_chosen', { props: { preset: req.body.preset, replaced: Boolean(current?.cover_image) } });
+    res.json(coverResponse({ cover_image: key, cover_focus_x: 50, cover_focus_y: 50 }));
   } catch (err) {
     sendMediaError(res, err, 'Obálku se nepodařilo uložit.');
   }

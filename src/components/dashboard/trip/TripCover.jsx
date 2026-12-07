@@ -1,18 +1,21 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ImagePlus, ImageUp, Move, Trash2, Loader2, Check, X, MoreHorizontal } from 'lucide-react';
+import { ImagePlus, Images, Move, Trash2, Loader2, Check, X, MoreHorizontal } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import api, { GUEST_UPSELL_EVENT } from '../../../services/api';
 import { useAuth } from '../../../contexts/AuthContext';
 import {
-  ACCEPT_IMAGES, coverPosition, coverSrc, coverSrcSet, hasCover, mediaErrorKey, prepareImage,
+  ACCEPT_IMAGES, coverPosition, coverPresetId, coverSrc, coverSrcSet, hasCover, mediaErrorKey, prepareImage,
 } from '../../../utils/media';
+import CoverPicker from './CoverPicker';
 
 const clamp = (n) => Math.min(100, Math.max(0, Math.round(n)));
 
 /**
  * Obálka výletu nad názvem.
  *  - bez obálky: tlumené „Přidat obálku“ (jen kdo smí upravovat)
+ *  - „Přidat“ i „Změnit obálku“ otevřou CoverPicker: vlastní fotka, nebo
+ *    jedna z ilustrací (ty smí vybrat i host, fotky nahrávat ne)
  *  - s obálkou: pruh s fotkou; „Upravit obálku“ → Změnit / Posunout / Odebrat
  *  - Posunout: tažení fotky (myš, prst) nebo šipky; ukládá bod zaostření,
  *    podle kterého se obálka ořezává všude (karty, přehled, sdílení)
@@ -36,6 +39,7 @@ const TripCover = ({ trip, canEdit, onChange, confirm }) => {
   const [focus, setFocus] = useState({ x: trip.coverFocusX ?? 50, y: trip.coverFocusY ?? 50 });
   const [loadedSrc, setLoadedSrc] = useState(null);
   const [dragOver, setDragOver] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const shown = hasCover(trip) || preview;
   const src = preview || coverSrc(trip, 'large');
@@ -58,8 +62,14 @@ const TripCover = ({ trip, canEdit, onChange, confirm }) => {
     };
   }, [menuOpen]);
 
+  const openPicker = () => {
+    setMenuOpen(false);
+    setPickerOpen(true);
+  };
+
   const pickFile = () => {
     setMenuOpen(false);
+    setPickerOpen(false);
     if (isGuest) {
       window.dispatchEvent(new CustomEvent(GUEST_UPSELL_EVENT, { detail: { reason: 'GUEST_LOCKED' } }));
       return;
@@ -89,6 +99,23 @@ const TripCover = ({ trip, canEdit, onChange, confirm }) => {
     } finally {
       setPreview(null);
       setBusy(false);
+    }
+  };
+
+  // Ilustrace: hned se ukáže (optimisticky), při chybě se vrátí původní.
+  const choosePreset = async (preset) => {
+    setPickerOpen(false);
+    if (coverPresetId(trip) === preset) return;
+    const before = { coverImage: trip.coverImage ?? null, coverFocusX: trip.coverFocusX ?? 50, coverFocusY: trip.coverFocusY ?? 50 };
+    const hadCover = hasCover(trip);
+    onChange({ coverImage: `preset:${preset}`, coverFocusX: 50, coverFocusY: 50 });
+    try {
+      const data = await api.trips.setCoverPreset(trip.id, preset);
+      onChange(data);
+      toast.success(t(hadCover ? 'media.cover.changed' : 'media.cover.added'), { id: `cover-${trip.id}` });
+    } catch (err) {
+      onChange(before);
+      toast.error(t(mediaErrorKey(err)), { id: `cover-${trip.id}` });
     }
   };
 
@@ -199,6 +226,18 @@ const TripCover = ({ trip, canEdit, onChange, confirm }) => {
     },
   } : {};
 
+  const picker = canEdit && (
+    <CoverPicker
+      open={pickerOpen}
+      onClose={() => setPickerOpen(false)}
+      currentPreset={coverPresetId(trip)}
+      onPickPreset={choosePreset}
+      onPickFile={pickFile}
+      onDropFile={(file) => { setPickerOpen(false); upload(file); }}
+      isGuest={isGuest}
+    />
+  );
+
   const fileInput = canEdit && (
     <input
       ref={fileRef}
@@ -221,9 +260,10 @@ const TripCover = ({ trip, canEdit, onChange, confirm }) => {
     return (
       <div {...dropProps} className={`-mx-2 mb-1 rounded-xl transition-colors ${dragOver ? 'bg-active' : ''}`}>
         {fileInput}
+        {picker}
         <button
           type="button"
-          onClick={pickFile}
+          onClick={openPicker}
           className="inline-flex items-center gap-2 min-h-[44px] px-2 rounded-xl text-[13px] font-semibold text-muted hover:text-primary transition-colors cursor-pointer"
         >
           <ImagePlus size={16} strokeWidth={2.25} aria-hidden="true" />
@@ -240,6 +280,7 @@ const TripCover = ({ trip, canEdit, onChange, confirm }) => {
   return (
     <div className="relative mb-5 sm:mb-7" {...dropProps}>
       {fileInput}
+      {picker}
       <div
         ref={frameRef}
         tabIndex={repositioning ? 0 : -1}
@@ -341,7 +382,7 @@ const TripCover = ({ trip, canEdit, onChange, confirm }) => {
               className="absolute right-0 top-full mt-2 z-30 w-56 rounded-2xl bg-page border border-subtle p-1.5 shadow-[0_12px_32px_-12px_rgba(17,24,39,0.25)]"
             >
               {[
-                { key: 'change', Icon: ImageUp, onClick: pickFile },
+                { key: 'change', Icon: Images, onClick: openPicker },
                 { key: 'reposition', Icon: Move, onClick: startReposition },
                 { key: 'remove', Icon: Trash2, onClick: remove, danger: true },
               // eslint-disable-next-line no-unused-vars -- Icon v JSX

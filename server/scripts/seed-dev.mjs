@@ -537,22 +537,13 @@ const avatarSvg = (initials, [a, b]) => Buffer.from(`<svg xmlns="http://www.w3.o
   <ellipse cx="300" cy="560" rx="210" ry="170" fill="rgba(255,255,255,0.85)"/>
   <text x="300" y="262" font-family="Helvetica, Arial" font-size="84" font-weight="700" text-anchor="middle" fill="${b}">${initials}</text>
 </svg>`);
-const coverSvg = ([sky1, sky2, far, near]) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1200">
-  <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky1}"/><stop offset="1" stop-color="${sky2}"/></linearGradient></defs>
-  <rect width="2400" height="1200" fill="url(#s)"/>
-  <circle cx="1750" cy="360" r="120" fill="rgba(255,255,255,0.75)"/>
-  <path d="M0 760 L380 420 L700 700 L1100 330 L1500 720 L1850 480 L2400 800 L2400 1200 L0 1200 Z" fill="${far}"/>
-  <path d="M0 950 L500 700 L900 900 L1400 640 L1900 920 L2400 760 L2400 1200 L0 1200 Z" fill="${near}"/>
-</svg>`);
-
 const setAvatarPhoto = async (userId, initials, colors) => {
   const key = await saveAvatar(await png(avatarSvg(initials, colors)));
   await q('UPDATE users SET avatar_image = ? WHERE id = ?', [key, userId]);
 };
-const setCover = async (tripId, palette, focusY = 50) => {
-  const key = await saveCover(await png(coverSvg(palette)));
-  await q('UPDATE trips SET cover_image = ?, cover_focus_y = ? WHERE id = ?', [key, focusY, tripId]);
-  return key;
+// Předpřipravené ilustrace (public/covers, COVER_PRESETS v lib/media.js)
+const setPresetCover = async (tripId, preset, focusY = 50) => {
+  await q('UPDATE trips SET cover_image = ?, cover_focus_y = ? WHERE id = ?', [`preset:${preset}`, focusY, tripId]);
 };
 
 await setAvatarPhoto(U.petr, 'PV', ['#60a5fa', '#1d4ed8']);
@@ -564,7 +555,7 @@ await setAvatarPhoto(U.google, 'GG', ['#fdba74', '#c2410c']);
 await setAvatarPhoto(U.dedic, 'DD', ['#a5f3fc', '#0e7490']);
 
 // Fotografické obálky: výřezy z jediné fotky v repu (src/assets/hero_travel.webp,
-// 2880×1922), ať je vidět, jak vypadá skutečná fotka; ostatní jsou kreslené.
+// 2880×1922), ať je vidět, jak vypadá skutečná fotka; ostatní mají ilustraci.
 const HERO = join(__dirname, '..', '..', 'src', 'assets', 'hero_travel.webp');
 const setPhotoCover = async (tripId, [left, top, width, height], focusY = 50) => {
   const buffer = await sharp(HERO).extract({ left, top, width, height }).jpeg({ quality: 90 }).toBuffer();
@@ -577,14 +568,14 @@ await setPhotoCover(tatry, [0, 250, 1900, 1000], 45);       // mlha v údolí
 await setPhotoCover(iceland, [1200, 0, 1680, 1000], 60);    // hřebeny při západu
 await setPhotoCover(asia, [0, 0, 2880, 1300], 30);          // celá krajina
 await setPhotoCover(stag, [500, 900, 1800, 1000], 50);      // les a silnice
-await setCover(japan, ['#fecdd3', '#fb7185', '#9f1239', '#4c0519']);
-await setCover(croatia, ['#cffafe', '#22d3ee', '#0e7490', '#164e63'], 70);
-await setCover(vieden, ['#fef3c7', '#fcd34d', '#a16207', '#422006'], 60);
-await setCover(london, ['#e5e7eb', '#9ca3af', '#4b5563', '#111827']);
-await setCover(prague, ['#fee2e2', '#f87171', '#991b1b', '#450a0a'], 65);
-// Ukázkový výlet pro hosty: kopie sdílí klíč obálky (lib/media.js).
-const sampleCover = await setCover(sample, ['#ddd6fe', '#a78bfa', '#5b21b6', '#2e1065']);
-await q('UPDATE trips SET cover_image = ? WHERE is_sample = 1', [sampleCover]);
+await setPresetCover(japan, 'mountains');
+await setPresetCover(croatia, 'sea', 60);
+await setPresetCover(vieden, 'city', 70);
+await setPresetCover(london, 'sunset');
+await setPresetCover(prague, 'countryside');
+// Ukázkový výlet pro hosty i jeho kopie (hosté ilustrace smí, fotky ne).
+await setPresetCover(sample, 'road');
+await q("UPDATE trips SET cover_image = 'preset:road' WHERE is_sample = 1");
 
 await db.end();
 const total = Object.keys(U).length;
