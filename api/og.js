@@ -111,8 +111,8 @@ export default async function handler(request) {
 
   let titleText = 'Journeo';
   let subtitle = lang.startsWith('en')
-    ? 'Your personal travel journal'
-    : 'Váš osobní cestovatelský deník';
+    ? 'Plan trips with your crew'
+    : 'Plánujte výlety s parťáky';
   let body;
   // Text, který se kreslí a není v titleText/subtitle (font se stahuje jen s použitými znaky).
   let extraGlyphs = '';
@@ -229,10 +229,10 @@ export default async function handler(request) {
   // Default ("main") card — editorial left-aligned hero
   if (!body) {
     const en = lang.startsWith('en');
-    const headline = subtitle; // "Váš osobní cestovatelský deník" / "Your personal travel journal"
+    const headline = subtitle; // "Plánujte výlety s parťáky" / "Plan trips with your crew"
     const secondary = en
-      ? 'Plan, journal and share your adventures.'
-      : 'Plánujte, zaznamenávejte a sdílejte svá dobrodružství.';
+      ? 'Itinerary, packing list and shared expenses in one place.'
+      : 'Program, balicí seznam a společné výdaje na jednom místě.';
     body = shell([
       // Subtle oversized logo watermark for depth (painted first → behind)
       h('img', {
@@ -270,7 +270,7 @@ export default async function handler(request) {
   const glyphText =
     `Journeo Výlet Trip na on ${titleText} ${subtitle} ${extraGlyphs} 0123456789–→ ` +
     `Zobrazit výlet Přidat mezi přátele Začít plánovat View trip Add friend Start planning Připojit se tě zve Pozvánka na výlet Join the trip invites you Trip invite ` +
-    `Plánujte, zaznamenávejte a sdílejte svá dobrodružství. Plan, journal and share your adventures.`;
+    `Program, balicí seznam a společné výdaje na jednom místě. Itinerary, packing list and shared expenses in one place.`;
   const [regular, bold] = await Promise.all([
     loadFont('Inter', 400, glyphText),
     loadFont('Inter', 700, glyphText),

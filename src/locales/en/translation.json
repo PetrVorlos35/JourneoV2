@@ -151,12 +151,12 @@
   },
   "landing": {
     "hero": {
-      "title": "All your journeys in one place.",
-      "subtitle": "From idea to destination. Build simple itineraries for your trips in a clean and minimalist design.",
+      "title": "Plan trips with your crew. No spreadsheets, no group-chat chaos.",
+      "subtitle": "A day-by-day plan, a packing list and shared expenses that work out who owes whom. Type where you’re going and start right away.",
       "cta": "Create your first trip",
       "eyebrow": "Journeo — Your travel companion",
       "secondary": "See how it works",
-      "microcopy": "Free to use · No credit card needed",
+      "microcopy": "Free · Try it without signing up",
       "note": "your next trip, sorted",
       "newBadge": "New in",
       "planLabel": "Where are you going?",
@@ -242,7 +242,7 @@
         }
       ],
       "body": "Trip planning today lives in spreadsheets, group chats and notes apps. Dates get lost, formulas break, and nobody remembers which hotel was actually booked.",
-      "body2": "Journeo brings the itinerary, budget, packing list and documents into one calm place — and sharing it takes one link."
+      "body2": "Journeo puts the plan, budget, packing list and booking links into one trip you all plan together. Just send your friends a link."
     },
     "solution": {
       "label": "The new way — Journeo",
@@ -278,15 +278,15 @@
       "tripDates": "Apr 1 — Apr 15, 2026"
     },
     "features": {
-      "title": "Everything you need for your travels.",
-      "subtitle": "Journeo isn't just a diary. It's a comprehensive tool for planning, recording, and sharing your adventures.",
+      "title": "Everything a group trip needs.",
+      "subtitle": "From the first idea through packing to settling up after you’re back.",
       "map": {
-        "title": "Your places on the map",
-        "description": "Pin the places you've visited and the ones you dream of, on a personal map or right inside a trip — with a route drawn between your stops, the same immersive way on desktop and mobile."
+        "title": "All your places on the map",
+        "description": "Pin the places you’ve been and the ones you’re heading to, on a personal map or right inside a trip, with a route between your stops. On desktop and mobile."
       },
       "budget": {
-        "title": "Smart budget",
-        "description": "Keep your expenses under control. Track spending on flights, accommodation, food, and activities during your trip and avoid unpleasant surprises.",
+        "title": "Who owes whom",
+        "description": "Log expenses in any currency, along with who paid. Journeo converts the rates and shows who should send what at the end. No more maths on a napkin.",
         "vignette": {
           "label": "Spent so far",
           "total": "$1,240",
@@ -304,27 +304,31 @@
               "name": "Food & activities",
               "amount": "$240"
             }
-          ]
+          ],
+          "settleLabel": "Settle up",
+          "settle": "Tom → Jana",
+          "settleAmount": "$65"
         }
       },
-      "community": {
-        "title": "Travel community",
-        "description": "Follow where your friends are traveling, get inspired, comment, and share experiences.",
-        "shared": "Shared with 4 friends"
-      },
       "stats": {
-        "title": "Detailed statistics",
-        "description": "Track how many countries you've visited and how many days you've spent exploring the world.",
+        "title": "Your travel stats",
+        "description": "How many countries you’ve visited and how many days you’ve spent on the road, counted automatically from your trips.",
         "countries": "countries visited",
         "days": "days on the road"
       },
       "everything": {
-        "title": "Everything in one place",
-        "description": "Manage your past and planned trips in a clear dashboard. Each trip has its own profile full of memories, photos, and travel notes.",
+        "title": "The whole trip in one place",
+        "description": "A day-by-day plan, a packing list and links to your stays and flights. Download the trip as a PDF, and 3 days before you leave you’ll get a reminder of what’s still left.",
         "itinerary": "Itinerary",
         "budget": "Budget",
         "packing": "Packing list",
-        "documents": "Documents"
+        "documents": "Links",
+        "pdf": "PDF"
+      },
+      "together": {
+        "title": "Plan together",
+        "description": "Invite your crew and edit the trip together. Anyone who just wants to look gets a read-only link, no account needed.",
+        "shared": "4 people planning"
       }
     },
     "story": {
@@ -333,7 +337,7 @@
     },
     "cta": {
       "title": "Ready to go?",
-      "subtitle": "Join and start building your personal world map. No commitments, no clutter.",
+      "subtitle": "Type where you’re going and have your first trip in a minute. Create an account whenever you like, nothing gets lost.",
       "script": "Where to next?",
       "haveAccount": "Already have an account?",
       "signIn": "Sign in"
@@ -362,19 +366,19 @@
       "items": [
         {
           "q": "Is Journeo really free?",
-          "a": "Yes. Journeo is free to use — no credit card, no trial that quietly expires. Create an account, plan your first trip, and that's it."
+          "a": "Yes. Journeo is free, no credit card needed. You can try it for three days without signing up, and if you like it, create an account and keep everything you’ve planned."
+        },
+        {
+          "q": "Can I plan a trip together with friends?",
+          "a": "Yes, that’s what Journeo is built for. Invite your crew with a link and edit the trip together, shared expenses and settling up included. Anyone who just wants to look gets a read-only link and doesn’t need an account."
         },
         {
           "q": "Does it work on my phone?",
-          "a": "Journeo runs in the browser and adapts to your device: the full planning experience on desktop, a focused view for checking your itinerary while traveling."
-        },
-        {
-          "q": "Can I share a trip with people who don't have an account?",
-          "a": "Yes. Every trip can be shared with a link, so friends and family can view the plan without signing up. What you share stays read-only — nobody can change your trip."
+          "a": "Yes. Journeo runs in the browser and adapts to your device: comfortable planning on desktop, a clear itinerary on the go. On your phone you can add it to your home screen and open it like an app."
         },
         {
           "q": "What can I keep in one trip?",
-          "a": "The itinerary day by day, your budget and expenses, a packing list and travel documents — everything for one journey lives in one place instead of five apps."
+          "a": "A day-by-day plan, budget and expenses, a packing list, booking links and a map of places. You can also download the whole trip as a PDF, handy when you’re offline."
         },
         {
           "q": "Is my data private?",

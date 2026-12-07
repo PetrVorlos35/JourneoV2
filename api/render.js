@@ -80,7 +80,7 @@ async function resolveMeta(pathname, origin, lang) {
       const name = `${user?.firstName || ''} ${user?.lastName || ''}`.trim();
       if (name) {
         return {
-          title: `${name} vás zve na Journeo — cestovatelský deník`,
+          title: `${name} vás zve na Journeo — plánování výletů s parťáky`,
           description: en
             ? `${name} invited you to connect on Journeo — plan trips together, share itineraries and keep all your travel plans in one place.`
             : `${name} vás zve mezi přátele na Journeo — plánujte výlety společně, sdílejte itineráře a mějte cestovní plány na jednom místě.`,

@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import {
   ArrowRight, Home, Map, BarChart2, Users, Wallet, Plane, Plus, Mail,
-  CalendarDays, CheckSquare, FileText, MapPin, Check, ChevronDown, Sun,
+  CalendarDays, CheckSquare, FileText, Link2, MapPin, Check, ChevronDown, Sun,
 } from 'lucide-react';
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
@@ -420,7 +420,7 @@ const SharedChip = () => {
         ))}
       </div>
       <span className="text-[11px] font-semibold text-gray-700 whitespace-nowrap">
-        {t('landing.features.community.shared')}
+        {t('landing.features.together.shared')}
       </span>
     </div>
   );
@@ -665,7 +665,8 @@ const EverythingVignette = () => {
     { icon: CalendarDays, key: 'itinerary' },
     { icon: Wallet, key: 'budget' },
     { icon: CheckSquare, key: 'packing' },
-    { icon: FileText, key: 'documents' },
+    { icon: Link2, key: 'documents' },
+    { icon: FileText, key: 'pdf' },
   ];
   return (
     <div className="rounded-2xl bg-gray-50/80 border border-gray-100 p-4 sm:p-5">
@@ -728,7 +729,7 @@ const CommunityVignette = () => {
         ))}
       </div>
       <span className="text-[11px] font-semibold text-gray-600 bg-gray-100 rounded-full px-3 py-1.5">
-        {t('landing.features.community.shared')}
+        {t('landing.features.together.shared')}
       </span>
     </div>
   );
@@ -765,6 +766,13 @@ const BudgetVignette = () => {
             <span className="ml-auto font-semibold text-gray-900 tabular-nums">{cat.amount}</span>
           </div>
         ))}
+      </div>
+      <div className="mt-4 pt-3 border-t border-gray-200/80 flex items-center gap-2.5 text-[12px]">
+        <span className="text-[10px] uppercase tracking-widest font-bold text-gray-500">
+          {t('landing.features.budget.vignette.settleLabel')}
+        </span>
+        <span className="text-gray-700 font-medium truncate">{t('landing.features.budget.vignette.settle')}</span>
+        <span className="ml-auto font-semibold text-emerald-600 tabular-nums">{t('landing.features.budget.vignette.settleAmount')}</span>
       </div>
     </div>
   );
@@ -1192,25 +1200,25 @@ const LandingPage = () => {
                 </div>
               </Reveal>
 
-              {/* Statistics */}
+              {/* Plánování spolu */}
               <Reveal delay={0.1}>
+                <div className="h-full rounded-[2rem] border border-gray-200/70 bg-white/70 backdrop-blur-sm p-7 sm:p-9 transition-all duration-300 xl:hover:-translate-y-1 xl:hover:border-gray-300/80 xl:hover:shadow-[0_20px_48px_-24px_rgba(37,99,235,0.25)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 flex flex-col justify-between gap-8">
+                  <div>
+                    <h3 className="text-xl font-bold tracking-tight mb-2.5">{t('landing.features.together.title')}</h3>
+                    <p className="text-gray-600 leading-relaxed text-[15px]">{t('landing.features.together.description')}</p>
+                  </div>
+                  <CommunityVignette />
+                </div>
+              </Reveal>
+
+              {/* Statistics */}
+              <Reveal>
                 <div className="h-full rounded-[2rem] border border-gray-200/70 bg-white/70 backdrop-blur-sm p-7 sm:p-9 transition-all duration-300 xl:hover:-translate-y-1 xl:hover:border-gray-300/80 xl:hover:shadow-[0_20px_48px_-24px_rgba(37,99,235,0.25)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 flex flex-col justify-between gap-8">
                   <div>
                     <h3 className="text-xl font-bold tracking-tight mb-2.5">{t('landing.features.stats.title')}</h3>
                     <p className="text-gray-600 leading-relaxed text-[15px]">{t('landing.features.stats.description')}</p>
                   </div>
                   <StatsVignette />
-                </div>
-              </Reveal>
-
-              {/* Community */}
-              <Reveal>
-                <div className="h-full rounded-[2rem] border border-gray-200/70 bg-white/70 backdrop-blur-sm p-7 sm:p-9 transition-all duration-300 xl:hover:-translate-y-1 xl:hover:border-gray-300/80 xl:hover:shadow-[0_20px_48px_-24px_rgba(37,99,235,0.25)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 flex flex-col justify-between gap-8">
-                  <div>
-                    <h3 className="text-xl font-bold tracking-tight mb-2.5">{t('landing.features.community.title')}</h3>
-                    <p className="text-gray-600 leading-relaxed text-[15px]">{t('landing.features.community.description')}</p>
-                  </div>
-                  <CommunityVignette />
                 </div>
               </Reveal>
 

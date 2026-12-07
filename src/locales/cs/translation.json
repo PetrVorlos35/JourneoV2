@@ -151,12 +151,12 @@
   },
   "landing": {
     "hero": {
-      "title": "Všechny vaše cesty na jednom místě.",
-      "subtitle": "Od nápadu až po cíl. Sestavte si jednoduché itineráře pro své vlastní výlety v čistém a minimalistickém designu.",
+      "title": "Naplánujte výlet s parťáky. Bez Excelu a chaosu v chatu.",
+      "subtitle": "Program den po dni, balicí seznam a společné výdaje, ze kterých Journeo samo spočítá, kdo komu kolik dluží. Napište, kam jedete, a začněte hned.",
       "cta": "Vytvořit první výlet",
       "eyebrow": "Journeo — Cestovní společník",
       "secondary": "Jak to funguje",
-      "microcopy": "Zdarma · Bez platební karty",
+      "microcopy": "Zdarma · Vyzkoušíte bez registrace",
       "note": "vaše další cesta, přehledně",
       "newBadge": "Novinka ve",
       "planLabel": "Kam pojedete?",
@@ -242,7 +242,7 @@
         }
       ],
       "body": "Plánování cest dnes žije v tabulkách, skupinových chatech a poznámkách. Termíny se ztrácejí, vzorce se rozbíjejí a nikdo si nepamatuje, který hotel je vlastně zabookovaný.",
-      "body2": "Journeo dává itinerář, rozpočet, balicí seznam i dokumenty na jedno klidné místo — a sdílení zvládnete jedním odkazem."
+      "body2": "Journeo dá program, rozpočet, balicí seznam i odkazy na rezervace do jednoho výletu, který plánujete všichni spolu. Parťákům stačí poslat odkaz."
     },
     "solution": {
       "label": "Nový způsob — Journeo",
@@ -278,15 +278,15 @@
       "tripDates": "1. 4. — 15. 4. 2026"
     },
     "features": {
-      "title": "Vše, co potřebujete pro své cesty.",
-      "subtitle": "Journeo není jen deník. Je to komplexní nástroj pro plánování, zaznamenávání a sdílení vašich dobrodružství.",
+      "title": "Všechno, co společný výlet potřebuje.",
+      "subtitle": "Od prvního nápadu přes balení až po vyrovnání účtů po návratu.",
       "map": {
-        "title": "Vaše místa na mapě",
-        "description": "Připínejte si navštívená i vysněná místa — na osobní mapě nebo přímo ve výletu, s trasou mezi zastávkami. Stejně immerzivní na počítači i na mobilu."
+        "title": "Všechna místa na mapě",
+        "description": "Připínejte si místa, kde jste byli i kam se chystáte, na osobní mapu nebo přímo do výletu, s trasou mezi zastávkami. Na počítači i na mobilu."
       },
       "budget": {
-        "title": "Chytrý rozpočet",
-        "description": "Mějte své výdaje pod kontrolou. Sledujte útraty za letenky, ubytování, jídlo i aktivity přímo během cesty a vyhněte se nepříjemným překvapením.",
+        "title": "Kdo komu kolik dluží",
+        "description": "Zapisujte výdaje i v cizí měně spolu s tím, kdo platil. Journeo přepočítá kurz a na konci ukáže, kdo komu kolik pošle. Žádné počítání na ubrousku.",
         "vignette": {
           "label": "Zatím utraceno",
           "total": "31 200 Kč",
@@ -304,27 +304,31 @@
               "name": "Jídlo a aktivity",
               "amount": "6 000 Kč"
             }
-          ]
+          ],
+          "settleLabel": "Vyrovnání",
+          "settle": "Tomáš → Jana",
+          "settleAmount": "1 450 Kč"
         }
       },
-      "community": {
-        "title": "Cestovatelská komunita",
-        "description": "Sledujte, kam cestují vaši přátelé, inspirujte se, komentujte a sdílejte zážitky.",
-        "shared": "Sdíleno se 4 přáteli"
-      },
       "stats": {
-        "title": "Detailní statistiky",
-        "description": "Sledujte, kolik zemí jste navštívili a kolik dní jste celkem strávili poznáváním světa.",
+        "title": "Vaše cestovatelské statistiky",
+        "description": "Kolik zemí jste navštívili a kolik dní jste strávili na cestách. Počítá se samo z vašich výletů.",
         "countries": "navštívených zemí",
         "days": "dní na cestách"
       },
       "everything": {
-        "title": "Vše na jednom místě",
-        "description": "Spravujte své minulé i plánované cesty v přehledném dashboardu. Každá cesta má svůj vlastní profil plný vzpomínek, fotek a poznámek z cest.",
-        "itinerary": "Itinerář",
+        "title": "Celý výlet na jednom místě",
+        "description": "Program den po dni, balicí seznam a odkazy na ubytování nebo letenky. Výlet si stáhnete do PDF a 3 dny před odjezdem vám přijde připomínka, co ještě zbývá.",
+        "itinerary": "Program",
         "budget": "Rozpočet",
         "packing": "Balicí seznam",
-        "documents": "Dokumenty"
+        "documents": "Odkazy",
+        "pdf": "PDF"
+      },
+      "together": {
+        "title": "Plánujte spolu",
+        "description": "Pošlete parťákům pozvánku a výlet upravujete společně. Kdo se chce jen podívat, dostane odkaz pro čtení a registraci nepotřebuje.",
+        "shared": "Plánují 4 lidi"
       }
     },
     "story": {
@@ -333,7 +337,7 @@
     },
     "cta": {
       "title": "Jste připraveni vyrazit?",
-      "subtitle": "Připojte se a začněte tvořit svou osobní mapu světa. Bez závazků, bez zbytečností.",
+      "subtitle": "Napište, kam jedete, a za minutu máte první výlet. Účet si založíte, až budete chtít, a nic se neztratí.",
       "script": "Kam to bude příště?",
       "haveAccount": "Už máte účet?",
       "signIn": "Přihlásit se"
@@ -362,19 +366,19 @@
       "items": [
         {
           "q": "Je Journeo opravdu zdarma?",
-          "a": "Ano. Journeo je zdarma — bez platební karty a bez zkušební doby, která tiše vyprší. Stačí si vytvořit účet, naplánovat první výlet a je to."
+          "a": "Ano. Journeo je zdarma a bez platební karty. Tři dny si ho můžete zkoušet i bez registrace, a když se vám zalíbí, založíte si účet a všechno, co jste naplánovali, vám zůstane."
+        },
+        {
+          "q": "Můžu plánovat společně s kamarády?",
+          "a": "Ano, na to je Journeo stavěné. Parťáky pozvete odkazem a výlet upravujete spolu, včetně společných výdajů a vyrovnání. Kdo se chce jen podívat, dostane odkaz pro čtení a účet nepotřebuje."
         },
         {
           "q": "Funguje i na mobilu?",
-          "a": "Journeo běží v prohlížeči a přizpůsobí se vašemu zařízení: na počítači plnohodnotné plánování, na cestách přehledné zobrazení itineráře."
-        },
-        {
-          "q": "Můžu sdílet výlet s lidmi, kteří nemají účet?",
-          "a": "Ano. Každý výlet můžete sdílet odkazem, takže si ho přátelé a rodina prohlédnou bez registrace. Sdílený výlet je jen pro čtení — nikdo vám plán nepřepíše."
+          "a": "Ano. Journeo běží v prohlížeči a přizpůsobí se zařízení: na počítači pohodlné plánování, na cestách přehledný itinerář. Na telefonu si ho můžete přidat na plochu a otevírat jako aplikaci."
         },
         {
           "q": "Co všechno se do jednoho výletu vejde?",
-          "a": "Itinerář den po dni, rozpočet a výdaje, balicí seznam i cestovní dokumenty — všechno k jedné cestě na jednom místě, místo pěti aplikací."
+          "a": "Program den po dni, rozpočet a výdaje, balicí seznam, odkazy na rezervace a mapa míst. Celý výlet si navíc stáhnete do PDF, třeba na cestu bez signálu."
         },
         {
           "q": "Jsou moje data v soukromí?",
