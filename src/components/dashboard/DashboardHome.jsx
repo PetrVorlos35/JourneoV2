@@ -35,6 +35,7 @@ const Budget = lazy(() => import('./Budget'));
 const AllTrips = lazy(() => import('./AllTrips'));
 const Friends = lazy(() => import('./Friends'));
 const FriendProfile = lazy(() => import('./FriendProfile'));
+const ProfilePreview = lazy(() => import('./ProfilePreview'));
 const AddFriendInvite = lazy(() => import('./AddFriendInvite'));
 const ReadOnlyTripView = lazy(() => import('./ReadOnlyTripView'));
 const Trash = lazy(() => import('./Trash'));
@@ -424,6 +425,10 @@ const DashboardHome = () => {
         <Route
           path="/add-friend/:token"
           element={withSuspense(<AddFriendInvite />, <ContentSkeleton />)}
+        />
+        <Route
+          path="/profile-preview"
+          element={withSuspense(<ProfilePreview />, <FriendProfileSkeleton />)}
         />
         <Route
           path="/profile/:userId"

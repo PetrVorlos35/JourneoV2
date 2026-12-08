@@ -319,15 +319,27 @@ router.post('/', async (req, res) => {
 const fetchMembers = async (tripIds) => {
   const byTrip = new Map();
   if (tripIds.length === 0) return byTrip;
-  const [rows] = await pool.query(
-    `SELECT tc.trip_id AS tripId, u.id, u.first_name, u.last_name, u.avatar_url, u.avatar_image, tc.role
-     FROM trip_collaborators tc
-     JOIN users u ON u.id = tc.user_id
-     WHERE tc.trip_id IN (?)
-     ORDER BY FIELD(tc.role, 'owner', 'editor', 'viewer'), tc.created_at ASC`,
-    [tripIds]
-  );
-  for (const { tripId, ...m } of rows) {
+  // Vlastník v trip_collaborators není (aplikace ho tam nikdy neukládá,
+  // jen dev seed), proto ho bereme z trips.user_id a dáváme na začátek.
+  const [[owners], [rows]] = await Promise.all([
+    pool.query(
+      `SELECT t.id AS tripId, u.id, u.first_name, u.last_name, u.avatar_url, u.avatar_image, 'owner' AS role
+       FROM trips t
+       JOIN users u ON u.id = t.user_id
+       WHERE t.id IN (?)`,
+      [tripIds]
+    ),
+    pool.query(
+      `SELECT tc.trip_id AS tripId, u.id, u.first_name, u.last_name, u.avatar_url, u.avatar_image, tc.role
+       FROM trip_collaborators tc
+       JOIN trips t ON t.id = tc.trip_id
+       JOIN users u ON u.id = tc.user_id
+       WHERE tc.trip_id IN (?) AND tc.user_id <> t.user_id
+       ORDER BY FIELD(tc.role, 'editor', 'viewer'), tc.created_at ASC`,
+      [tripIds]
+    ),
+  ]);
+  for (const { tripId, ...m } of [...owners, ...rows]) {
     if (!byTrip.has(tripId)) byTrip.set(tripId, []);
     byTrip.get(tripId).push(m);
   }
