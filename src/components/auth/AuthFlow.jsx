@@ -9,6 +9,8 @@ import { useTranslation, Trans } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import useForceLightTheme from '../../hooks/useForceLightTheme';
 import OtpInput from './OtpInput';
+import InAppBrowserNotice from './InAppBrowserNotice';
+import { isInAppBrowser } from '../../utils/inAppBrowser';
 import FieldError from './FieldError';
 import { isValidEmail, retryMinutes } from './authHelpers';
 import UserAvatar from '../ui/UserAvatar';
@@ -115,6 +117,7 @@ const AuthFlow = () => {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   // Okno Google je otevřené a čekáme, až v něm uživatel vybere účet.
   const [googlePending, setGooglePending] = useState(false);
+  const [inApp] = useState(isInAppBrowser);
   // Chyby u konkrétních polí: { email, password, code }.
   const [fieldErrors, setFieldErrors] = useState({});
   const navigate = useNavigate();
@@ -628,29 +631,36 @@ const AuthFlow = () => {
               <div className="flex-grow border-t border-gray-900/10"></div>
             </div>
 
-            <button
-              type="button"
-              onClick={startGoogle}
-              disabled={isLoading || isGoogleLoading || googlePending}
-              aria-describedby="auth-google-hint"
-              className="w-full min-h-11 flex items-center justify-center gap-2.5 py-2.5 bg-white border border-gray-900/10 rounded-full text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-all duration-300 shadow-sm active:scale-[0.98] disabled:opacity-70 disabled:pointer-events-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-            >
-              {isGoogleLoading || googlePending ? (
-                <>
-                  <Loader2 size={16} strokeWidth={2.5} className="animate-spin motion-reduce:animate-none text-gray-600" aria-hidden="true" />
-                  <span>{isGoogleLoading ? t('auth.googleLoading') : t('auth.googleWaiting')}</span>
-                </>
-              ) : (
-                <>
-                  <img src={GoogleIcon} alt="" className="w-[18px] h-[18px]" />
-                  <span>{t('auth.google')}</span>
-                </>
-              )}
-            </button>
-            {/* Předem říct, že se otevře okno Google (popup), ať to nepřekvapí. */}
-            <p id="auth-google-hint" className="mt-1.5 text-center text-[12px] font-medium text-gray-500">
-              {t('auth.googleHint')}
-            </p>
+            {/* Instagram & spol.: Google ve vestavěném prohlížeči blokuje přihlášení. */}
+            {inApp ? (
+              <InAppBrowserNotice />
+            ) : (
+              <>
+              <button
+                type="button"
+                onClick={startGoogle}
+                disabled={isLoading || isGoogleLoading || googlePending}
+                aria-describedby="auth-google-hint"
+                className="w-full min-h-11 flex items-center justify-center gap-2.5 py-2.5 bg-white border border-gray-900/10 rounded-full text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-all duration-300 shadow-sm active:scale-[0.98] disabled:opacity-70 disabled:pointer-events-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+              >
+                {isGoogleLoading || googlePending ? (
+                  <>
+                    <Loader2 size={16} strokeWidth={2.5} className="animate-spin motion-reduce:animate-none text-gray-600" aria-hidden="true" />
+                    <span>{isGoogleLoading ? t('auth.googleLoading') : t('auth.googleWaiting')}</span>
+                  </>
+                ) : (
+                  <>
+                    <img src={GoogleIcon} alt="" className="w-[18px] h-[18px]" />
+                    <span>{t('auth.google')}</span>
+                  </>
+                )}
+              </button>
+              {/* Předem říct, že se otevře okno Google (popup), ať to nepřekvapí. */}
+              <p id="auth-google-hint" className="mt-1.5 text-center text-[12px] font-medium text-gray-500">
+                {t('auth.googleHint')}
+              </p>
+              </>
+            )}
 
             {!user && (
               <button

@@ -630,7 +630,15 @@
     },
     "legalNote": "By continuing, you agree to the <terms>Terms of Use</terms> and acknowledge the <privacy>Privacy Policy</privacy>. Journeo is for people aged 15+.",
     "googleHint": "A Google window will open so you can pick your account.",
-    "googleWaiting": "Waiting for the Google window…"
+    "googleWaiting": "Waiting for the Google window…",
+    "inApp": {
+      "title": "Google sign-in doesn't work here",
+      "body": "This page is open inside an app's browser (e.g. Instagram), which Google blocks for sign-in. Open it in {{browser}}, or continue with email above.",
+      "open": "Open in {{browser}}",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "manual": "Nothing happened? Tap ⋯ in the corner and choose “Open in browser”."
+    }
   },
   "dashboardLayout": {
     "nav": {

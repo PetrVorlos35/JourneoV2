@@ -632,7 +632,15 @@
     },
     "legalNote": "Pokračováním souhlasíte s <terms>podmínkami používání</terms> a berete na vědomí <privacy>zásady ochrany osobních údajů</privacy>. Journeo je pro lidi od 15 let.",
     "googleHint": "Otevře se okno Google, kde vyberete účet.",
-    "googleWaiting": "Čekám na okno Google…"
+    "googleWaiting": "Čekám na okno Google…",
+    "inApp": {
+      "title": "Přihlášení přes Google tady nefunguje",
+      "body": "Stránka je otevřená v prohlížeči aplikace (např. Instagramu) a Google v něm přihlášení blokuje. Otevřete ji v {{browser}}, nebo pokračujte e-mailem výše.",
+      "open": "Otevřít v {{browser}}",
+      "copy": "Zkopírovat odkaz",
+      "copied": "Odkaz zkopírován",
+      "manual": "Nic se nestalo? Klepněte na ⋯ v rohu a zvolte „Otevřít v prohlížeči“."
+    }
   },
   "dashboardLayout": {
     "nav": {
